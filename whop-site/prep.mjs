@@ -6,10 +6,10 @@ const SB_URL = process.env.SUPABASE_URL ?? "https://vcmlyydehmtelxkiorbr.supabas
 const SB_KEY = process.env.SUPABASE_ANON_KEY ?? "sb_publishable_-9R_9nO6QCcuEpbgM8KzNQ_4DlZld4A";
 if (/service_role|sb_secret_/.test(SB_KEY)) { console.error("Refus : clé secrète Supabase détectée."); process.exit(1); }
 const PRODUCT = process.env.WHOP_PRODUCT_ID ?? "prod_1IBBKK522AM87";
-const CUTOFF = process.env.LEGACY_CUTOFF ?? "2026-12-13T00:00:00Z"; // comptes créés avant : accès offert
+const CUTOFF = process.env.LEGACY_CUTOFF ?? "2026-12-12T17:18:57Z"; // comptes créés avant : accès offert
 const OUT = "../dist-whop";
 rmSync(OUT, { recursive: true, force: true });
-execFileSync("node", ["scripts/build.mjs"], { cwd: "..", stdio: "inherit", env: { ...process.env, OUT_DIR: "dist-whop", BASE_PATH: "/", SITE_URL: "https://etudiant-os.whop.site/", SUPABASE_URL: SB_URL, SUPABASE_ANON_KEY: SB_KEY, BILLING: "1", ENTITLEMENT_URL: "/api/entitlement" } });
+execFileSync("node", ["scripts/build.mjs"], { cwd: "..", stdio: "inherit", env: { ...process.env, OUT_DIR: "dist-whop", BASE_PATH: "/", SITE_URL: "https://etudiant-os.whop.site/", SUPABASE_URL: SB_URL, SUPABASE_ANON_KEY: SB_KEY, BILLING: "1", GOOGLE_AUTH: process.env.GOOGLE_AUTH ?? "1", ENTITLEMENT_URL: "/api/entitlement" } });
 
 const html = readFileSync(`${OUT}/index.html`, "utf8");
 const head = html.slice(html.indexOf("<head>") + 6, html.indexOf("</head>"));
