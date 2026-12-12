@@ -1,6 +1,6 @@
 /* Étudiant.OS — droit d'accès : GET avec le jeton de session Supabase → { access: legacy|trial|active|none, … }.
  * Vérifie le jeton auprès de Supabase, puis cherche l'abonnement Whop de cette adresse e-mail.
- * Configuration (secrets de la fonction) : WHOP_API_KEY (obligatoire), WHOP_PRODUCT_ID, LEGACY_CUTOFF ; SUPABASE_URL et SUPABASE_ANON_KEY sont fournis par Supabase. */
+ * Configuration (secrets de la fonction) : WHOP_API_KEY (Supabase) ou WHOP_API_ORIGIN (hébergement Whop, proxy qui ajoute la clé), WHOP_PRODUCT_ID, LEGACY_CUTOFF ; SUPABASE_URL et SUPABASE_ANON_KEY sont fournis par Supabase. */
 import { decide, type Entitlement, type WhopMembership } from "../_shared/entitlement.ts";
 
 export type Env = Record<string, string | undefined>;
@@ -21,7 +21,7 @@ async function supabaseUser(token: string, env: Env): Promise<{ id: string; emai
 }
 
 async function whopGet<T>(env: Env, path: string, params: Record<string, string>): Promise<T> {
-  const r = await fetch(`https://api.whop.com/api/v1${path}?${new URLSearchParams(params)}`, { headers: { accept: "application/json", authorization: `Bearer ${env.WHOP_API_KEY}` } });
+  const r = await fetch(`${env.WHOP_API_ORIGIN ?? "https://api.whop.com"}/api/v1${path}?${new URLSearchParams(params)}`, { headers: env.WHOP_API_KEY ? { accept: "application/json", authorization: `Bearer ${env.WHOP_API_KEY}` } : { accept: "application/json" } });
   if (!r.ok) throw new Error(`whop ${path} ${r.status}`);
   return await r.json() as T;
 }
@@ -45,7 +45,7 @@ export async function handle(request: Request, env: Env): Promise<Response> {
   if (!user) return json({ error: "unauthenticated" }, 401);
   if (!user.confirmed) return json({ error: "email_not_confirmed" }, 403);
   const cutoff = env.LEGACY_CUTOFF ?? "2026-12-13T00:00:00Z";
-  if (!env.WHOP_API_KEY) return decide(user.email, user.created_at, cutoff, []).access === "legacy" ? json(decide(user.email, user.created_at, cutoff, [])) : json({ error: "billing_unavailable" }, 503);
+  if (!env.WHOP_API_KEY && !env.WHOP_API_ORIGIN) return decide(user.email, user.created_at, cutoff, []).access === "legacy" ? json(decide(user.email, user.created_at, cutoff, [])) : json({ error: "billing_unavailable" }, 503);
   try {
     const e: Entitlement = decide(user.email, user.created_at, cutoff, await membershipsOf(user.email, env));
     return json(e);

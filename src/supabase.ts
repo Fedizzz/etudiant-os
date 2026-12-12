@@ -12,7 +12,7 @@ const url = (typeof window !== "undefined" && (window as unknown as { __SB_URL__
 const key = (typeof window !== "undefined" && (window as unknown as { __SB_KEY__?: string }).__SB_KEY__) || __SUPABASE_ANON_KEY__;
 
 /** Adresse de la fonction « entitlement » (droit d'accès par abonnement). */
-export const ENTITLEMENT_URL = `${url.replace(/\/$/, "")}/functions/v1/entitlement`;
+export const ENTITLEMENT_URL = __ENTITLEMENT_URL__ || `${url.replace(/\/$/, "")}/functions/v1/entitlement`;
 export const SB_KEY = key;
 
 /** null si le site a été construit sans Supabase (mode local uniquement). */
