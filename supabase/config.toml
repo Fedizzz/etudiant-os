@@ -349,3 +349,7 @@ s3_region = "env(S3_REGION)"
 s3_access_key = "env(S3_ACCESS_KEY)"
 # Configures AWS_SECRET_ACCESS_KEY for S3 bucket
 s3_secret_key = "env(S3_SECRET_KEY)"
+
+# Droit d'accès (abonnement Whop) : le jeton est vérifié dans la fonction elle-même (clés publiables Supabase).
+[functions.entitlement]
+verify_jwt = false

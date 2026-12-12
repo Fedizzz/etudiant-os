@@ -42,7 +42,7 @@ function Nav({ go, signedIn }: { go: Go; signedIn: boolean }) {
           <ThemeToggle />
           {signedIn || !supabase ? <Btn variant="primary" onClick={() => go({ name: "app", view: "dashboard" })}>{signedIn ? "Ouvrir mon espace" : "Ouvrir l'application"}</Btn> : <>
             <Btn variant="ghost" className="hidden sm:inline-flex" onClick={() => go({ name: "login" })}>Se connecter</Btn>
-            <Btn variant="primary" onClick={() => go({ name: "signup" })}><span className="hidden min-[400px]:inline">Commencer gratuitement</span><span className="min-[400px]:hidden">S'inscrire</span></Btn>
+            <Btn variant="primary" onClick={() => go({ name: "signup" })}><span className="hidden min-[400px]:inline">{__WHOP__ ? "Essai gratuit 14 jours" : "Commencer gratuitement"}</span><span className="min-[400px]:hidden">S'inscrire</span></Btn>
           </>}
           <Btn variant="soft" size="sm" className="lg:hidden" aria-label="Menu" aria-expanded={open} aria-controls="land-menu" onClick={() => setOpen(!open)}>{open ? <X size={17} /> : <MoreVertical size={18} strokeWidth={3} />}</Btn>
         </div>
@@ -79,7 +79,7 @@ const NEWS: { icon: React.FC<{ size?: number }>; title: string; color: string; t
 const FAQ: [string, React.ReactNode][] = [
   ["Qu'est-ce qu'Étudiant.OS ?", "Une application web qui rassemble l'organisation d'un étudiant : planning, tâches, sessions de focus, budget, courses, ménage en colocation et sommeil, dans un seul tableau de bord."],
   ["À qui s'adresse l'application ?", "Aux étudiants qui jonglent entre cours, devoirs, job, budget serré et vie en colocation, et qui veulent un seul outil au lieu de cinq."],
-  ["L'application est-elle gratuite ?", "Oui : l'inscription et l'utilisation sont gratuites aujourd'hui, et aucun moyen de paiement n'est demandé. Si une offre payante apparaissait un jour, elle serait annoncée à l'avance et ne concernerait pas l'accès à tes données."],
+  ["L'application est-elle gratuite ?", __WHOP__ ? "Tu profites de 14 jours d'essai gratuit, puis l'abonnement coûte 3,99 € par mois ou 29,99 € par an (TVA éventuelle en plus), sans engagement : tu l'annules en un clic depuis les réglages, avant la fin de l'essai pour ne rien payer. Le paiement est géré par Whop. Les comptes créés avant le lancement de l'abonnement gardent leur accès gratuit." : "Oui : l'inscription et l'utilisation sont gratuites aujourd'hui, et aucun moyen de paiement n'est demandé. Si une offre payante apparaissait un jour, elle serait annoncée à l'avance et ne concernerait pas l'accès à tes données."],
   ["Mes données sont-elles sauvegardées ?", "Oui. Avec un compte, chaque modification est enregistrée dans une base de données hébergée par Supabase. L'indicateur en haut de l'écran affiche « Enregistré » uniquement quand le serveur l'a confirmé. Tu peux aussi exporter toutes tes données en un clic."],
   ["Puis-je retrouver mes données sur plusieurs appareils ?", "Oui : connecte-toi avec le même compte sur ton ordinateur, ta tablette et ton téléphone. Les modifications sont synchronisées ; si deux appareils modifient en même temps, les deux changements sont conservés."],
   ["Et sans connexion internet ?", "Les données déjà chargées restent consultables et tu peux continuer à les modifier : les changements sont mis en attente sur l'appareil et envoyés au retour de la connexion. Certaines fonctions (lecture de ticket, import de PDF, création de compte) nécessitent internet."],
@@ -111,10 +111,10 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
             <h1 className="mt-5 font-display text-[40px] font-extrabold leading-[1.02] tracking-tight sm:text-[56px]">Tes études.<br />Ton organisation.<br /><span className="marker">Un seul espace.<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h1>
             <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-muted">Planifie tes cours, organise tes révisions, lance des sessions de focus, maîtrise ton budget et tes courses, partage le ménage avec ta coloc et prends soin de ton sommeil. Tout au même endroit, sur tous tes appareils.</p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Btn variant="primary" className="h-12 px-5 text-[15px]" onClick={start}>{signedIn ? "Ouvrir mon espace" : "Commencer gratuitement"}</Btn>
+              <Btn variant="primary" className="h-12 px-5 text-[15px]" onClick={start}>{signedIn ? "Ouvrir mon espace" : (__WHOP__ ? "Essayer 14 jours gratuitement" : "Commencer gratuitement")}</Btn>
               <a href="#fonctionnalites" className="press inline-flex h-12 items-center justify-center gap-1.5 rounded-xl border-2 border-fg/80 bg-panel px-5 text-[15px] font-semibold hover:bg-hi/40">Découvrir les fonctionnalités</a>
             </div>
-            <p className="mt-4 text-[13px] text-muted">Gratuit · Sans installation · Fonctionne sur ordinateur, tablette et téléphone</p>
+            <p className="mt-4 text-[13px] text-muted">{__WHOP__ ? "14 jours d'essai gratuit · 3,99 €/mois ou 29,99 €/an · Sans engagement" : "Gratuit"} · Sans installation · Fonctionne sur ordinateur, tablette et téléphone</p>
           </div>
           <div className="relative mx-auto w-full max-w-[640px] pb-10 lg:pb-0" aria-label="Aperçu de l'application">
             <figure className="inked overflow-hidden rounded-[22px] bg-panel">
@@ -230,8 +230,8 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
         {/* ---------------------------------------------------------------- Appel final */}
         <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <div className="inked flex flex-col items-start gap-5 rounded-[26px] bg-accent p-8 text-onaccent sm:flex-row sm:items-center sm:justify-between sm:p-10">
-            <div><h2 className="font-display text-[28px] font-extrabold tracking-tight sm:text-[34px]">Prêt à mettre de l'ordre dans ton semestre ?</h2><p className="mt-2 opacity-90">Crée ton compte en une minute. C'est gratuit.</p></div>
-            <button onClick={start} className="press shrink-0 rounded-xl border-2 border-fg bg-hi px-6 py-3 text-[15px] font-bold text-[rgb(24_22_46)] shadow-[3px_3px_0_0_rgb(var(--ink))]">{signedIn ? "Ouvrir mon espace" : "Commencer gratuitement"}</button>
+            <div><h2 className="font-display text-[28px] font-extrabold tracking-tight sm:text-[34px]">Prêt à mettre de l'ordre dans ton semestre ?</h2><p className="mt-2 opacity-90">{__WHOP__ ? "Crée ton compte en une minute et profite de 14 jours d'essai gratuit." : "Crée ton compte en une minute. C'est gratuit."}</p></div>
+            <button onClick={start} className="press shrink-0 rounded-xl border-2 border-fg bg-hi px-6 py-3 text-[15px] font-bold text-[rgb(24_22_46)] shadow-[3px_3px_0_0_rgb(var(--ink))]">{signedIn ? "Ouvrir mon espace" : (__WHOP__ ? "Essayer 14 jours gratuitement" : "Commencer gratuitement")}</button>
           </div>
         </section>
       </main>
@@ -299,7 +299,7 @@ export function TermsPage({ go }: { go: Go }) {
     <LegalPage title="Conditions d'utilisation" go={go}>
       <h2>Objet</h2><p>Étudiant.OS est un outil d'organisation personnelle. Ces conditions encadrent son utilisation. Éditeur : [nom, contact].</p>
       <h2>Compte</h2><p>Tu dois fournir une adresse e-mail valide et la confirmer. Tu es responsable de la confidentialité de ton mot de passe. Un compte est personnel.</p>
-      <h2>Gratuité</h2><p>Le service est actuellement gratuit. Toute évolution de ce modèle serait annoncée à l'avance aux utilisateurs inscrits.</p>
+      {__WHOP__ ? <><h2>Abonnement</h2><p>Le service est payant après un essai gratuit de 14 jours : 3,99 € par mois ou 29,99 € par an (TVA éventuelle en plus). Le paiement et la facturation sont assurés par Whop. L'abonnement se renouvelle automatiquement et peut être annulé à tout moment depuis Réglages → Mon abonnement ; l'annulation prend effet à la fin de la période payée. Les comptes créés avant le lancement de l'abonnement conservent un accès gratuit.</p></> : <><h2>Gratuité</h2><p>Le service est actuellement gratuit. Toute évolution de ce modèle serait annoncée à l'avance aux utilisateurs inscrits.</p></>}
       <h2>Tes contenus</h2><p>Tu restes propriétaire des données que tu saisis. Tu peux les exporter et supprimer ton compte à tout moment.</p>
       <h2>Disponibilité</h2><p>Le service est fourni tel quel, sans garantie de disponibilité permanente. Exporte régulièrement tes données importantes. Les calculs (planning, budget, sommeil) sont des aides à l'organisation ; les indications sur le sommeil ne sont pas des avis médicaux.</p>
       <h2>Usage acceptable</h2><p>Pas de tentative d'accès aux données d'autrui, de contournement des protections ou de surcharge volontaire du service.</p>

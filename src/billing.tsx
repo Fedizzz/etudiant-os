@@ -4,7 +4,7 @@ import type { Session } from "@supabase/supabase-js";
 import { Btn, Check, AlertTriangle } from "./StudentOS.tsx";
 import { Logo } from "./auth.tsx";
 import { EntCtx, type Entitlement } from "./entitlement.tsx";
-import { BASE } from "./supabase.ts";
+import { BASE, ENTITLEMENT_URL, SB_KEY } from "./supabase.ts";
 
 /** Liens de paiement Whop (formules du produit « Étudiant.OS Premium », essai gratuit de 14 jours). */
 export const PLANS = [
@@ -21,7 +21,7 @@ const writeCache = (uid: string, ent: Entitlement) => { try { localStorage.setIt
 type State = { phase: "loading" } | { phase: "ready"; ent: Entitlement; offline: boolean } | { phase: "error"; message: string };
 
 async function fetchEntitlement(token: string): Promise<{ ent: Entitlement } | { status: number }> {
-  const r = await fetch(`${BASE}api/entitlement`, { headers: { authorization: `Bearer ${token}` }, cache: "no-store" });
+  const r = await fetch(ENTITLEMENT_URL, { headers: { authorization: `Bearer ${token}`, apikey: SB_KEY }, cache: "no-store" });
   if (!r.ok) return { status: r.status };
   return { ent: (await r.json()) as Entitlement };
 }
