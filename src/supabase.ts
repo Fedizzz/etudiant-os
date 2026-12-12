@@ -11,6 +11,10 @@ export const SITE_URL = __SITE_URL__;
 const url = (typeof window !== "undefined" && (window as unknown as { __SB_URL__?: string }).__SB_URL__) || __SUPABASE_URL__;
 const key = (typeof window !== "undefined" && (window as unknown as { __SB_KEY__?: string }).__SB_KEY__) || __SUPABASE_ANON_KEY__;
 
+/** Adresse de la fonction « entitlement » (droit d'accès par abonnement). */
+export const ENTITLEMENT_URL = `${url.replace(/\/$/, "")}/functions/v1/entitlement`;
+export const SB_KEY = key;
+
 /** null si le site a été construit sans Supabase (mode local uniquement). */
 export const supabase: SupabaseClient | null = url && key ? createClient(url, key, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit", storageKey: "etudiant-os/auth" },

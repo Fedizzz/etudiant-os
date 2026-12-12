@@ -31,6 +31,7 @@ jobs:
           BASE_PATH: ${{ vars.BASE_PATH || '/etudiant-os/' }}
           SITE_URL: ${{ vars.SITE_URL || 'https://fedizzz.github.io/etudiant-os/' }}
           GOOGLE_AUTH: ${{ vars.GOOGLE_AUTH || '0' }}
+          BILLING: ${{ vars.BILLING || '0' }} # 1 = abonnement requis (après déploiement de la fonction « entitlement », voir BILLING.md)
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
   deploy:

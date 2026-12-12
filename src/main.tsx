@@ -9,6 +9,7 @@ import { LocalHost, CloudHost, Splash } from "./hosts.tsx";
 import { LoginPage, SignupPage, ForgotPage, ResetPage } from "./auth.tsx";
 import { Landing, PrivacyPage, TermsPage, NotFound } from "./landing.tsx";
 import { AdminApp } from "./admin.tsx";
+import { Paywall } from "./billing.tsx";
 import { PencilDefs } from "./StudentOS.tsx";
 import { initI18n } from "./i18n.tsx";
 
@@ -65,9 +66,13 @@ function App() {
       if (!supabase) return route.name === "app" ? <LocalHost view={route.view} onView={onView} /> : <NotConfigured go={go} />; // build sans Supabase : mode local d'origine
       if (session === undefined) return <Splash text="Vérification de la session…" />;
       if (!session) return <Splash text="Redirection vers la connexion…" />;
-      return <CloudHost key={session.user.id} sb={supabase} session={session} view={route.name === "app" ? route.view : "dashboard"} onView={onView} nav={go}
-        support={route.name === "support" ? { page: route.page, id: route.id } : null}
-        onSignedOut={() => { setSession(null); go({ name: "landing" }, { replace: true }); }} />;
+      {
+        const signedOut = () => { setSession(null); go({ name: "landing" }, { replace: true }); };
+        const host = <CloudHost key={session.user.id} sb={supabase} session={session} view={route.name === "app" ? route.view : "dashboard"} onView={onView} nav={go}
+          support={route.name === "support" ? { page: route.page, id: route.id } : null} onSignedOut={signedOut} />;
+        // Site publié chez Whop : essai, abonnement ou compte offert requis.
+        return __WHOP__ ? <Paywall key={session.user.id} session={session} onSignOut={() => { void supabase!.auth.signOut({ scope: "local" }).finally(signedOut); }}>{host}</Paywall> : host;
+      }
     case "admin":
       if (!supabase) return <NotConfigured go={go} />;
       if (session === undefined) return <Splash text="Vérification de la session…" />;
