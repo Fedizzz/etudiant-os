@@ -2,6 +2,7 @@ import { createPortal } from "react-dom";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { MiniPdf } from "./pdf.ts";
+import { SubscriptionCard } from "./entitlement.tsx";
 import { eventOn, layoutLanes, parseIngredient, scaleIngredient, stepMinutes, DUE_PRESETS, momentLabel, taskPrefer, buildRevisionPlan, isNightTime, pendingReceipts, revisionOn, missedDeadline } from "./core.ts";
 import type { Postponement, Recipe, RevisionSession } from "./core.ts";
 import { DEFAULT_POCKET_CATS, buildBudgetPdf, budgetInsights, categoryBreakdown, flatDebts, personalDebts, pocketStats, suggestLimits } from "./finance.ts";
@@ -4542,6 +4543,7 @@ const SettingsView: React.FC = () => {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       {env.account && <AccountCard />}
+      <div className="lg:col-span-2 empty:hidden"><SubscriptionCard /></div>
       {env.support && <SupportCard />}
       <Card title="Profil & rythme">
         <div className="grid grid-cols-2 gap-3">

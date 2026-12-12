@@ -1,0 +1,110 @@
+/* Étudiant.OS — accès par abonnement (build publié chez Whop) : vérification du droit d'accès, écran d'abonnement. */
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import type { Session } from "@supabase/supabase-js";
+import { Btn, Check, AlertTriangle } from "./StudentOS.tsx";
+import { Logo } from "./auth.tsx";
+import { EntCtx, type Entitlement } from "./entitlement.tsx";
+import { BASE } from "./supabase.ts";
+
+/** Liens de paiement Whop (formules du produit « Étudiant.OS Premium », essai gratuit de 14 jours). */
+export const PLANS = [
+  { key: "yearly", title: "Annuel", price: "29,99 €", per: "par an", note: "soit 2,50 € par mois · 37 % moins cher", url: "https://whop.com/checkout/plan_nR69fE5P7nIFU", best: true },
+  { key: "monthly", title: "Mensuel", price: "3,99 €", per: "par mois", note: "sans engagement", url: "https://whop.com/checkout/plan_vBQoqJWbr1DHP", best: false },
+] as const;
+export const TRIAL_DAYS = 14;
+
+const GRACE_MS = 7 * 24 * 3600_000; // hors ligne : le dernier accès vérifié reste valable une semaine
+const cacheKey = (uid: string) => `etudiant-os/ent/${uid}`;
+const readCache = (uid: string): { ent: Entitlement; ts: number } | null => { try { const j = JSON.parse(localStorage.getItem(cacheKey(uid)) ?? "null"); return j && j.ent && typeof j.ts === "number" ? j : null; } catch { return null; } };
+const writeCache = (uid: string, ent: Entitlement) => { try { localStorage.setItem(cacheKey(uid), JSON.stringify({ ent, ts: Date.now() })); } catch { /* facultatif */ } };
+
+type State = { phase: "loading" } | { phase: "ready"; ent: Entitlement; offline: boolean } | { phase: "error"; message: string };
+
+async function fetchEntitlement(token: string): Promise<{ ent: Entitlement } | { status: number }> {
+  const r = await fetch(`${BASE}api/entitlement`, { headers: { authorization: `Bearer ${token}` }, cache: "no-store" });
+  if (!r.ok) return { status: r.status };
+  return { ent: (await r.json()) as Entitlement };
+}
+
+/** Garde de l'application : affiche l'écran d'abonnement tant qu'il n'y a ni essai, ni abonnement, ni accès offert. */
+export function Paywall({ session, onSignOut, children }: { session: Session; onSignOut: () => void; children: React.ReactNode }) {
+  const [st, setSt] = useState<State>({ phase: "loading" });
+  const [busy, setBusy] = useState(false);
+  const uid = session.user.id, token = useRef(session.access_token);
+  token.current = session.access_token;
+  const last = useRef(0);
+
+  const check = useCallback(async () => {
+    setBusy(true);
+    try {
+      const res = await fetchEntitlement(token.current);
+      if ("ent" in res) { writeCache(uid, res.ent); setSt({ phase: "ready", ent: res.ent, offline: false }); }
+      else if (res.status === 401) setSt({ phase: "error", message: "Session expirée : reconnecte-toi." });
+      else if (res.status === 403) setSt({ phase: "error", message: "Confirme d'abord ton adresse e-mail (lien reçu par e-mail), puis actualise." });
+      else throw new Error(String(res.status));
+    } catch {
+      // Serveur ou réseau indisponible : dernier état vérifié, valable une semaine ; sinon on demande de réessayer.
+      const c = readCache(uid);
+      if (c && c.ent.access !== "none" && Date.now() - c.ts < GRACE_MS) setSt({ phase: "ready", ent: c.ent, offline: true });
+      else setSt({ phase: "error", message: "Impossible de vérifier ton abonnement pour l'instant. Vérifie ta connexion puis réessaie." });
+    } finally { last.current = Date.now(); setBusy(false); }
+  }, [uid]);
+
+  useEffect(() => { void check(); }, [check]);
+  // Revérifié au retour sur l'onglet (par exemple après le paiement) et toutes les 15 minutes.
+  useEffect(() => {
+    const vis = () => { if (document.visibilityState === "visible" && Date.now() - last.current > 20_000) void check(); };
+    document.addEventListener("visibilitychange", vis); window.addEventListener("focus", vis);
+    const id = window.setInterval(() => void check(), 15 * 60_000);
+    return () => { document.removeEventListener("visibilitychange", vis); window.removeEventListener("focus", vis); window.clearInterval(id); };
+  }, [check]);
+
+  if (st.phase === "loading") return <Shell><p className="text-center text-[14px] text-muted" role="status">Vérification de ton abonnement…</p></Shell>;
+  if (st.phase === "error") return (
+    <Shell>
+      <div role="alert" className="flex items-start gap-2 rounded-xl border-2 border-bad/40 bg-bad/8 px-3 py-2.5 text-[13px] text-bad"><AlertTriangle size={15} className="mt-0.5 shrink-0" />{st.message}</div>
+      <div className="mt-4 flex flex-wrap gap-2"><Btn variant="primary" onClick={() => void check()} disabled={busy}>Réessayer</Btn><Btn variant="ghost" onClick={onSignOut}>Se déconnecter</Btn></div>
+    </Shell>);
+  if (st.ent.access === "none") return <SubscribeScreen ent={st.ent} busy={busy} onCheck={() => void check()} onSignOut={onSignOut} />;
+  return <EntCtx.Provider value={{ ent: st.ent, offline: st.offline, refresh: () => void check() }}>{children}</EntCtx.Provider>;
+}
+
+function Shell({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
+  useEffect(() => { document.title = "Abonnement · Étudiant.OS"; }, []);
+  return (
+    <div className="min-h-full bg-bg px-4 py-6 sm:py-10" style={{ paddingLeft: "max(16px, env(safe-area-inset-left, 0px))", paddingRight: "max(16px, env(safe-area-inset-right, 0px))" }}>
+      <div className="mx-auto flex max-w-4xl items-center justify-between"><Logo /></div>
+      <main className={`mx-auto mt-8 ${wide ? "max-w-4xl" : "max-w-md"}`}><div className="inked rounded-[24px] bg-panel p-6 text-fg sm:p-8 animate-pop">{children}</div></main>
+    </div>
+  );
+}
+
+function SubscribeScreen({ ent, busy, onCheck, onSignOut }: { ent: Entitlement; busy: boolean; onCheck: () => void; onSignOut: () => void }) {
+  const [opened, setOpened] = useState(false);
+  const open = (url: string) => { setOpened(true); window.open(`${url}?email=${encodeURIComponent(ent.email)}`, "_blank", "noopener,noreferrer"); };
+  return (
+    <Shell wide>
+      <h1 className="font-display text-[28px] font-extrabold tracking-tight">Essaie Étudiant.OS gratuitement pendant {TRIAL_DAYS} jours</h1>
+      <p className="mt-1 text-[14px] text-muted">Planning, révisions, budget, ménage, focus et sommeil. Tu n'es débité qu'à la fin de l'essai, et tu peux annuler à tout moment depuis ton espace.</p>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        {PLANS.map((p) => (
+          <div key={p.key} className={`flex flex-col rounded-2xl border-2 p-5 ${p.best ? "border-fg bg-hi/20" : "border-line bg-sunken"}`} data-testid={`plan-${p.key}`}>
+            <div className="flex items-center justify-between"><h2 className="font-display text-[18px] font-extrabold">{p.title}</h2>{p.best && <span className="rounded-full border-2 border-fg bg-hi px-2 py-0.5 text-[11px] font-bold text-[rgb(24_22_46)]">Le plus choisi</span>}</div>
+            <p className="mt-3 font-display text-[34px] font-extrabold leading-none">{p.price}<span className="ml-1.5 text-[14px] font-semibold text-muted">{p.per}</span></p>
+            <p className="mt-1 text-[12px] text-muted">{p.note}</p>
+            <ul className="mt-3 flex flex-col gap-1.5 text-[13px]">
+              {[`${TRIAL_DAYS} jours d'essai gratuit`, "Toutes les fonctions, sans limite", "Synchronisé sur tous tes appareils"].map((t) => <li key={t} className="flex items-center gap-2"><Check size={13} strokeWidth={3} className="text-ok" />{t}</li>)}
+            </ul>
+            <Btn variant={p.best ? "primary" : "soft"} className="mt-4 w-full" onClick={() => open(p.url)}>Commencer l'essai gratuit</Btn>
+          </div>))}
+      </div>
+      <p className="mt-4 text-[12px] text-muted">Utilise la même adresse e-mail que ton compte : <b className="text-fg">{ent.email}</b>. Le paiement est géré de façon sécurisée par Whop.</p>
+      {ent.status && ent.status !== "none" && <p className="mt-2 text-[12px] text-warn" role="status">Ton dernier abonnement est terminé ({ent.status}). Tu peux en reprendre un ci-dessus{ent.manageUrl ? <> ou <a className="underline" href={ent.manageUrl} target="_blank" rel="noopener noreferrer">gérer l'ancien</a></> : null}.</p>}
+      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+        <Btn variant="ghost" onClick={onCheck} disabled={busy} data-testid="paywall-check">{busy ? "Vérification…" : opened ? "J'ai terminé le paiement : vérifier" : "J'ai déjà un abonnement : vérifier"}</Btn>
+        <Btn variant="ghost" onClick={onSignOut}>Se déconnecter</Btn>
+        <span className="ml-auto text-[11px] text-muted"><a className="underline" href={`${BASE}conditions`}>Conditions</a> · <a className="underline" href={`${BASE}confidentialite`}>Confidentialité</a></span>
+      </div>
+    </Shell>
+  );
+}
