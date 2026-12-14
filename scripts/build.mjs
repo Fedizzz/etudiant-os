@@ -21,7 +21,7 @@ mkdirSync(`${OUT}/assets`, { recursive: true });
 await build({
   entryPoints: ["src/main.tsx"], bundle: true, format: "esm", outfile: `${OUT}/assets/app.js`, minify: !dev, sourcemap: dev ? "inline" : false,
   target: ["es2020", "safari14"], jsx: "transform", legalComments: "none",
-  define: { "process.env.NODE_ENV": JSON.stringify(dev ? "development" : "production"), __SUPABASE_URL__: JSON.stringify(url), __SUPABASE_ANON_KEY__: JSON.stringify(key), __BASE_PATH__: JSON.stringify(BASE), __SITE_URL__: JSON.stringify(SITE), __GOOGLE_AUTH__: JSON.stringify(process.env.GOOGLE_AUTH === "1"), __WHOP__: JSON.stringify(process.env.BILLING === "1"), __ENTITLEMENT_URL__: JSON.stringify(process.env.ENTITLEMENT_URL ?? "") },
+  define: { "process.env.NODE_ENV": JSON.stringify(dev ? "development" : "production"), __SUPABASE_URL__: JSON.stringify(url), __SUPABASE_ANON_KEY__: JSON.stringify(key), __BASE_PATH__: JSON.stringify(BASE), __SITE_URL__: JSON.stringify(SITE), __GOOGLE_AUTH__: JSON.stringify(process.env.GOOGLE_AUTH === "1"), __WHOP__: JSON.stringify(process.env.BILLING === "1"), __GOOGLE_ONLY__: JSON.stringify(process.env.GOOGLE_ONLY === "1"), __ENTITLEMENT_URL__: JSON.stringify(process.env.ENTITLEMENT_URL ?? "") },
 });
 execFileSync("npx", ["tailwindcss", "-c", "tailwind.config.cjs", "-i", "src/styles.css", "-o", `${OUT}/assets/app.css`, ...(dev ? [] : ["--minify"])], { stdio: ["ignore", "ignore", "inherit"] });
 const hash = createHash("sha256").update(readFileSync(`${OUT}/assets/app.js`)).update(readFileSync(`${OUT}/assets/app.css`)).digest("hex").slice(0, 10);

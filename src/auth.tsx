@@ -64,12 +64,24 @@ function GoogleButton({ sb, next }: { sb: SupabaseClient; next: string }) {
   </>);
 }
 
+const GOOGLE_ONLY = __GOOGLE_ONLY__ && __GOOGLE_AUTH__;
+/** Connexion par Google uniquement (aucun e-mail à envoyer) : écran unique pour connexion, inscription et mot de passe oublié. */
+function GoogleOnly({ sb, go, next, title, subtitle }: { sb: SupabaseClient; go: Go; next: string; title: string; subtitle: string }) {
+  return (
+    <AuthLayout title={title} subtitle={subtitle} go={go}>
+      <Btn type="button" variant="primary" className="h-12 w-full text-sm" onClick={() => void sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: new URL(next, window.location.origin).toString() } })}>Continuer avec Google</Btn>
+      <p className="mt-4 text-center text-[13px] text-muted">Ton compte Google sert uniquement à t'identifier : pas de mot de passe à retenir. En continuant, tu acceptes les <a href="conditions" target="_blank" rel="noopener" className="font-semibold text-accent underline">conditions d'utilisation</a> et la <a href="confidentialite" target="_blank" rel="noopener" className="font-semibold text-accent underline">politique de confidentialité</a>.</p>
+    </AuthLayout>
+  );
+}
+
 export function LoginPage({ sb, go, next, initialError }: { sb: SupabaseClient; go: Go; next: string; initialError?: string | null }) {
   const [f, setF] = useState({ email: "", password: "" });
   const [err, setErr] = useState<string | null>(initialError ?? null);
   const [unconfirmed, setUnconfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [info, setInfo] = useState<string | null>(null);
+  if (GOOGLE_ONLY) return <GoogleOnly sb={sb} go={go} next={next} title="Se connecter" subtitle="Retrouve ton espace sur n'importe quel appareil." />;
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setErr(null); setInfo(null); setUnconfirmed(false);
     if (!EMAIL_RE.test(f.email.trim())) { setErr("Saisissez une adresse e-mail valide."); return; }
@@ -104,6 +116,7 @@ export function SignupPage({ sb, go, next }: { sb: SupabaseClient; go: Go; next:
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  if (GOOGLE_ONLY) return <GoogleOnly sb={sb} go={go} next={next} title="Créer mon compte" subtitle={__WHOP__ ? "14 jours d'essai gratuit. Tes données restent les tiennes." : "Gratuit. Tes données restent les tiennes."} />;
   const problems = {
     name: !f.name.trim() ? "Indiquez un prénom ou un nom d'affichage." : f.name.trim().length > 80 ? "80 caractères maximum." : null,
     email: !EMAIL_RE.test(f.email.trim()) ? "Adresse e-mail invalide." : null,
@@ -162,6 +175,7 @@ export function ForgotPage({ sb, go }: { sb: SupabaseClient; go: Go }) {
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  if (GOOGLE_ONLY) return <GoogleOnly sb={sb} go={go} next="app" title="Accéder à mon compte" subtitle="Il n'y a pas de mot de passe : connecte-toi avec Google." />;
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setErr(null);
     if (!EMAIL_RE.test(email.trim())) { setErr("Saisissez une adresse e-mail valide."); return; }

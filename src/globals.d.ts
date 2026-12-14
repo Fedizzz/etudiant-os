@@ -6,3 +6,4 @@ declare const __GOOGLE_AUTH__: boolean;
 /** true dans le build publié chez Whop : un abonnement (ou un compte offert) est requis pour utiliser l'application. */
 declare const __WHOP__: boolean;
 declare const __ENTITLEMENT_URL__: string;
+declare const __GOOGLE_ONLY__: boolean;

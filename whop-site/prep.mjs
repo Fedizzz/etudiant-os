@@ -9,7 +9,8 @@ const PRODUCT = process.env.WHOP_PRODUCT_ID ?? "prod_1IBBKK522AM87";
 const CUTOFF = process.env.LEGACY_CUTOFF ?? "2026-12-12T17:18:57Z"; // comptes créés avant : accès offert
 const OUT = "../dist-whop";
 rmSync(OUT, { recursive: true, force: true });
-execFileSync("node", ["scripts/build.mjs"], { cwd: "..", stdio: "inherit", env: { ...process.env, OUT_DIR: "dist-whop", BASE_PATH: "/", SITE_URL: "https://etudiant-os.whop.site/", SUPABASE_URL: SB_URL, SUPABASE_ANON_KEY: SB_KEY, BILLING: "1", GOOGLE_AUTH: process.env.GOOGLE_AUTH ?? "1", ENTITLEMENT_URL: "/api/entitlement" } });
+execFileSync("node", ["scripts/build.mjs"], { cwd: "..", stdio: "inherit", env: { ...process.env, OUT_DIR: "dist-whop", BASE_PATH: "/", SITE_URL: "https://etudiant-os.whop.site/", SUPABASE_URL: SB_URL, SUPABASE_ANON_KEY: SB_KEY, BILLING: "1", GOOGLE_AUTH: process.env.GOOGLE_AUTH ?? "1", GOOGLE_ONLY: process.env.GOOGLE_ONLY ?? "1", // 1 = Google seulement tant qu'aucun e-mail d'envoi fiable (domaine) n'est configuré
+    ENTITLEMENT_URL: "/api/entitlement" } });
 
 const html = readFileSync(`${OUT}/index.html`, "utf8");
 const head = html.slice(html.indexOf("<head>") + 6, html.indexOf("</head>"));
