@@ -1,4 +1,5 @@
 /* Étudiant.OS — page d'accueil publique, pages légales, 404. */
+import { Cube3D, Coin3D, Star3D } from "./decor.tsx";
 import { LangSwitch } from "./i18n.tsx";
 import React, { useEffect, useState } from "react";
 import { cx } from "./core.ts";
@@ -116,8 +117,9 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
             </div>
             <p className="mt-4 text-[13px] text-muted">{__WHOP__ ? "14 jours d'essai gratuit · 3,99 €/mois ou 29,99 €/an · Sans engagement" : "Gratuit"} · Sans installation · Fonctionne sur ordinateur, tablette et téléphone</p>
           </div>
-          <div className="relative mx-auto w-full max-w-[640px] pb-10 lg:pb-0" aria-label="Aperçu de l'application">
-            <figure className="inked overflow-hidden rounded-[22px] bg-panel">
+          <div className="stage3d relative mx-auto w-full max-w-[640px] pb-10 lg:pb-0" aria-label="Aperçu de l'application">
+            <Cube3D size={60} className="absolute -top-6 right-2 z-10 hidden sm:block" /><Coin3D size={70} className="absolute bottom-16 -left-9 z-10 hidden sm:block" /><Star3D size={44} className="absolute -left-4 -top-4 z-10 hidden sm:block" />
+            <figure className="inked tilt3d overflow-hidden rounded-[22px] bg-panel">
               <div className="flex items-center gap-1.5 border-b-2 border-fg/80 bg-sunken px-3 py-2" aria-hidden><span className="h-2.5 w-2.5 rounded-full bg-bad" /><span className="h-2.5 w-2.5 rounded-full bg-warn" /><span className="h-2.5 w-2.5 rounded-full bg-ok" /><span className="ml-3 truncate font-mono text-[11px] text-muted">etudiant-os / tableau de bord</span></div>
               <Shot src="dashboard-desktop.jpg" alt="Capture du tableau de bord d'Étudiant.OS avec des données d'exemple" w={1280} h={800} eager />
             </figure>
