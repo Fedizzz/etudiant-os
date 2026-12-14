@@ -97,6 +97,10 @@ const FAQ: [string, React.ReactNode][] = [
   ["Comment supprimer mon compte ?", "Réglages → Mon compte → Supprimer mon compte. Ton compte, tes données synchronisées et tes fichiers sont supprimés définitivement. Pense à exporter tes données avant si tu veux les garder."],
 ];
 
+function Kicker({ n, children }: { n: string; children: React.ReactNode }) {
+  return <p className="mb-3 inline-flex items-center gap-2 font-mono text-[13px] font-bold uppercase tracking-[.14em] text-accent"><span className="rounded-md border-2 border-fg bg-hi px-1.5 py-0.5 text-[rgb(24_22_46)]">{n}</span>{children}</p>;
+}
+
 function Shot({ src, alt, w, h, className, eager }: { src: string; alt: string; w: number; h: number; className?: string; eager?: boolean }) {
   return <img src={img(src)} alt={alt} width={w} height={h} loading={eager ? "eager" : "lazy"} decoding="async" className={cx("block h-auto w-full", className)} />;
 }
@@ -139,33 +143,80 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
 
         <div className="marquee my-2" aria-hidden><div>{[0, 1].map((k) => <React.Fragment key={k}>{["Planning", "Focus", "Budget", "Courses", "Ménage", "Sommeil", "Tâches", "Examens", "Colocation"].map((w) => <span key={w + k}>{w}</span>)}</React.Fragment>)}</div></div>
 
+        {/* ---------------------------------------------------------------- Aperçu */}
+        <section id="apercu" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6" aria-labelledby="p-title">
+          <Kicker n="01">En action</Kicker>
+          <h2 id="p-title" className="sec-h font-display font-extrabold">Un aperçu du <span className="marker">vrai produit<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h2>
+          <figure className="inked tilt-l mt-6 overflow-hidden rounded-[22px] bg-panel">
+            <video controls loop playsInline preload="none" poster={img("demo-poster.jpg")} className="block h-auto w-full" aria-label="Visite en vidéo : tableau de bord, planning, académique, courses, budget, ménage et sommeil">
+              <source src={img("demo.mp4")} type="video/mp4" />
+            </video>
+            <figcaption className="border-t-2 border-fg/80 bg-sunken px-4 py-2 font-mono text-[12px] text-muted">Visite de l'application en vidéo (données d'exemple)</figcaption>
+          </figure>
+          <div role="tablist" aria-label="Choisir un module" className="mt-10 flex flex-wrap gap-2">
+            {tabs.map(([l], i) => <button key={l} role="tab" id={`tab-${i}`} aria-selected={tab === i} aria-controls="tab-panel" onClick={() => setTab(i)} className={cx("rounded-full border-2 px-4 py-1.5 text-[14px] font-semibold transition", tab === i ? "border-fg bg-hi text-[rgb(24_22_46)] shadow-[2px_2px_0_0_rgb(var(--ink))]" : "border-line text-muted hover:border-fg/60")}>{l}</button>)}
+          </div>
+          <figure id="tab-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="inked mt-6 overflow-hidden rounded-[22px] bg-panel">
+            <Shot key={tabs[tab][1]} src={tabs[tab][1]} alt={tabs[tab][2]} w={1280} h={800} className="animate-fade" />
+          </figure>
+          <p className="mt-3 text-[12px] text-muted">Captures réelles avec des données d'exemple. Ton espace démarre vide et se remplit avec tes propres informations.</p>
+        </section>
+
+
         {/* ---------------------------------------------------------------- Fonctionnalités */}
-        <section id="fonctionnalites" className="scroll-mt-20 border-y-2 border-dashed border-line bg-sunken/40 py-16" aria-labelledby="f-title">
+        <section id="fonctionnalites" className="scroll-mt-20 border-y-2 border-dashed border-line bg-sunken/40 py-20" aria-labelledby="f-title">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <Kicker n="02">Fonctionnalités</Kicker>
             <h2 id="f-title" className="sec-h font-display font-extrabold">Tout ce qu'il faut, <span className="marker">rien de plus<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h2>
             <p className="mt-3 max-w-2xl text-muted">Neuf modules qui partagent les mêmes données : une tâche planifiée apparaît dans ton planning, ton focus et ton tableau de bord.</p>
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {FEATURES.map((f, i) => (
-                <article key={f.title} className={cx("inked lift rounded-[22px] p-6", `tint-${(i % 6) + 1}`, i % 2 ? "tilt-r" : "tilt-l", i === 0 && "lg:col-span-2")}>
-                  <div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl border-2 border-fg text-white shadow-[2px_2px_0_0_rgb(var(--ink))]" style={{ background: f.color }}><f.icon size={20} /></span><h3 className="font-display text-xl font-bold">{f.title}</h3></div>
-                  <ul className="mt-4 flex flex-col gap-2 text-[14px]">{f.points.map((p) => <li key={p} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-ok" />{p}</li>)}</ul>
+                <article key={f.title} className={cx("inked lift flex flex-col rounded-[22px] p-6", `tint-${(i % 6) + 1}`, i % 2 ? "tilt-r" : "tilt-l")}>
+                  <div className="flex items-center gap-3"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border-2 border-fg text-white shadow-[3px_3px_0_0_rgb(var(--ink))]" style={{ background: f.color }}><f.icon size={22} /></span><h3 className="font-display text-xl font-extrabold leading-tight">{f.title}</h3></div>
+                  <ul className="mt-4 flex flex-col gap-2 text-[14px]">{f.points.slice(0, 3).map((p) => <li key={p} className="flex gap-2"><Check size={15} strokeWidth={3} className="mt-0.5 shrink-0 text-ok" />{p}</li>)}</ul>
+                  {f.points.length > 3 && (
+                    <details className="group mt-3 [&_summary::-webkit-details-marker]:hidden">
+                      <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full border-2 border-fg bg-panel px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wide shadow-[2px_2px_0_0_rgb(var(--ink))] transition hover:bg-hi/60"><span className="group-open:hidden">+ {f.points.length - 3} de plus</span><span className="hidden group-open:inline">Réduire</span></summary>
+                      <ul className="mt-3 flex flex-col gap-2 text-[14px]">{f.points.slice(3).map((p) => <li key={p} className="flex gap-2"><Check size={15} strokeWidth={3} className="mt-0.5 shrink-0 text-ok" />{p}</li>)}</ul>
+                    </details>)}
                 </article>))}
-              <article className="inked rounded-[22px] bg-hi p-6 text-[rgb(24_22_46)]">
-                <div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl border-2 border-[rgb(24_22_46)] bg-panel text-fg"><Zap size={20} /></span><h3 className="font-display text-xl font-bold">Et aussi</h3></div>
-                <ul className="mt-4 flex flex-col gap-2 text-[14px] font-medium">{["Recherche rapide (Ctrl K) et raccourcis clavier", "Thèmes clair et sombre", "Installable sur l'écran d'accueil", "Export de toutes tes données", "En français, anglais, espagnol et arabe", "Centre d'aide et signalement de bug intégrés", "Tutoriel guidé au premier lancement", "Compagnon de série qui grandit chaque jour actif"].map((p) => <li key={p} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0" />{p}</li>)}</ul>
+              <article className="inked rounded-[22px] bg-hi p-6 text-[rgb(24_22_46)] sm:col-span-2 lg:col-span-3">
+                <div className="flex items-center gap-3"><span className="grid h-12 w-12 place-items-center rounded-xl border-2 border-[rgb(24_22_46)] bg-panel text-fg"><Zap size={22} /></span><h3 className="font-display text-xl font-extrabold">Et aussi</h3></div>
+                <ul className="mt-4 flex flex-wrap gap-2 text-[14px] font-semibold">{["Recherche rapide (Ctrl K) et raccourcis clavier", "Thèmes clair et sombre", "Installable sur l'écran d'accueil", "Export de toutes tes données", "En français, anglais, espagnol et arabe", "Centre d'aide et signalement de bug intégrés", "Tutoriel guidé au premier lancement", "Compagnon de série qui grandit chaque jour actif"].map((p) => <li key={p} className="flex items-center gap-1.5 rounded-full border-2 border-[rgb(24_22_46)] bg-white/70 px-3 py-1"><Check size={13} strokeWidth={3} />{p}</li>)}</ul>
               </article>
             </div>
           </div>
         </section>
 
+        {/* ---------------------------------------------------------------- Comment ça marche */}
+        <section id="comment" className="dark-dots scroll-mt-20 px-4 py-20 sm:px-6" aria-labelledby="c-title" style={{ colorScheme: "dark" }}>
+          <div className="mx-auto max-w-6xl">
+          <Kicker n="03">Démarrer</Kicker>
+          <h2 id="c-title" className="sec-h font-display font-extrabold text-white">Comment ça marche ?</h2>
+          <ol className="mt-12 grid gap-6 md:grid-cols-3">
+            {[[__WHOP__ ? "Crée ton compte avec Google" : "Crée ton compte gratuitement", __WHOP__ ? "Un clic avec ton compte Google, aucun mot de passe à retenir. Si tu utilisais déjà l'application sans compte, tu peux importer tes données." : "Un e-mail, un mot de passe, une confirmation. Si tu utilisais déjà l'application sans compte, tu peux importer tes données.", Users],
+              ["Configure ton espace", "Tes horaires de sommeil, ton budget, tes colocataires, puis tes modules et ton emploi du temps (à la main ou depuis le PDF de ton école).", FileText],
+              ["Organise tout depuis un seul tableau de bord", "Ajoute tes devoirs : ils sont répartis dans tes créneaux libres. Le reste suit : focus, budget, ménage, sommeil.", LayoutDashboard]].map(([t, d, I], i) => {
+              const Icon = I as React.FC<{ size?: number }>; return (
+              <li key={t as string} className="inked relative rounded-[22px] bg-panel p-6 pt-8 text-fg" style={{ transform: `rotate(${[-1, .8, -.6][i]}deg)` }}>
+                <span className="sticker absolute -top-4 left-5 grid h-9 w-9 place-items-center rounded-full border-2 border-fg bg-hi font-display text-lg font-extrabold text-[rgb(24_22_46)] shadow-[2px_2px_0_0_rgb(var(--ink))]" aria-hidden>{i + 1}</span>
+                <Icon size={22} />
+                <h3 className="mt-3 font-display text-lg font-bold">{t as string}</h3>
+                <p className="mt-2 text-[14px] text-muted">{d as string}</p>
+              </li>); })}
+          </ol>
+          </div>
+        </section>
+
         {/* ---------------------------------------------------------------- Nouveautés */}
-        <section id="nouveautes" className="scroll-mt-20 py-16" aria-labelledby="n-title">
+        <section id="nouveautes" className="scroll-mt-20 py-20" aria-labelledby="n-title">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <Kicker n="04">Nouveautés</Kicker>
             <h2 id="n-title" className="sec-h font-display font-extrabold">Quoi de <span className="marker">neuf<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span> ?</h2>
             <p className="mt-3 max-w-2xl text-muted">Les dernières fonctionnalités, ajoutées à partir de vos retours.</p>
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {NEWS.map((f) => (
-                <article key={f.title} className={cx("inked lift rounded-[22px] p-6", `tint-${(NEWS.indexOf(f) + 3) % 6 + 1}`, NEWS.indexOf(f) % 2 ? "tilt-r" : "tilt-l")}>
+                <article key={f.title} className={cx("inked lift flex flex-col rounded-[22px] bg-panel p-6")}>
                   <div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl border-2 border-fg text-white shadow-[2px_2px_0_0_rgb(var(--ink))]" style={{ background: f.color }}><f.icon size={20} /></span><h3 className="font-display text-xl font-bold">{f.title}</h3><span className="ml-auto rounded-full border-2 border-fg bg-hi px-2 py-0.5 text-[11px] font-bold text-[rgb(24_22_46)]">Nouveau</span></div>
                   <p className="mt-4 text-[14px] text-muted">{f.text}</p>
                 </article>))}
@@ -173,27 +224,11 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
           </div>
         </section>
 
-        {/* ---------------------------------------------------------------- Comment ça marche */}
-        <section id="comment" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6" aria-labelledby="c-title">
-          <h2 id="c-title" className="sec-h font-display font-extrabold">Comment ça marche ?</h2>
-          <ol className="mt-10 grid gap-5 md:grid-cols-3">
-            {[["Crée ton compte gratuitement", "Un e-mail, un mot de passe, une confirmation. Si tu utilisais déjà l'application sans compte, tu peux importer tes données.", Users],
-              ["Configure ton espace", "Tes horaires de sommeil, ton budget, tes colocataires, puis tes modules et ton emploi du temps (à la main ou depuis le PDF de ton école).", FileText],
-              ["Organise tout depuis un seul tableau de bord", "Ajoute tes devoirs : ils sont répartis dans tes créneaux libres. Le reste suit : focus, budget, ménage, sommeil.", LayoutDashboard]].map(([t, d, I], i) => {
-              const Icon = I as React.FC<{ size?: number }>; return (
-              <li key={t as string} className="inked relative rounded-[22px] bg-panel p-6">
-                <span className="sticker absolute -top-4 left-5 grid h-9 w-9 place-items-center rounded-full border-2 border-fg bg-hi font-display text-lg font-extrabold text-[rgb(24_22_46)] shadow-[2px_2px_0_0_rgb(var(--ink))]" aria-hidden>{i + 1}</span>
-                <Icon size={22} />
-                <h3 className="mt-3 font-display text-lg font-bold">{t as string}</h3>
-                <p className="mt-2 text-[14px] text-muted">{d as string}</p>
-              </li>); })}
-          </ol>
-        </section>
-
         {/* ---------------------------------------------------------------- Avantages */}
-        <section id="avantages" className="scroll-mt-20 border-y-2 border-dashed border-line bg-sunken/40 py-16" aria-labelledby="a-title">
+        <section id="avantages" className="scroll-mt-20 border-y-2 border-dashed border-line bg-sunken/40 py-20" aria-labelledby="a-title">
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2">
             <div>
+              <Kicker n="05">Avantages</Kicker>
               <h2 id="a-title" className="sec-h font-display font-extrabold">Moins d'outils, <span className="marker">plus de clarté<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h2>
               <ul className="mt-8 flex flex-col gap-4">
                 {[["Moins de dispersion", "Agenda, to-do, minuteur, tableur de budget et groupe de coloc : un seul outil."],
@@ -211,28 +246,10 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
           </div>
         </section>
 
-        {/* ---------------------------------------------------------------- Aperçu */}
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6" aria-labelledby="p-title">
-          <h2 id="p-title" className="sec-h font-display font-extrabold">Un aperçu du vrai produit</h2>
-          <figure className="inked tilt-l mt-6 overflow-hidden rounded-[22px] bg-panel">
-            <video controls muted loop playsInline preload="none" poster={img("demo-poster.jpg")} className="block h-auto w-full" aria-label="Visite en vidéo : tableau de bord, planning, académique, courses, budget, ménage et sommeil">
-              <source src={img("demo.mp4")} type="video/mp4" />
-            </video>
-            <figcaption className="border-t-2 border-fg/80 bg-sunken px-4 py-2 font-mono text-[12px] text-muted">Visite de l'application en vidéo (données d'exemple)</figcaption>
-          </figure>
-          <div role="tablist" aria-label="Choisir un module" className="mt-10 flex flex-wrap gap-2">
-            {tabs.map(([l], i) => <button key={l} role="tab" id={`tab-${i}`} aria-selected={tab === i} aria-controls="tab-panel" onClick={() => setTab(i)} className={cx("rounded-full border-2 px-4 py-1.5 text-[14px] font-semibold transition", tab === i ? "border-fg bg-hi text-[rgb(24_22_46)] shadow-[2px_2px_0_0_rgb(var(--ink))]" : "border-line text-muted hover:border-fg/60")}>{l}</button>)}
-          </div>
-          <figure id="tab-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="inked mt-6 overflow-hidden rounded-[22px] bg-panel">
-            <Shot key={tabs[tab][1]} src={tabs[tab][1]} alt={tabs[tab][2]} w={1280} h={800} className="animate-fade" />
-          </figure>
-          <p className="mt-3 text-[12px] text-muted">Captures réelles avec des données d'exemple. Ton espace démarre vide et se remplit avec tes propres informations.</p>
-        </section>
-
         {__WHOP__ && (
         <section id="tarifs" className="scroll-mt-20 px-4 py-16 sm:px-6" aria-labelledby="t-title">
           <div className="mx-auto max-w-4xl text-center">
-            <p className="font-mono text-[13px] font-bold uppercase tracking-[.14em] text-accent">/ Tarifs</p>
+            <Kicker n="06">Tarifs</Kicker>
             <h2 id="t-title" className="sec-h mt-2 font-display font-extrabold">Pensé pour <span className="marker">un budget étudiant.<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h2>
             <p className="mt-4 text-[17px] text-muted">{TRIAL_DAYS} jours d'essai gratuit sur les deux formules. Tu annules quand tu veux.</p>
             <div className="mt-12 grid gap-8 text-left sm:grid-cols-2">
@@ -251,8 +268,9 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
         </section>)}
 
         {/* ---------------------------------------------------------------- FAQ */}
-        <section id="faq" className="scroll-mt-20 border-t-2 border-dashed border-line bg-sunken/40 py-16" aria-labelledby="q-title">
+        <section id="faq" className="scroll-mt-20 border-t-2 border-dashed border-line bg-sunken/40 py-20" aria-labelledby="q-title">
           <div className="mx-auto max-w-3xl px-4 sm:px-6">
+            <Kicker n="07">FAQ</Kicker>
             <h2 id="q-title" className="sec-h font-display font-extrabold">Questions fréquentes</h2>
             <div className="mt-8 flex flex-col gap-3">
               {FAQ.map(([q, a]) => (
