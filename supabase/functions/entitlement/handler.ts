@@ -21,8 +21,10 @@ async function supabaseUser(token: string, env: Env): Promise<{ id: string; emai
 }
 
 async function whopGet<T>(env: Env, path: string, params: Record<string, string>): Promise<T> {
+  // Sur l'hébergement Whop, la clé est celle de l'app : sans compte précisé, la liste ne contient que ses propres éléments.
+  if (env.WHOP_ACCOUNT_ID && !params.account_id) params = { ...params, account_id: env.WHOP_ACCOUNT_ID };
   const r = await fetch(`${env.WHOP_API_ORIGIN ?? "https://api.whop.com"}/api/v1${path}?${new URLSearchParams(params)}`, { headers: env.WHOP_API_KEY ? { accept: "application/json", authorization: `Bearer ${env.WHOP_API_KEY}` } : { accept: "application/json" }, signal: AbortSignal.timeout(8000) });
-  if (!r.ok) throw new Error(`whop ${path} ${r.status}`);
+  if (!r.ok) throw new Error(`whop ${path} ${r.status} ${(await r.text().catch(() => "")).slice(0, 160)}`);
   return await r.json() as T;
 }
 
@@ -83,9 +85,10 @@ export async function handle(request: Request, env: Env): Promise<Response> {
   try {
     const e: Entitlement = decide(user.email, user.created_at, cutoff, await membershipsOf(user.email, user.id, env));
     return json(e);
-  } catch {
+  } catch (err) {
     // Whop injoignable : on ne ferme pas l'accès d'un compte offert, les autres réessaieront.
+    console.error("entitlement", String((err as Error)?.message ?? err));
     const e: Entitlement = decide(user.email, user.created_at, cutoff, []);
-    return e.access === "legacy" ? json(e) : json({ error: "billing_unavailable" }, 503);
+    return e.access === "legacy" ? json(e) : json({ error: "billing_unavailable", detail: String((err as Error)?.message ?? err).slice(0, 200) }, 503);
   }
 }
