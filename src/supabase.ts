@@ -17,7 +17,9 @@ export const SB_KEY = key;
 
 /** null si le site a été construit sans Supabase (mode local uniquement). */
 export const supabase: SupabaseClient | null = url && key ? createClient(url, key, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit", storageKey: "etudiant-os/auth" },
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit", storageKey: "etudiant-os/auth",
+    // Pas de verrou inter-onglets (navigator.locks) : un autre onglet (paiement Whop, ancienne session) pouvait le garder et bloquer « Vérification de la session… » indéfiniment.
+    lock: async <R,>(_name: string, _timeout: number, fn: () => Promise<R>) => await fn() },
 }) : null;
 
 /** URL absolue d'une page de l'application (pour les liens des e-mails). */
