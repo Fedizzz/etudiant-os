@@ -64,11 +64,11 @@ export async function handleCheckout(request: Request, env: Env, siteUrl: string
       headers: { "content-type": "application/json", accept: "application/json", ...(env.WHOP_API_KEY ? { authorization: `Bearer ${env.WHOP_API_KEY}` } : {}) },
       body: JSON.stringify({ variant_id: planId, redirect_url: `${siteUrl.replace(/\/$/, "")}/app?paid=1`, metadata: { uid: user.id, email: user.email } }),
     });
-    if (!r.ok) throw new Error(String(r.status));
+    if (!r.ok) throw new Error(`${r.status} ${(await r.text().catch(() => "")).slice(0, 300)}`);
     const c = await r.json() as { purchase_url?: string };
     if (!c.purchase_url) throw new Error("no url");
     return json({ url: c.purchase_url });
-  } catch { return json({ error: "checkout_unavailable" }, 503); }
+  } catch (err) { console.error("checkout", String((err as Error)?.message ?? err)); return json({ error: "checkout_unavailable", detail: String((err as Error)?.message ?? err).slice(0, 300) }, 503); }
 }
 
 export async function handle(request: Request, env: Env): Promise<Response> {
