@@ -28,11 +28,11 @@ const cacheKey = (uid: string) => `etudiant-os/ent/${uid}`;
 const readCache = (uid: string): { ent: Entitlement; ts: number } | null => { try { const j = JSON.parse(localStorage.getItem(cacheKey(uid)) ?? "null"); return j && j.ent && typeof j.ts === "number" ? j : null; } catch { return null; } };
 const writeCache = (uid: string, ent: Entitlement) => { try { localStorage.setItem(cacheKey(uid), JSON.stringify({ ent, ts: Date.now() })); } catch { /* facultatif */ } };
 
-type State = { phase: "loading" } | { phase: "ready"; ent: Entitlement; offline: boolean } | { phase: "error"; message: string };
+type State = { phase: "loading" } | { phase: "ready"; ent: Entitlement; offline: boolean } | { phase: "error"; message: string; detail?: string };
 
-async function fetchEntitlement(token: string): Promise<{ ent: Entitlement } | { status: number }> {
+async function fetchEntitlement(token: string): Promise<{ ent: Entitlement } | { status: number; detail?: string }> {
   const r = await fetch(ENTITLEMENT_URL, { headers: { authorization: `Bearer ${token}`, apikey: SB_KEY }, cache: "no-store", signal: AbortSignal.timeout(12000) });
-  if (!r.ok) return { status: r.status };
+  if (!r.ok) { const j = await r.json().catch(() => null) as { detail?: string } | null; return { status: r.status, detail: j?.detail }; }
   return { ent: (await r.json()) as Entitlement };
 }
 
@@ -52,12 +52,12 @@ export function Paywall({ session, onSignOut, children }: { session: Session; on
       if ("ent" in res) { writeCache(uid, res.ent); setSt({ phase: "ready", ent: res.ent, offline: false }); }
       else if (res.status === 401) setSt({ phase: "error", message: "Session expirée : reconnecte-toi." });
       else if (res.status === 403) setSt({ phase: "error", message: "Confirme d'abord ton adresse e-mail (lien reçu par e-mail), puis actualise." });
-      else throw new Error(String(res.status));
-    } catch {
+      else throw new Error(`${res.status}${res.detail ? ` ${res.detail}` : ""}`);
+    } catch (e) {
       // Serveur ou réseau indisponible : dernier état vérifié, valable une semaine ; sinon on demande de réessayer.
       const c = readCache(uid);
       if (c && c.ent.access !== "none" && Date.now() - c.ts < GRACE_MS) setSt({ phase: "ready", ent: c.ent, offline: true });
-      else setSt({ phase: "error", message: "Impossible de vérifier ton abonnement pour l'instant. Vérifie ta connexion puis réessaie." });
+      else setSt({ phase: "error", message: "Impossible de vérifier ton abonnement pour l'instant. Vérifie ta connexion puis réessaie.", detail: String((e as Error)?.message ?? e).slice(0, 220) });
     } finally { last.current = Date.now(); setBusy(false); }
   }, [uid]);
 
@@ -79,7 +79,7 @@ export function Paywall({ session, onSignOut, children }: { session: Session; on
   if (st.phase === "loading") return <Shell><p className="text-center text-[14px] text-muted" role="status">Vérification de ton abonnement…</p></Shell>;
   if (st.phase === "error") return (
     <Shell>
-      <div role="alert" className="flex items-start gap-2 rounded-xl border-2 border-bad/40 bg-bad/8 px-3 py-2.5 text-[13px] text-bad"><AlertTriangle size={15} className="mt-0.5 shrink-0" />{st.message}</div>
+      <div role="alert" className="flex items-start gap-2 rounded-xl border-2 border-bad/40 bg-bad/8 px-3 py-2.5 text-[13px] text-bad"><AlertTriangle size={15} className="mt-0.5 shrink-0" /><div>{st.message}{st.detail && <p className="mt-1 break-all font-mono text-[11px] opacity-80" translate="no">{st.detail}</p>}</div></div>
       <div className="mt-4 flex flex-wrap gap-2"><Btn variant="primary" onClick={() => void check()} disabled={busy}>Réessayer</Btn><Btn variant="ghost" onClick={onSignOut}>Se déconnecter</Btn></div>
     </Shell>);
   if (st.ent.access === "none") return <SubscribeScreen ent={st.ent} token={session.access_token} paid={paid} busy={busy} onCheck={() => void check()} onSignOut={onSignOut} />;
