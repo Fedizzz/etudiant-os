@@ -20,10 +20,13 @@ async function supabaseUser(token: string, env: Env): Promise<{ id: string; emai
   return { id: u.id, email: u.email.toLowerCase(), created_at: u.created_at ?? "", confirmed: !!u.email_confirmed_at };
 }
 
+/** Version de l'API Whop sur laquelle ce code a été écrit (sans elle, Whop répond avec une ancienne version : champs différents). */
+const API_VERSION = "2026-12-09-2";
+
 async function whopGet<T>(env: Env, path: string, params: Record<string, string>): Promise<T> {
   // Sur l'hébergement Whop, la clé est celle de l'app : sans compte précisé, la liste ne contient que ses propres éléments.
   if (env.WHOP_ACCOUNT_ID && !params.account_id) params = { ...params, account_id: env.WHOP_ACCOUNT_ID };
-  const r = await fetch(`${env.WHOP_API_ORIGIN ?? "https://api.whop.com"}/api/v1${path}?${new URLSearchParams(params)}`, { headers: env.WHOP_API_KEY ? { accept: "application/json", authorization: `Bearer ${env.WHOP_API_KEY}` } : { accept: "application/json" }, signal: AbortSignal.timeout(8000) });
+  const r = await fetch(`${env.WHOP_API_ORIGIN ?? "https://api.whop.com"}/api/v1${path}?${new URLSearchParams(params)}`, { headers: { accept: "application/json", "api-version-date": API_VERSION, ...(env.WHOP_API_KEY ? { authorization: `Bearer ${env.WHOP_API_KEY}` } : {}) }, signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error(`whop ${path} ${r.status} ${(await r.text().catch(() => "")).slice(0, 160)}`);
   return await r.json() as T;
 }
@@ -63,7 +66,7 @@ export async function handleCheckout(request: Request, env: Env, siteUrl: string
   try {
     const r = await fetch(`${env.WHOP_API_ORIGIN ?? "https://api.whop.com"}/api/v1/checkout_configurations`, {
       method: "POST", signal: AbortSignal.timeout(8000),
-      headers: { "content-type": "application/json", accept: "application/json", ...(env.WHOP_API_KEY ? { authorization: `Bearer ${env.WHOP_API_KEY}` } : {}) },
+      headers: { "content-type": "application/json", accept: "application/json", "api-version-date": API_VERSION, ...(env.WHOP_API_KEY ? { authorization: `Bearer ${env.WHOP_API_KEY}` } : {}) },
       body: JSON.stringify({ variant_id: planId, redirect_url: `${siteUrl.replace(/\/$/, "")}/app?paid=1`, metadata: { uid: user.id, email: user.email } }),
     });
     if (!r.ok) throw new Error(`${r.status} ${(await r.text().catch(() => "")).slice(0, 300)}`);
