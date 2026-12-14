@@ -176,7 +176,7 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
                   <ul className="mt-4 flex flex-col gap-2 text-[14px]">{f.points.slice(0, 3).map((p) => <li key={p} className="flex gap-2"><Check size={15} strokeWidth={3} className="mt-0.5 shrink-0 text-ok" />{p}</li>)}</ul>
                   {f.points.length > 3 && (
                     <details className="group mt-3 [&_summary::-webkit-details-marker]:hidden">
-                      <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full border-2 border-fg bg-panel px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wide shadow-[2px_2px_0_0_rgb(var(--ink))] transition hover:bg-hi/60"><span className="group-open:hidden">+ {f.points.length - 3} de plus</span><span className="hidden group-open:inline">Réduire</span></summary>
+                      <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full border-2 border-fg bg-panel px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wide shadow-[2px_2px_0_0_rgb(var(--ink))] transition hover:bg-hi/60"><span className="group-open:hidden">{`+ ${f.points.length - 3} de plus`}</span><span className="hidden group-open:inline">Réduire</span></summary>
                       <ul className="mt-3 flex flex-col gap-2 text-[14px]">{f.points.slice(3).map((p) => <li key={p} className="flex gap-2"><Check size={15} strokeWidth={3} className="mt-0.5 shrink-0 text-ok" />{p}</li>)}</ul>
                     </details>)}
                 </article>))}
@@ -251,7 +251,7 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
           <div className="mx-auto max-w-4xl text-center">
             <Kicker n="06">Tarifs</Kicker>
             <h2 id="t-title" className="sec-h mt-2 font-display font-extrabold">Pensé pour <span className="marker">un budget étudiant.<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h2>
-            <p className="mt-4 text-[17px] text-muted">{TRIAL_DAYS} jours d'essai gratuit sur les deux formules. Tu annules quand tu veux.</p>
+            <p className="mt-4 text-[17px] text-muted">{`${TRIAL_DAYS} jours d'essai gratuit sur les deux formules. Tu annules quand tu veux.`}</p>
             <div className="mt-12 grid gap-8 text-left sm:grid-cols-2">
               {PLANS.map((p) => (
                 <div key={p.key} className={cx("relative flex flex-col rounded-[28px] border-[3px] border-fg bg-panel p-8", p.best ? "-rotate-[.8deg] shadow-[10px_10px_0_0_rgb(var(--accent))]" : "rotate-[.8deg] shadow-[10px_10px_0_0_rgb(var(--ink))]")}>

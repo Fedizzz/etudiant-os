@@ -15,7 +15,7 @@ const plus = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return i
 const hhmm = (min) => `${String(Math.floor(min / 60) % 24).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 
 const browser = await chromium.launch({ executablePath: CHROME });
-const ctx = await browser.newContext({ viewport: { width: 1360, height: 1100 }, acceptDownloads: true });
+const ctx = await browser.newContext({ locale: "fr-FR", viewport: { width: 1360, height: 1100 }, acceptDownloads: true });
 const p = await ctx.newPage(); p.setDefaultTimeout(8000);
 const errs = []; p.on("pageerror", (e) => errs.push(e.message));
 const go = async (tab) => { await p.click(`nav >> text=${tab}`); await sleep(1100); };

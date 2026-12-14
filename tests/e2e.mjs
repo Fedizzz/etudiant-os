@@ -26,7 +26,7 @@ const until = async (fn, ms = 8000) => { const t = Date.now(); while (Date.now()
 
 (async () => {
   const browser = await chromium.launch({ executablePath: CHROME });
-  const ctx = async (o = {}) => { const c = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...o }); const p = await c.newPage(); p.errs = []; p.on("pageerror", (e) => p.errs.push(e.message)); return p; };
+  const ctx = async (o = {}) => { const c = await browser.newContext({ locale: "fr-FR", viewport: { width: 1280, height: 900 }, ...o }); const p = await c.newPage(); p.errs = []; p.on("pageerror", (e) => p.errs.push(e.message)); return p; };
   const status = (p) => p.locator("[data-testid=sync-status]").first().textContent().catch(() => "");
   const ls = (p) => p.evaluate(() => Object.keys(localStorage));
   // Lecture directe du document du compte via l'API (jeton de la session du navigateur) : vérifie ce qui est VRAIMENT en base.

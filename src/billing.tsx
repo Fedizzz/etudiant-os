@@ -85,7 +85,7 @@ function SubscribeScreen({ ent, busy, onCheck, onSignOut }: { ent: Entitlement; 
   const open = (url: string) => { setOpened(true); window.open(`${url}?email=${encodeURIComponent(ent.email)}`, "_blank", "noopener,noreferrer"); };
   return (
     <Shell wide>
-      <h1 className="font-display text-[28px] font-extrabold tracking-tight">Essaie Étudiant.OS gratuitement pendant {TRIAL_DAYS} jours</h1>
+      <h1 className="font-display text-[28px] font-extrabold tracking-tight">{`Essaie Étudiant.OS gratuitement pendant ${TRIAL_DAYS} jours`}</h1>
       <p className="mt-1 text-[14px] text-muted">Planning, révisions, budget, ménage, focus et sommeil. Tu n'es débité qu'à la fin de l'essai, et tu peux annuler à tout moment depuis ton espace.</p>
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         {PLANS.map((p) => (

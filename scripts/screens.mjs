@@ -7,7 +7,7 @@ const OUT = "public/screens";
 mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? "/opt/pw-browsers/chromium_headless_shell-1194/chrome-linux/headless_shell" });
 async function shoot(name, view, w, h, mobile = false) {
-  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile, colorScheme: "light" });
+  const ctx = await b.newContext({ locale: "fr-FR", viewport: { width: w, height: h }, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile, colorScheme: "light" });
   const p = await ctx.newPage();
   await p.goto(APP); await p.click("text=Explorer avec des données d'exemple"); await p.waitForTimeout(600);
   if (view) { await p.goto(APP + "/" + view); }

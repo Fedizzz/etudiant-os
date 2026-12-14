@@ -16,7 +16,7 @@ export function Logo({ onClick }: { onClick?: () => void }) {
   return (
     <a href="./" onClick={(e) => { if (onClick) { e.preventDefault(); onClick(); } }} className="flex items-center gap-2.5 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" aria-label="Étudiant.OS, accueil">
       <span className="sticker grid h-9 w-9 place-items-center rounded-xl border-2 border-fg bg-pink text-white shadow-[3px_3px_0_0_rgb(var(--ink))]"><ListChecks size={17} /></span>
-      <span className="font-display text-[19px] font-extrabold leading-none tracking-tight">Étudiant<span className="text-accent">.</span>OS</span>
+      <span translate="no" className="font-display text-[19px] font-extrabold leading-none tracking-tight">Étudiant<span className="text-accent">.</span>OS</span>
     </a>
   );
 }

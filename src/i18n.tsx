@@ -16,6 +16,19 @@ const KEY = "etudiant-os/lang";
 
 export function getLang(): Lang {
   try { const v = localStorage.getItem(KEY); if (v && LANGS.some((l) => l.k === v)) return v as Lang; } catch { /* facultatif */ }
+  return detectLang();
+}
+/** Première visite : langue du navigateur (liste de préférences), sinon pays déduit du fuseau horaire. Le choix manuel prime ensuite. */
+export function detectLang(): Lang {
+  try {
+    for (const l of navigator.languages?.length ? navigator.languages : [navigator.language]) {
+      const c = (l || "").toLowerCase().slice(0, 2);
+      if (LANGS.some((x) => x.k === c)) return c as Lang;
+    }
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    if (/^(Europe\/Madrid|Atlantic\/Canary|Africa\/Ceuta|America\/(Mexico_City|Bogota|Lima|Santiago|Argentina|Caracas|Montevideo|Guayaquil|La_Paz|Asuncion|Costa_Rica|Panama|Guatemala|El_Salvador|Tegucigalpa|Managua|Havana|Santo_Domingo))/.test(tz)) return "es";
+    if (/^(Asia\/(Riyadh|Dubai|Baghdad|Amman|Beirut|Kuwait|Qatar|Muscat|Damascus|Aden|Bahrain)|Africa\/(Cairo|Algiers|Tunis|Tripoli|Khartoum))/.test(tz)) return "ar";
+  } catch { /* facultatif */ }
   return "fr";
 }
 export function setLang(l: Lang) {
@@ -48,7 +61,7 @@ export async function initI18n(base: string) {
   const text = (n: Text) => {
     const v = n.nodeValue ?? "";
     if (done.get(n) === v) return;
-    const p = n.parentElement; if (!p || SKIP.has(p.tagName) || p.isContentEditable) return;
+    const p = n.parentElement; if (!p || SKIP.has(p.tagName) || p.isContentEditable || p.closest("[translate=no]")) return;
     const t = translate(dict, v);
     if (t !== null) { const lead = /^\s*/.exec(v)![0], trail = /\s*$/.exec(v)![0]; const nv = lead + t + trail; done.set(n, nv); n.nodeValue = nv; }
   };

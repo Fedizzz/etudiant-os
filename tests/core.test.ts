@@ -358,6 +358,13 @@ test("traduction : textes exacts et modèles {0}", async () => {
   assert.equal(translate(d, "42"), null);
 });
 
+test("traduction : un modèle presque sans texte fixe ne mélange pas les langues", async () => {
+  const { compile, translate } = await import("../src/i18nCore.ts");
+  const d = compile({ "{0} à {1}": "{0} a las {1}" });
+  assert.equal(translate(d, "09:00 à 10:30"), "09:00 a las 10:30");
+  assert.equal(translate(d, "Dans le planning, entoure plusieurs créneaux à la souris et déplace-les tous ensemble."), null);
+});
+
 test("routines : jours prévus, stats, série, étapes, nettoyage", () => {
   // TODAY = jeudi 15/10 ; créée le lundi 12, prévue lun→ven.
   const h: C.Habit = { id: "h", name: "Médicaments", emoji: "💊", cat: "santé", days: [0, 1, 2, 3, 4], done: ["2026-10-12", "2026-10-14"], since: "2026-10-12" };
