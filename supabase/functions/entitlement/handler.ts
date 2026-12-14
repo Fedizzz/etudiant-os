@@ -36,9 +36,11 @@ async function membershipsOf(email: string, uid: string, env: Env): Promise<Whop
   const out: WhopMembership[] = [];
   try {
     const recent = await whopGet<{ data: WhopMembership[] }>(env, "/memberships", { product_id: PRODUCT(env), first: "100" });
+    console.error("lookup recent", recent.data?.length);
     out.push(...recent.data.filter((m) => m.metadata && (m.metadata as Record<string, unknown>).uid === uid));
-  } catch { /* on retombe sur l'e-mail */ }
+  } catch (err) { console.error("lookup recent failed", String((err as Error)?.message ?? err)); }
   const members = await whopGet<{ data: { email?: string | null; user?: { id: string } | null }[] }>(env, "/members", { query: email, first: "5" });
+  console.error("lookup members", members.data?.length, JSON.stringify((members.data ?? []).map((m) => [m.email, m.user?.id])).slice(0, 300));
   const ids = [...new Set(members.data.filter((m) => (m.email ?? "").toLowerCase() === email && m.user?.id).map((m) => m.user!.id))];
   for (const id of ids) out.push(...(await whopGet<{ data: WhopMembership[] }>(env, "/memberships", { user_id: id, product_id: PRODUCT(env), first: "20" })).data);
   return out;
