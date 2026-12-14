@@ -28,7 +28,7 @@ const state = (p) => p.evaluate(() => { const k = Object.keys(localStorage).find
 try {
   // ------------------------------------------------------------ Courses : ticket lisible
   console.log("Courses : lecture d'un ticket");
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 1000 }, acceptDownloads: false });
+  const ctx = await browser.newContext({ locale: "fr-FR", viewport: { width: 1280, height: 1000 }, acceptDownloads: false });
   let p = await open(ctx, "Courses");
   await p.fill("#gr-name", "Lait demi-écrémé"); await p.fill("#gr-price", "1,20"); await p.keyboard.press("Enter"); await sleep(200);
   await p.locator("button[aria-label=Cocher]").first().click(); await sleep(200);
@@ -131,7 +131,7 @@ try {
 
   // ------------------------------------------------------------ Moteur indisponible (fichiers OCR bloqués)
   console.log("Moteur de lecture indisponible");
-  const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 1000 }, serviceWorkers: "block" });
+  const ctx2 = await browser.newContext({ locale: "fr-FR", viewport: { width: 1280, height: 1000 }, serviceWorkers: "block" });
   await ctx2.route(/\/ocr\//, (r) => r.abort()); await ctx2.route(/jsdelivr|projectnaptha/, (r) => r.abort());
   const p2 = await open(ctx2, "Budget");
   await scan(p2, "petit_small.jpg");
@@ -149,7 +149,7 @@ try {
     console.log("Hors ligne après première utilisation");
     // certificat auto-signé : l'option du navigateur est nécessaire pour que le service worker puisse s'enregistrer
     const browserTls = await chromium.launch({ executablePath: CHROME, args: ["--ignore-certificate-errors"] });
-    const ctx3 = await browserTls.newContext({ viewport: { width: 1280, height: 1000 }, ignoreHTTPSErrors: true });
+    const ctx3 = await browserTls.newContext({ locale: "fr-FR", viewport: { width: 1280, height: 1000 }, ignoreHTTPSErrors: true });
     const hosts = []; ctx3.on("request", (r) => hosts.push(new URL(r.url()).hostname));
     const p3 = await ctx3.newPage(); p3.setDefaultTimeout(8000); p3.on("pageerror", (e) => p3.errs?.push(e.message));
     await p3.goto(HTTPS + "app"); await p3.fill("#ob-name", "Test"); await p3.click("text=Créer mon espace"); await sleep(800);
