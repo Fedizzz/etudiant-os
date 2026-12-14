@@ -98,7 +98,7 @@ function SubscribeScreen({ ent, busy, onCheck, onSignOut }: { ent: Entitlement; 
             <Btn variant={p.best ? "primary" : "soft"} className="mt-4 w-full" onClick={() => open(p.url)}>Commencer l'essai gratuit</Btn>
           </div>))}
       </div>
-      <p className="mt-4 text-[12px] text-muted">Utilise la même adresse e-mail que ton compte : <b className="text-fg">{ent.email}</b>. Le paiement est géré de façon sécurisée par Whop.</p>
+      <p className="mt-4 text-[12px] text-muted"><b className="text-fg">Important :</b> au moment de payer chez Whop, utilise exactement la même adresse e-mail que ton compte : <b className="text-fg">{ent.email}</b>. Avec une autre adresse, ton abonnement ne sera pas reconnu. Le paiement est géré de façon sécurisée par Whop ; en cas de souci, écris-nous depuis la page Support.</p>
       {ent.status && ent.status !== "none" && <p className="mt-2 text-[12px] text-warn" role="status">Ton dernier abonnement est terminé ({ent.status}). Tu peux en reprendre un ci-dessus{ent.manageUrl ? <> ou <a className="underline" href={ent.manageUrl} target="_blank" rel="noopener noreferrer">gérer l'ancien</a></> : null}.</p>}
       <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4">
         <Btn variant="ghost" onClick={onCheck} disabled={busy} data-testid="paywall-check">{busy ? "Vérification…" : opened ? "J'ai terminé le paiement : vérifier" : "J'ai déjà un abonnement : vérifier"}</Btn>
