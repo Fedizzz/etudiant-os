@@ -5,6 +5,7 @@ import React, { useEffect, useState } from "react";
 import { cx } from "./core.ts";
 import { useFixedHeader, useHideOnScroll, Btn, CalendarClock, GraduationCap, Timer, Wallet, ShoppingCart, Home, Moon, Sun, LayoutDashboard, Check, MoreVertical, X, Sparkles, Users, Zap, Database, Repeat, FileText } from "./StudentOS.tsx";
 import { Logo } from "./auth.tsx";
+import { PLANS, TRIAL_DAYS } from "./billing.tsx";
 import { BASE, supabase } from "./supabase.ts";
 import type { Route } from "./router.ts";
 
@@ -29,7 +30,7 @@ function Nav({ go, signedIn }: { go: Go; signedIn: boolean }) {
   const [open, setOpen] = useState(false);
   const [headerRef, headerH] = useFixedHeader();
   const hidden = false; // en-tête fixe, sans masquage au défilement
-  const links: [string, string][] = [["#fonctionnalites", "Fonctionnalités"], ["#comment", "Comment ça marche"], ["#nouveautes", "Nouveautés"], ["#avantages", "Avantages"], ["#faq", "FAQ"]];
+  const links: [string, string][] = [["#fonctionnalites", "Fonctionnalités"], ["#comment", "Comment ça marche"], ["#nouveautes", "Nouveautés"], ["#avantages", "Avantages"], ...(__WHOP__ ? [["#tarifs", "Tarifs"] as [string, string]] : []), ["#faq", "FAQ"]];
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
   return (
     <>
@@ -216,6 +217,27 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
           </figure>
           <p className="mt-3 text-[12px] text-muted">Captures réelles avec des données d'exemple. Ton espace démarre vide et se remplit avec tes propres informations.</p>
         </section>
+
+        {__WHOP__ && (
+        <section id="tarifs" className="scroll-mt-20 px-4 py-16 sm:px-6" aria-labelledby="t-title">
+          <div className="mx-auto max-w-4xl text-center">
+            <p className="font-mono text-[13px] font-bold uppercase tracking-[.14em] text-accent">/ Tarifs</p>
+            <h2 id="t-title" className="sec-h mt-2 font-display font-extrabold">Pensé pour <span className="marker">un budget étudiant.<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h2>
+            <p className="mt-4 text-[17px] text-muted">{TRIAL_DAYS} jours d'essai gratuit sur les deux formules. Tu annules quand tu veux.</p>
+            <div className="mt-12 grid gap-8 text-left sm:grid-cols-2">
+              {PLANS.map((p) => (
+                <div key={p.key} className={cx("relative flex flex-col rounded-[28px] border-[3px] border-fg bg-panel p-8", p.best ? "-rotate-[.8deg] shadow-[10px_10px_0_0_rgb(var(--accent))]" : "rotate-[.8deg] shadow-[10px_10px_0_0_rgb(var(--ink))]")}>
+                  {p.best && <span className="pulse3d absolute -right-3 -top-5 rounded-2xl border-[3px] border-fg bg-pink px-3 py-1.5 font-mono text-sm font-bold text-white shadow-[3px_3px_0_0_rgb(var(--ink))]">−37 %</span>}
+                  <h3 className="font-display text-2xl font-extrabold">{p.title}</h3>
+                  <p className="mt-5 font-display text-[56px] font-extrabold leading-none tracking-tight">{p.price}<span className="ml-2 text-base font-semibold text-muted">{p.per}</span></p>
+                  <p className={cx("mt-3 font-mono text-[12px] font-bold uppercase tracking-wide", p.best ? "text-accent" : "text-muted")}>{p.note}</p>
+                  <ul className="mt-5 flex flex-col gap-2 text-[15px]">{["Toutes les fonctionnalités", "Synchronisé sur tous tes appareils", "Mises à jour incluses"].map((t) => <li key={t} className="flex items-center gap-2"><Check size={15} strokeWidth={3} className="text-ok" />{t}</li>)}</ul>
+                  <Btn variant="primary" className={cx("mt-6 h-12 w-full text-[15px]", !p.best && "!bg-hi !text-[rgb(24_22_46)]")} onClick={start}>Commencer l'essai gratuit</Btn>
+                </div>))}
+            </div>
+            <p className="mt-10 font-mono text-[12px] uppercase tracking-wide text-muted">TVA éventuelle en plus · Paiement sécurisé par Whop</p>
+          </div>
+        </section>)}
 
         {/* ---------------------------------------------------------------- FAQ */}
         <section id="faq" className="scroll-mt-20 border-t-2 border-dashed border-line bg-sunken/40 py-16" aria-labelledby="q-title">
