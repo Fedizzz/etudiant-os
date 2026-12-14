@@ -14,7 +14,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 
 async function supabaseUser(token: string, env: Env): Promise<{ id: string; email: string; created_at: string; confirmed: boolean } | null> {
   const r = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, { headers: { authorization: `Bearer ${token}`, apikey: env.SUPABASE_ANON_KEY ?? "" }, signal: AbortSignal.timeout(8000) });
-  if (!r.ok) return null;
+  if (!r.ok) { console.error("auth", r.status, (await r.text().catch(() => "")).slice(0, 160)); return null; }
   const u = await r.json() as { id?: string; email?: string; created_at?: string; email_confirmed_at?: string | null };
   if (!u.id || !u.email) return null;
   return { id: u.id, email: u.email.toLowerCase(), created_at: u.created_at ?? "", confirmed: !!u.email_confirmed_at };
@@ -84,6 +84,7 @@ export async function handle(request: Request, env: Env): Promise<Response> {
   if (!env.WHOP_API_KEY && !env.WHOP_API_ORIGIN) return decide(user.email, user.created_at, cutoff, []).access === "legacy" ? json(decide(user.email, user.created_at, cutoff, [])) : json({ error: "billing_unavailable" }, 503);
   try {
     const e: Entitlement = decide(user.email, user.created_at, cutoff, await membershipsOf(user.email, user.id, env));
+    console.error("entitlement ok", e.access, e.status ?? "-"); // journal (niveau erreur pour être visible dans whop apps logs)
     return json(e);
   } catch (err) {
     // Whop injoignable : on ne ferme pas l'accès d'un compte offert, les autres réessaieront.
