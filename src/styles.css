@@ -233,4 +233,5 @@ button:hover > .sketch-icon, button:hover .sketch-icon { transform: rotate(-6deg
 .hero-h { font-size: clamp(40px, 5.6vw, 72px); line-height: .98; letter-spacing: -.035em }
 .sec-h { font-size: clamp(34px, 5vw, 56px); line-height: 1; letter-spacing: -.03em }
 @media (prefers-reduced-motion: reduce) { .marquee > div { animation: none !important } .tilt-l, .tilt-r { transform: none } }
-.dark-dots .marker { color: rgb(24 22 46) } .dark-dots li { color: #fff }
+.dark-dots .marker { color: rgb(24 22 46) } .dark-dots ul > li { color: #fff }
+.dark-dots p > .text-accent, .dark-dots .text-accent { color: #a9b6ff }
