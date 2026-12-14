@@ -319,7 +319,7 @@ export const useStore = () => { const c = useContext(StoreCtx); if (!c) throw ne
 export const Card: React.FC<{ title?: React.ReactNode; action?: React.ReactNode; className?: string; children: React.ReactNode }> = ({ title, action, className, children }) => (
   <section className={cx("inked min-w-0 rounded-[20px] bg-panel", className)}>
     {(title || action) && (
-      <header className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4">
+      <header className="card-h flex flex-wrap items-center justify-between gap-3 px-5 pt-4">
         <h3 className="font-display text-[15px] font-bold tracking-tight text-fg">{title}</h3>
         <div className="flex items-center gap-2">{action}</div>
       </header>
@@ -362,8 +362,8 @@ export const Kbd: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <kbd className="rounded border border-line bg-sunken px-1.5 py-px font-mono text-[10px] text-muted">{children}</kbd>
 );
 export const Stat: React.FC<{ label: string; value: string; sub?: string; tone?: "ok" | "warn" | "bad" }> = ({ label, value, sub, tone }) => (
-  <div className="inked lift h-full min-w-0 rounded-[20px] bg-panel p-4">
-    <p className="text-[11px] font-semibold uppercase tracking-[.12em] text-muted">{label}</p>
+  <div className={cx("inked lift h-full min-w-0 rounded-[20px] p-4", `tint-${(label.length % 6) + 1}`, label.length % 2 ? "tilt-l" : "tilt-r")}>
+    <p className="font-mono text-[11px] font-semibold uppercase tracking-[.12em] text-muted">{label}</p>
     <p key={value} className={cx("bump mt-1 font-display text-[22px] leading-tight min-[400px]:text-[26px] lg:text-[28px] font-extrabold tabular-nums tracking-tight", tone === "ok" ? "text-ok" : tone === "warn" ? "text-warn" : tone === "bad" ? "text-bad" : "text-fg")}>{value}</p>
     {sub && <p className="mt-0.5 truncate text-xs text-muted">{sub}</p>}
   </div>

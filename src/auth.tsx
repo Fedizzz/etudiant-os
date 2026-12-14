@@ -24,22 +24,25 @@ export function Logo({ onClick }: { onClick?: () => void }) {
 function AuthLayout({ title, subtitle, children, go }: { title: string; subtitle: string; children: React.ReactNode; go: Go }) {
   useEffect(() => { document.title = `${title} · Étudiant.OS`; }, [title]);
   return (
-    <div className="min-h-full bg-bg px-4 py-6 sm:py-10" style={{ paddingLeft: "max(16px, env(safe-area-inset-left, 0px))", paddingRight: "max(16px, env(safe-area-inset-right, 0px))" }}>
-      <div className="mx-auto flex max-w-5xl items-center justify-between"><Logo onClick={() => go({ name: "landing" })} /></div>
-      <main className="mx-auto mt-8 grid max-w-5xl items-start gap-8 lg:mt-14 lg:grid-cols-[1fr_440px]">
-        <section className="relative hidden lg:block"><Cube3D size={84} className="absolute -top-8 right-6" /><Star3D size={52} className="absolute bottom-0 right-40" />
-          <h2 className="font-display text-4xl font-extrabold leading-tight tracking-tight">Tes études. Ton organisation. <span className="marker">Un seul espace.<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h2>
+    <div className="min-h-full bg-bg lg:grid lg:grid-cols-[1.05fr_1fr]">
+      <section className="dark-dots relative hidden overflow-hidden p-12 lg:flex lg:flex-col lg:justify-center" style={{ colorScheme: "dark" }}>
+        <Cube3D size={110} className="absolute -top-2 right-16" /><Star3D size={56} className="absolute bottom-14 right-24" />
+          <h2 className="font-display text-[52px] font-extrabold leading-[1.02] tracking-tight text-white">Tes études. Ton organisation. <span className="marker">Un seul espace.<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h2>
           <ul className="mt-8 flex max-w-md flex-col gap-3 text-[15px]">
             {["Planning qui répartit tes devoirs dans tes créneaux libres", "Minuteur de focus et temps par matière", "Budget, courses, ménage en coloc et sommeil", "Tes données sur tous tes appareils, isolées et protégées"].map((t) => (
               <li key={t} className="flex items-start gap-3"><span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 border-fg bg-hi text-[rgb(24_22_46)]"><Check size={12} strokeWidth={3} /></span>{t}</li>))}
           </ul>
-        </section>
-        <section className="inked rounded-[24px] bg-panel p-6 sm:p-8 animate-pop" aria-labelledby="auth-title">
+      </section>
+      <div className="px-4 py-6 sm:py-10 lg:flex lg:flex-col lg:justify-center lg:px-14" style={{ paddingLeft: "max(16px, env(safe-area-inset-left, 0px))", paddingRight: "max(16px, env(safe-area-inset-right, 0px))" }}>
+      <div className="mx-auto flex w-full max-w-[440px] items-center justify-between lg:mb-8"><Logo onClick={() => go({ name: "landing" })} /></div>
+      <main className="mx-auto mt-8 w-full max-w-[440px] lg:mt-0">
+        <section className="inked rotate-[.6deg] rounded-[24px] bg-panel p-6 shadow-[8px_8px_0_0_rgb(var(--pink))] sm:p-8 animate-pop" style={{ boxShadow: "8px 8px 0 0 rgb(var(--pink))" }} aria-labelledby="auth-title">
           <h1 id="auth-title" className="font-display text-[28px] font-extrabold tracking-tight">{title}</h1>
           <p className="mt-1 text-sm text-muted">{subtitle}</p>
           <div className="mt-6">{children}</div>
         </section>
       </main>
+      </div>
     </div>
   );
 }
