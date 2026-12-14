@@ -74,3 +74,34 @@ test("fonction : Whop en panne ou clé absente → compte offert conservé, autr
   await withFetch(down(true), async () => { assert.equal(((await (await call("t", { ...ENV, WHOP_API_KEY: undefined })).json()) as { access: string }).access, "legacy"); });
   await withFetch(down(false), async () => { assert.equal((await call("t", { ...ENV, WHOP_API_KEY: undefined })).status, 503); });
 });
+
+test("fonction : abonnement retrouvé par l'identifiant du compte même si l'e-mail Whop est différent", async () => {
+  await withFetch((r) => {
+    const u = new URL(r.url);
+    if (u.pathname === "/auth/v1/user") return sbUser();
+    if (u.pathname === "/api/v1/members") return Response.json({ data: [] });
+    if (u.pathname === "/api/v1/memberships") return Response.json({ data: [{ status: "trialing", metadata: { uid: "u1" } }, { status: "active", metadata: { uid: "autre" } }, { status: "active" }] });
+    return new Response("?", { status: 404 });
+  }, async () => {
+    const body = await (await call("t")).json() as { access: string };
+    assert.equal(body.access, "trial"); // seul l'abonnement portant l'uid de ce compte compte
+  });
+});
+
+test("paiement : lien Whop lié au compte, retour sur le site, plan inconnu refusé", async () => {
+  const { handleCheckout } = await import("../supabase/functions/entitlement/handler.ts");
+  let sent: Record<string, unknown> = {};
+  const post = (plan: string) => handleCheckout(new Request("https://x.test/api/checkout", { method: "POST", headers: { authorization: "Bearer t" }, body: JSON.stringify({ plan }) }), ENV, "https://site.test/");
+  await withFetch(async (r) => {
+    const u = new URL(r.url);
+    if (u.pathname === "/auth/v1/user") return sbUser();
+    if (u.pathname === "/api/v1/checkout_configurations") { sent = await r.json() as Record<string, unknown>; return Response.json({ purchase_url: "https://whop.com/checkout/ch_1/" }); }
+    return new Response("?", { status: 404 });
+  }, async () => {
+    const ok = await post("yearly");
+    assert.deepEqual(await ok.json(), { url: "https://whop.com/checkout/ch_1/" });
+    assert.equal(sent.variant_id, "plan_nR69fE5P7nIFU"); assert.equal(sent.redirect_url, "https://site.test/app?paid=1");
+    assert.deepEqual(sent.metadata, { uid: "u1", email: "eleve@mail.fr" });
+    assert.equal((await post("gratuit")).status, 400);
+  });
+});

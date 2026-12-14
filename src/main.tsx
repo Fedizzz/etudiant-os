@@ -38,7 +38,9 @@ function App() {
   useEffect(() => {
     if (!supabase) return;
     let alive = true;
-    supabase.auth.getSession().then(({ data }) => { if (alive) setSession(data.session); }).catch(() => alive && setSession(null));
+    // Si la lecture de la session reste bloquée (verrou d'un autre onglet…), on ne reste pas sur « Vérification… » : retour à la connexion.
+    const t = window.setTimeout(() => { if (alive) setSession((s) => (s === undefined ? null : s)); }, 10000);
+    supabase.auth.getSession().then(({ data }) => { if (alive) setSession(data.session); }).catch(() => alive && setSession(null)).finally(() => window.clearTimeout(t));
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
       if (event === "PASSWORD_RECOVERY") { setRecovery(true); go({ name: "reset" }, { replace: true }); }

@@ -13,7 +13,7 @@ const CORS = {
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
 async function supabaseUser(token: string, env: Env): Promise<{ id: string; email: string; created_at: string; confirmed: boolean } | null> {
-  const r = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, { headers: { authorization: `Bearer ${token}`, apikey: env.SUPABASE_ANON_KEY ?? "" } });
+  const r = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, { headers: { authorization: `Bearer ${token}`, apikey: env.SUPABASE_ANON_KEY ?? "" }, signal: AbortSignal.timeout(8000) });
   if (!r.ok) return null;
   const u = await r.json() as { id?: string; email?: string; created_at?: string; email_confirmed_at?: string | null };
   if (!u.id || !u.email) return null;
@@ -21,18 +21,52 @@ async function supabaseUser(token: string, env: Env): Promise<{ id: string; emai
 }
 
 async function whopGet<T>(env: Env, path: string, params: Record<string, string>): Promise<T> {
-  const r = await fetch(`${env.WHOP_API_ORIGIN ?? "https://api.whop.com"}/api/v1${path}?${new URLSearchParams(params)}`, { headers: env.WHOP_API_KEY ? { accept: "application/json", authorization: `Bearer ${env.WHOP_API_KEY}` } : { accept: "application/json" } });
+  const r = await fetch(`${env.WHOP_API_ORIGIN ?? "https://api.whop.com"}/api/v1${path}?${new URLSearchParams(params)}`, { headers: env.WHOP_API_KEY ? { accept: "application/json", authorization: `Bearer ${env.WHOP_API_KEY}` } : { accept: "application/json" }, signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error(`whop ${path} ${r.status}`);
   return await r.json() as T;
 }
 
-/** Abonnements Whop de l'adresse e-mail (recherche exacte parmi les membres du compte). */
-async function membershipsOf(email: string, env: Env): Promise<WhopMembership[]> {
+const PRODUCT = (env: Env) => env.WHOP_PRODUCT_ID ?? "prod_1IBBKK522AM87";
+
+/** Abonnements Whop du compte : d'abord ceux posés avec l'identifiant du compte à l'achat (métadonnée uid, fiable même si l'e-mail
+ *  Whop est différent), puis ceux de l'adresse e-mail (recherche exacte parmi les membres du compte). */
+async function membershipsOf(email: string, uid: string, env: Env): Promise<WhopMembership[]> {
+  const out: WhopMembership[] = [];
+  try {
+    const recent = await whopGet<{ data: WhopMembership[] }>(env, "/memberships", { product_id: PRODUCT(env), first: "100" });
+    out.push(...recent.data.filter((m) => m.metadata && (m.metadata as Record<string, unknown>).uid === uid));
+  } catch { /* on retombe sur l'e-mail */ }
   const members = await whopGet<{ data: { email?: string | null; user?: { id: string } | null }[] }>(env, "/members", { query: email, first: "5" });
   const ids = [...new Set(members.data.filter((m) => (m.email ?? "").toLowerCase() === email && m.user?.id).map((m) => m.user!.id))];
-  const out: WhopMembership[] = [];
-  for (const id of ids) out.push(...(await whopGet<{ data: WhopMembership[] }>(env, "/memberships", { user_id: id, product_id: env.WHOP_PRODUCT_ID ?? "prod_1IBBKK522AM87", first: "20" })).data);
+  for (const id of ids) out.push(...(await whopGet<{ data: WhopMembership[] }>(env, "/memberships", { user_id: id, product_id: PRODUCT(env), first: "20" })).data);
   return out;
+}
+
+const PLAN_IDS: Record<string, string> = { yearly: "plan_nR69fE5P7nIFU", monthly: "plan_vBQoqJWbr1DHP" };
+
+/** POST { plan: "yearly" | "monthly" } avec le jeton de session → { url } : lien de paiement Whop lié à ce compte, qui ramène sur le site après l'achat. */
+export async function handleCheckout(request: Request, env: Env, siteUrl: string): Promise<Response> {
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...CORS, "access-control-allow-methods": "POST, OPTIONS" } });
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const token = /^Bearer\s+(.+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
+  if (!token) return json({ error: "unauthenticated" }, 401);
+  let user;
+  try { user = await supabaseUser(token, env); } catch { return json({ error: "auth_unavailable" }, 503); }
+  if (!user) return json({ error: "unauthenticated" }, 401);
+  const plan = ((await request.json().catch(() => ({}))) as { plan?: string }).plan ?? "";
+  const planId = PLAN_IDS[plan];
+  if (!planId) return json({ error: "bad_plan" }, 400);
+  try {
+    const r = await fetch(`${env.WHOP_API_ORIGIN ?? "https://api.whop.com"}/api/v1/checkout_configurations`, {
+      method: "POST", signal: AbortSignal.timeout(8000),
+      headers: { "content-type": "application/json", accept: "application/json", ...(env.WHOP_API_KEY ? { authorization: `Bearer ${env.WHOP_API_KEY}` } : {}) },
+      body: JSON.stringify({ variant_id: planId, redirect_url: `${siteUrl.replace(/\/$/, "")}/app?paid=1`, metadata: { uid: user.id, email: user.email } }),
+    });
+    if (!r.ok) throw new Error(String(r.status));
+    const c = await r.json() as { purchase_url?: string };
+    if (!c.purchase_url) throw new Error("no url");
+    return json({ url: c.purchase_url });
+  } catch { return json({ error: "checkout_unavailable" }, 503); }
 }
 
 export async function handle(request: Request, env: Env): Promise<Response> {
@@ -47,7 +81,7 @@ export async function handle(request: Request, env: Env): Promise<Response> {
   const cutoff = env.LEGACY_CUTOFF ?? "2026-12-13T00:00:00Z";
   if (!env.WHOP_API_KEY && !env.WHOP_API_ORIGIN) return decide(user.email, user.created_at, cutoff, []).access === "legacy" ? json(decide(user.email, user.created_at, cutoff, [])) : json({ error: "billing_unavailable" }, 503);
   try {
-    const e: Entitlement = decide(user.email, user.created_at, cutoff, await membershipsOf(user.email, env));
+    const e: Entitlement = decide(user.email, user.created_at, cutoff, await membershipsOf(user.email, user.id, env));
     return json(e);
   } catch {
     // Whop injoignable : on ne ferme pas l'accès d'un compte offert, les autres réessaieront.
