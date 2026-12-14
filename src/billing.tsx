@@ -1,4 +1,5 @@
 /* Étudiant.OS — accès par abonnement (build publié chez Whop) : vérification du droit d'accès, écran d'abonnement. */
+import { Coin3D, Star3D } from "./decor.tsx";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { Btn, Check, AlertTriangle } from "./StudentOS.tsx";
@@ -74,7 +75,7 @@ function Shell({ children, wide }: { children: React.ReactNode; wide?: boolean }
   return (
     <div className="min-h-full bg-bg px-4 py-6 sm:py-10" style={{ paddingLeft: "max(16px, env(safe-area-inset-left, 0px))", paddingRight: "max(16px, env(safe-area-inset-right, 0px))" }}>
       <div className="mx-auto flex max-w-4xl items-center justify-between"><Logo /></div>
-      <main className={`mx-auto mt-8 ${wide ? "max-w-4xl" : "max-w-md"}`}><div className="inked rounded-[24px] bg-panel p-6 text-fg sm:p-8 animate-pop">{children}</div></main>
+      <main className={`relative mx-auto mt-8 ${wide ? "max-w-4xl" : "max-w-md"}`}>{wide && <><Coin3D size={64} className="absolute -left-10 -top-8 z-10 hidden lg:block" /><Star3D size={44} className="absolute -right-8 top-24 z-10 hidden lg:block" /></>}<div className="inked rounded-[24px] bg-panel p-6 text-fg sm:p-8 animate-pop">{children}</div></main>
     </div>
   );
 }
@@ -89,7 +90,7 @@ function SubscribeScreen({ ent, busy, onCheck, onSignOut }: { ent: Entitlement; 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         {PLANS.map((p) => (
           <div key={p.key} className={`flex flex-col rounded-2xl border-2 p-5 ${p.best ? "border-fg bg-hi/20" : "border-line bg-sunken"}`} data-testid={`plan-${p.key}`}>
-            <div className="flex items-center justify-between"><h2 className="font-display text-[18px] font-extrabold">{p.title}</h2>{p.best && <span className="rounded-full border-2 border-fg bg-hi px-2 py-0.5 text-[11px] font-bold text-[rgb(24_22_46)]">Le plus choisi</span>}</div>
+            <div className="flex items-center justify-between"><h2 className="font-display text-[18px] font-extrabold">{p.title}</h2>{p.best && <span className="pulse3d rounded-full border-2 border-fg bg-hi px-2 py-0.5 text-[11px] font-bold text-[rgb(24_22_46)]">Le plus choisi</span>}</div>
             <p className="mt-3 font-display text-[34px] font-extrabold leading-none">{p.price}<span className="ml-1.5 text-[14px] font-semibold text-muted">{p.per}</span></p>
             <p className="mt-1 text-[12px] text-muted">{p.note}</p>
             <ul className="mt-3 flex flex-col gap-1.5 text-[13px]">

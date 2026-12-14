@@ -1,4 +1,5 @@
 /* Étudiant.OS — pages d'authentification (Supabase Auth). */
+import { Cube3D, Star3D } from "./decor.tsx";
 import React, { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cx } from "./core.ts";
@@ -26,7 +27,7 @@ function AuthLayout({ title, subtitle, children, go }: { title: string; subtitle
     <div className="min-h-full bg-bg px-4 py-6 sm:py-10" style={{ paddingLeft: "max(16px, env(safe-area-inset-left, 0px))", paddingRight: "max(16px, env(safe-area-inset-right, 0px))" }}>
       <div className="mx-auto flex max-w-5xl items-center justify-between"><Logo onClick={() => go({ name: "landing" })} /></div>
       <main className="mx-auto mt-8 grid max-w-5xl items-start gap-8 lg:mt-14 lg:grid-cols-[1fr_440px]">
-        <section className="hidden lg:block">
+        <section className="relative hidden lg:block"><Cube3D size={84} className="absolute -top-8 right-6" /><Star3D size={52} className="absolute bottom-0 right-40" />
           <h2 className="font-display text-4xl font-extrabold leading-tight tracking-tight">Tes études. Ton organisation. <span className="marker">Un seul espace.<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h2>
           <ul className="mt-8 flex max-w-md flex-col gap-3 text-[15px]">
             {["Planning qui répartit tes devoirs dans tes créneaux libres", "Minuteur de focus et temps par matière", "Budget, courses, ménage en coloc et sommeil", "Tes données sur tous tes appareils, isolées et protégées"].map((t) => (
