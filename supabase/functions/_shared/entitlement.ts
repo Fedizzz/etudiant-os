@@ -22,6 +22,9 @@ export interface WhopMembership {
   manage_url?: string | null;
   product_id?: string | null;
   created_at?: string;
+  /** Métadonnées posées à l'achat (uid = identifiant du compte Étudiant.OS). */
+  metadata?: Record<string, unknown> | null;
+  id?: string;
 }
 
 /** Compte créé avant la date de lancement de l'abonnement : accès gratuit conservé. */
