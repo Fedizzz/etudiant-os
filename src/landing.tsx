@@ -3,7 +3,7 @@ import { Cube3D, Coin3D, Star3D } from "./decor.tsx";
 import { LangSwitch } from "./i18n.tsx";
 import React, { useEffect, useState } from "react";
 import { cx } from "./core.ts";
-import { useFixedHeader, useHideOnScroll, Btn, CalendarClock, GraduationCap, Timer, Wallet, ShoppingCart, Home, Moon, Sun, LayoutDashboard, Check, MoreVertical, X, Sparkles, Users, Zap, Database, Repeat, FileText } from "./StudentOS.tsx";
+import { ListChecks, useFixedHeader, useHideOnScroll, Btn, CalendarClock, GraduationCap, Timer, Wallet, ShoppingCart, Home, Moon, Sun, LayoutDashboard, Check, MoreVertical, X, Sparkles, Users, Zap, Database, Repeat, FileText } from "./StudentOS.tsx";
 import { Logo } from "./auth.tsx";
 import { PLANS, TRIAL_DAYS } from "./billing.tsx";
 import { BASE, supabase } from "./supabase.ts";
@@ -60,13 +60,15 @@ function Nav({ go, signedIn }: { go: Go; signedIn: boolean }) {
 }
 
 const FEATURES: { icon: React.FC<{ size?: number }>; title: string; color: string; points: string[] }[] = [
-  { icon: LayoutDashboard, title: "Tableau de bord", color: "#3448f0", points: ["Tes tâches prévues aujourd'hui, avec un bouton pour lancer le focus", "Retards, échéances et charge des 7 prochains jours", "Sommeil, budget restant et ménage du jour en un coup d'œil", "Compteurs « à l'heure » : tâches, ménage, coucher et réveil"] },
-  { icon: CalendarClock, title: "Planning", color: "#0f9d76", points: ["Emploi du temps fixe et indisponibilités (job, sport…)", "Tes devoirs répartis automatiquement dans tes créneaux libres", "Alerte de surcharge et chevauchements signalés, rien n'est déplacé sans toi", "Événements récurrents, vue semaine et export PDF", "Synchronisation de ton calendrier Celcat, iCloud ou Google (.ics)"] },
-  { icon: GraduationCap, title: "Académique", color: "#7a5af5", points: ["Modules, devoirs, examens et projets", "Tableau À faire · En cours · En révision · Terminé", "Import de l'emploi du temps depuis le PDF de ton école", "Checklist dans chaque tâche pour avancer étape par étape"] },
-  { icon: Timer, title: "Focus", color: "#d9822b", points: ["Minuteur Pomodoro réglable et mode plein écran", "Sessions liées à une tâche ou à une matière", "Temps de travail par jour, semaine et matière"] },
-  { icon: Wallet, title: "Budget & courses", color: "#c2417a", points: ["Budget mensuel, plafonds par catégorie, dépenses récurrentes", "Liste de courses par rayon avec prix appris de tes achats", "Lecture du ticket de caisse en photo (à vérifier avant d'enregistrer)", "Revenus, épargne avec objectif et catégories personnalisées"] },
-  { icon: Home, title: "Ménage", color: "#1d9bb5", points: ["Corvées quotidiennes, hebdomadaires ou bimensuelles", "Rotation automatique entre colocataires", "Report sans pénalité et historique de qui a fait quoi", "Suggestions prêtes (cuisine, linge, nettoyage) et checklist par corvée"] },
+  { icon: LayoutDashboard, title: "Tableau de bord", color: "#3448f0", points: ["Tes tâches prévues aujourd'hui, avec un bouton pour lancer le focus", "Retards, échéances et charge des 7 prochains jours", "Sommeil, budget restant et ménage du jour en un coup d'œil", "Compteurs « à l'heure » : tâches, ménage, coucher et réveil", "« En ce moment » : compte à rebours du cours ou de l'événement en cours", "Cartes réorganisables et masquables avec « Personnaliser »"] },
+  { icon: CalendarClock, title: "Planning", color: "#0f9d76", points: ["Emploi du temps fixe et indisponibilités (job, sport…)", "Tes devoirs répartis automatiquement dans tes créneaux libres", "Alerte de surcharge et chevauchements signalés, rien n'est déplacé sans toi", "Événements récurrents, vue semaine et export PDF", "Synchronisation de ton calendrier Celcat, iCloud ou Google (.ics)", "Sélection multiple à la souris pour déplacer plusieurs créneaux d'un coup"] },
+  { icon: GraduationCap, title: "Académique", color: "#7a5af5", points: ["Modules, devoirs, examens et projets", "Tableau À faire · En cours · En révision · Terminé", "Import de l'emploi du temps depuis le PDF de ton école", "Checklist dans chaque tâche pour avancer étape par étape", "Séances de révision avant chaque examen, cochables d'un geste, avec moment préféré", "Notes manuscrites à l'encre et suivi des examens"] },
+  { icon: Timer, title: "Focus", color: "#d9822b", points: ["Minuteur Pomodoro réglable et mode plein écran", "Sessions liées à une tâche ou à une matière", "Temps de travail par jour, semaine et matière", "Mini minuteur détachable qui reste visible pendant que tu travailles ailleurs", "Série de jours actifs avec restaurations et compagnon qui grandit"] },
+  { icon: Wallet, title: "Budget & courses", color: "#c2417a", points: ["Budget mensuel, plafonds par catégorie, dépenses récurrentes", "Liste de courses par rayon avec prix appris de tes achats", "Lecture du ticket de caisse en photo (à vérifier avant d'enregistrer)", "Revenus, épargne avec objectif et catégories personnalisées", "Recettes avec mode cuisine pas à pas et ajout des ingrédients à ta liste", "Dettes et prêts entre amis, argent de poche et repères d'analyse"] },
+  { icon: Home, title: "Ménage", color: "#1d9bb5", points: ["Corvées quotidiennes, hebdomadaires ou bimensuelles", "Rotation automatique entre colocataires", "Report sans pénalité et historique de qui a fait quoi", "Suggestions prêtes (cuisine, linge, nettoyage) et checklist par corvée", "Date, heure et durée modifiables, avec report d'une occurrence"] },
   { icon: Moon, title: "Sommeil", color: "#4f46b8", points: ["Heure de coucher conseillée selon ton premier cours", "Moyennes sur 7 et 14 jours, régularité des horaires", "Repères indicatifs, sans prétention médicale", "Coche chaque nuit si tu t'es couché·e et levé·e à l'heure"] },
+  { icon: Users, title: "Colocation", color: "#e0457b", points: ["Crée un appartement et invite tes colocs avec un code", "Courses, budget et ménage partagés, avec calcul automatique de qui doit quoi", "Chacun garde son espace personnel à côté de l'espace commun"] },
+  { icon: ListChecks, title: "Tâches perso & routines", color: "#2f8f4e", points: ["Liste personnelle pour tout ce qui n'est pas un devoir", "Routines quotidiennes ou hebdomadaires avec suivi sur la semaine", "Statistiques sur 30 jours pour garder le rythme"] },
 ];
 
 const NEWS: { icon: React.FC<{ size?: number }>; title: string; color: string; text: string }[] = [
@@ -75,6 +77,9 @@ const NEWS: { icon: React.FC<{ size?: number }>; title: string; color: string; t
   { icon: CalendarClock, title: "Calendrier synchronisé", color: "#3448f0", text: "Colle le lien .ics de Celcat, iCloud ou Google : tes cours apparaissent dans le planning et se mettent à jour automatiquement." },
   { icon: Wallet, title: "Revenus & épargne", color: "#c2417a", text: "Note ta paye, ta bourse ou l'argent reçu, mets de côté vers un objectif et crée tes propres catégories de dépenses." },
   { icon: FileText, title: "Planning en PDF", color: "#d9822b", text: "Vue semaine, détail de chaque créneau, couleurs personnalisées et export de ta semaine en PDF à imprimer ou partager." },
+  { icon: Timer, title: "Mini minuteur", color: "#d9822b", text: "Détache le minuteur de focus dans une petite fenêtre flottante qui reste visible quand tu changes d'appli ou d'onglet." },
+  { icon: CalendarClock, title: "Sélection multiple", color: "#0f9d76", text: "Dans le planning, entoure plusieurs créneaux à la souris (ou Ctrl/Maj + clic) et déplace-les tous ensemble." },
+  { icon: GraduationCap, title: "Révisions simplifiées", color: "#7a5af5", text: "Des séances de révision cochables d'un geste, un moment préféré par tâche, et des horaires de déjeuner et dîner réglables." },
   { icon: Sparkles, title: "4 langues", color: "#1d9bb5", text: "Français, anglais, espagnol et arabe, et un mode sombre « carnet de nuit » repensé." },
 ];
 
@@ -138,7 +143,7 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
         <section id="fonctionnalites" className="scroll-mt-20 border-y-2 border-dashed border-line bg-sunken/40 py-16" aria-labelledby="f-title">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <h2 id="f-title" className="sec-h font-display font-extrabold">Tout ce qu'il faut, <span className="marker">rien de plus<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h2>
-            <p className="mt-3 max-w-2xl text-muted">Sept modules qui partagent les mêmes données : une tâche planifiée apparaît dans ton planning, ton focus et ton tableau de bord.</p>
+            <p className="mt-3 max-w-2xl text-muted">Neuf modules qui partagent les mêmes données : une tâche planifiée apparaît dans ton planning, ton focus et ton tableau de bord.</p>
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {FEATURES.map((f, i) => (
                 <article key={f.title} className={cx("inked lift rounded-[22px] p-6", `tint-${(i % 6) + 1}`, i % 2 ? "tilt-r" : "tilt-l", i === 0 && "lg:col-span-2")}>
@@ -147,7 +152,7 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
                 </article>))}
               <article className="inked rounded-[22px] bg-hi p-6 text-[rgb(24_22_46)]">
                 <div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl border-2 border-[rgb(24_22_46)] bg-panel text-fg"><Zap size={20} /></span><h3 className="font-display text-xl font-bold">Et aussi</h3></div>
-                <ul className="mt-4 flex flex-col gap-2 text-[14px] font-medium">{["Recherche rapide (Ctrl K) et raccourcis clavier", "Thèmes clair et sombre", "Installable sur l'écran d'accueil", "Export de toutes tes données", "En français, anglais, espagnol et arabe", "Centre d'aide et signalement de bug intégrés"].map((p) => <li key={p} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0" />{p}</li>)}</ul>
+                <ul className="mt-4 flex flex-col gap-2 text-[14px] font-medium">{["Recherche rapide (Ctrl K) et raccourcis clavier", "Thèmes clair et sombre", "Installable sur l'écran d'accueil", "Export de toutes tes données", "En français, anglais, espagnol et arabe", "Centre d'aide et signalement de bug intégrés", "Tutoriel guidé au premier lancement", "Compagnon de série qui grandit chaque jour actif"].map((p) => <li key={p} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0" />{p}</li>)}</ul>
               </article>
             </div>
           </div>
@@ -209,7 +214,13 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
         {/* ---------------------------------------------------------------- Aperçu */}
         <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6" aria-labelledby="p-title">
           <h2 id="p-title" className="sec-h font-display font-extrabold">Un aperçu du vrai produit</h2>
-          <div role="tablist" aria-label="Choisir un module" className="mt-6 flex flex-wrap gap-2">
+          <figure className="inked tilt-l mt-6 overflow-hidden rounded-[22px] bg-panel">
+            <video controls muted loop playsInline preload="none" poster={img("demo-poster.jpg")} className="block h-auto w-full" aria-label="Visite en vidéo : tableau de bord, planning, académique, courses, budget, ménage et sommeil">
+              <source src={img("demo.mp4")} type="video/mp4" />
+            </video>
+            <figcaption className="border-t-2 border-fg/80 bg-sunken px-4 py-2 font-mono text-[12px] text-muted">Visite de l'application en vidéo (données d'exemple)</figcaption>
+          </figure>
+          <div role="tablist" aria-label="Choisir un module" className="mt-10 flex flex-wrap gap-2">
             {tabs.map(([l], i) => <button key={l} role="tab" id={`tab-${i}`} aria-selected={tab === i} aria-controls="tab-panel" onClick={() => setTab(i)} className={cx("rounded-full border-2 px-4 py-1.5 text-[14px] font-semibold transition", tab === i ? "border-fg bg-hi text-[rgb(24_22_46)] shadow-[2px_2px_0_0_rgb(var(--ink))]" : "border-line text-muted hover:border-fg/60")}>{l}</button>)}
           </div>
           <figure id="tab-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="inked mt-6 overflow-hidden rounded-[22px] bg-panel">
