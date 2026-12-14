@@ -5,7 +5,7 @@ import type { Session } from "@supabase/supabase-js";
 import { Btn, Check, AlertTriangle } from "./StudentOS.tsx";
 import { Logo } from "./auth.tsx";
 import { EntCtx, type Entitlement } from "./entitlement.tsx";
-import { BASE, ENTITLEMENT_URL, SB_KEY } from "./supabase.ts";
+import { BASE, ENTITLEMENT_URL, SB_KEY, supabase } from "./supabase.ts";
 
 /** Liens de paiement Whop (formules du produit « Étudiant.OS Premium », essai gratuit de 14 jours). */
 export const PLANS = [
@@ -48,7 +48,11 @@ export function Paywall({ session, onSignOut, children }: { session: Session; on
   const check = useCallback(async () => {
     setBusy(true);
     try {
-      const res = await fetchEntitlement(token.current);
+      let res = await fetchEntitlement(token.current);
+      if ("status" in res && res.status === 401 && supabase) { // jeton périmé : on le renouvelle une fois avant de conclure
+        const { data } = await supabase.auth.refreshSession();
+        if (data.session) { token.current = data.session.access_token; res = await fetchEntitlement(token.current); }
+      }
       if ("ent" in res) { writeCache(uid, res.ent); setSt({ phase: "ready", ent: res.ent, offline: false }); }
       else if (res.status === 401) setSt({ phase: "error", message: "Session expirée : reconnecte-toi." });
       else if (res.status === 403) setSt({ phase: "error", message: "Confirme d'abord ton adresse e-mail (lien reçu par e-mail), puis actualise." });
