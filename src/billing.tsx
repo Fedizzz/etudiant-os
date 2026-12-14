@@ -89,7 +89,7 @@ function SubscribeScreen({ ent, busy, onCheck, onSignOut }: { ent: Entitlement; 
       <p className="mt-1 text-[14px] text-muted">Planning, révisions, budget, ménage, focus et sommeil. Tu n'es débité qu'à la fin de l'essai, et tu peux annuler à tout moment depuis ton espace.</p>
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         {PLANS.map((p) => (
-          <div key={p.key} className={`flex flex-col rounded-2xl border-2 p-5 ${p.best ? "border-fg bg-hi/20" : "border-line bg-sunken"}`} data-testid={`plan-${p.key}`}>
+          <div key={p.key} className={`flex flex-col rounded-2xl border-[3px] border-fg p-5 ${p.best ? "tint-4 rotate-[1deg] shadow-[7px_7px_0_0_rgb(var(--accent))]" : "tint-6 -rotate-[1deg] shadow-[7px_7px_0_0_rgb(var(--ink))]"}`} data-testid={`plan-${p.key}`}>
             <div className="flex items-center justify-between"><h2 className="font-display text-[18px] font-extrabold">{p.title}</h2>{p.best && <span className="pulse3d rounded-full border-2 border-fg bg-hi px-2 py-0.5 text-[11px] font-bold text-[rgb(24_22_46)]">Le plus choisi</span>}</div>
             <p className="mt-3 font-display text-[34px] font-extrabold leading-none">{p.price}<span className="ml-1.5 text-[14px] font-semibold text-muted">{p.per}</span></p>
             <p className="mt-1 text-[12px] text-muted">{p.note}</p>

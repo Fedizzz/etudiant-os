@@ -208,3 +208,29 @@ button:hover > .sketch-icon, button:hover .sketch-icon { transform: rotate(-6deg
 .pulse3d { animation: pulse3d 2.4s ease-in-out infinite }
 .stage3d { perspective: 1400px }
 @media (prefers-reduced-motion: reduce) { .fl3d, .fl3d-b, .fl3d-c, .cube3d, .coin3d, .tilt3d, .pulse3d { animation: none !important } }
+
+/* --- Habillage « maquette riso » : pastels encrés, cartes inclinées, bandeau défilant, apparition en ressort --- */
+:root { --t1: 200 242 224; --t2: 217 204 255; --t3: 255 208 160; --t4: 255 240 150; --t5: 255 200 224; --t6: 196 226 255; }
+:root[data-theme="dark"], :root[data-night]:not([data-theme="light"]) { --t1: 30 64 58; --t2: 46 40 82; --t3: 74 50 38; --t4: 74 66 28; --t5: 78 36 58; --t6: 30 52 80; }
+.tint-1 { background-color: rgb(var(--t1)) !important } .tint-2 { background-color: rgb(var(--t2)) !important } .tint-3 { background-color: rgb(var(--t3)) !important }
+.tint-4 { background-color: rgb(var(--t4)) !important } .tint-5 { background-color: rgb(var(--t5)) !important } .tint-6 { background-color: rgb(var(--t6)) !important }
+.tilt-l { transform: rotate(-1.2deg) } .tilt-r { transform: rotate(1deg) }
+.tilt-l:hover, .tilt-r:hover { transform: rotate(0) translate(-2px, -3px) }
+/* Cartes de l'app : ombre un peu plus franche, entête avec petit repère coloré */
+.inked { box-shadow: 5px 5px 0 0 rgb(var(--ink)); }
+.lift:hover { box-shadow: 8px 8px 0 0 rgb(var(--ink)); }
+.card-h h3 { display: inline-flex; align-items: center; gap: .5rem }
+.card-h h3::before { content: ""; width: 10px; height: 10px; border-radius: 3px; border: 2px solid rgb(var(--ink)); background: rgb(var(--pink)); transform: rotate(12deg) }
+/* Bandeau défilant (page d'accueil) */
+@keyframes marquee { to { transform: translateX(-50%) } }
+.marquee { overflow: hidden; border-block: 3px solid rgb(var(--fg)); background: rgb(var(--hi)); color: rgb(24 22 46); transform: rotate(-1deg); margin-inline: -2%; box-shadow: 0 5px 0 0 rgb(var(--ink)) }
+.marquee > div { display: flex; width: max-content; animation: marquee 32s linear infinite }
+.marquee span { padding: .7rem 1.4rem; font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; white-space: nowrap }
+.marquee span::after { content: "✦"; margin-left: 2.8rem; color: rgb(var(--pink)) }
+/* Panneau sombre pointillé (écran de connexion) */
+.dark-dots { background-color: rgb(24 22 46); background-image: radial-gradient(rgb(255 255 255 / .12) 1.2px, transparent 1.4px); background-size: 20px 20px; color: #fff }
+/* Entrée des blocs : arrivent en ressort, légèrement décalés */
+.hero-h { font-size: clamp(40px, 5.6vw, 72px); line-height: .98; letter-spacing: -.035em }
+.sec-h { font-size: clamp(34px, 5vw, 56px); line-height: 1; letter-spacing: -.03em }
+@media (prefers-reduced-motion: reduce) { .marquee > div { animation: none !important } .tilt-l, .tilt-r { transform: none } }
+.dark-dots .marker { color: rgb(24 22 46) } .dark-dots li { color: #fff }
