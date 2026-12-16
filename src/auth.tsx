@@ -1,5 +1,5 @@
-/* Étudiant.OS — pages d'authentification (Supabase Auth). */
-import { Cube3D, Star3D } from "./decor.tsx";
+/* Kardo — pages d'authentification (Supabase Auth). */
+import { Cube3D, Star3D, LogoMark } from "./decor.tsx";
 import React, { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cx } from "./core.ts";
@@ -14,15 +14,15 @@ type Go = (r: Route, opts?: { replace?: boolean; next?: string }) => void;
 
 export function Logo({ onClick }: { onClick?: () => void }) {
   return (
-    <a href="./" onClick={(e) => { if (onClick) { e.preventDefault(); onClick(); } }} className="flex items-center gap-2.5 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" aria-label="Étudiant.OS, accueil">
-      <span className="sticker grid h-9 w-9 place-items-center rounded-xl border-2 border-fg bg-pink text-white shadow-[3px_3px_0_0_rgb(var(--ink))]"><ListChecks size={17} /></span>
-      <span translate="no" className="font-display text-[19px] font-extrabold leading-none tracking-tight">Étudiant<span className="text-accent">.</span>OS</span>
+    <a href="./" onClick={(e) => { if (onClick) { e.preventDefault(); onClick(); } }} className="flex items-center gap-2.5 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" aria-label="Kardo, accueil">
+      <LogoMark size={38} className="shrink-0" />
+      <span translate="no" className="font-display text-[19px] font-extrabold leading-none tracking-tight">Kardo</span>
     </a>
   );
 }
 
 function AuthLayout({ title, subtitle, children, go }: { title: string; subtitle: string; children: React.ReactNode; go: Go }) {
-  useEffect(() => { document.title = `${title} · Étudiant.OS`; }, [title]);
+  useEffect(() => { document.title = `${title} · Kardo`; }, [title]);
   return (
     <div className="min-h-full bg-bg lg:grid lg:grid-cols-[1.05fr_1fr]">
       <section className="dark-dots relative hidden overflow-hidden p-12 lg:flex lg:flex-col lg:justify-center" style={{ colorScheme: "dark" }}>

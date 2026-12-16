@@ -1,4 +1,4 @@
-/* Étudiant.OS — onglet « Colocation » : appartement partagé, courses communes, dépenses partagées, « qui doit combien à qui ».
+/* Kardo — onglet « Colocation » : appartement partagé, courses communes, dépenses partagées, « qui doit combien à qui ».
  * Les données sont dans la base (pas dans l'état personnel) ; elles sont relues toutes les 15 s, au retour sur l'onglet et après chaque action. */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";

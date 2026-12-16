@@ -1,4 +1,4 @@
-/* Étudiant OS — logique métier partagée (sans React).
+/* Kardo — logique métier partagée (sans React).
  * Types, calculs, reducer, stockage : une seule source de vérité, testée dans tests/.
  */
 import { sameProduct } from "./receipt.ts";
@@ -531,7 +531,7 @@ function cleanTaskExtra(t: Task): Task {
   return { ...rest, ...(isTime(dueTime) ? { dueTime } : {}), ...(isTime(prefer) ? { prefer } : {}), ...(hideEnd === true ? { hideEnd: true } : {}), ...(pp.length ? { postponed: pp } : {}), ...(rev.length ? { revision: rev } : {}) };
 }
 export function validateState(x: unknown): { ok: true; state: AppState; repaired: string | null } | { ok: false; error: string } {
-  if (!isAppState(x)) return { ok: false, error: "Ce fichier n'est pas une sauvegarde Étudiant OS (version 1)." };
+  if (!isAppState(x)) return { ok: false, error: "Ce fichier n'est pas une sauvegarde Kardo (version 1)." };
   const p = x as AppState & Record<string, unknown>;
   const dropped: string[] = [];
   const keep = <T,>(label: string, arr: unknown[], ok: (v: T) => boolean): T[] => { const out = (arr as T[]).filter((v) => { try { return !!v && ok(v); } catch { return false; } }); if (out.length < arr.length) dropped.push(`${arr.length - out.length} ${label}`); return out; };

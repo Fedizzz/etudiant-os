@@ -21,7 +21,7 @@ for (const m of head.matchAll(/<(meta|link)\b[^>]*>/g)) {
   const a = attrs(m[0]);
   if (m[1] === "meta") { if (!a.charset) meta.push(a); } else links.push(a);
 }
-title = /<title>([^<]*)<\/title>/.exec(head)?.[1] ?? "Étudiant.OS";
+title = /<title>([^<]*)<\/title>/.exec(head)?.[1] ?? "Kardo";
 meta.push({ title });
 const inline = /<script>([\s\S]*?)<\/script>/.exec(head)?.[1];
 if (inline) scripts.push({ children: inline });

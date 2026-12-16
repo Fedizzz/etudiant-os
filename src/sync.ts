@@ -1,4 +1,4 @@
-/* Étudiant.OS — synchronisation compte ↔ appareil (sans React, testable).
+/* Kardo — synchronisation compte ↔ appareil (sans React, testable).
  *
  * Stratégie :
  *  - Le serveur garde UN document (AppState) par utilisateur, avec un numéro de version.

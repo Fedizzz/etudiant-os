@@ -1,4 +1,4 @@
-/* Étudiant.OS — finances avancées (sans React) : argent de poche, reste par catégorie, dettes de colocation,
+/* Kardo — finances avancées (sans React) : argent de poche, reste par catégorie, dettes de colocation,
  * conseils non culpabilisants et analyse PDF détaillée. Toutes les fonctions sont pures et testées. */
 import { addDays, daysBetween, debtRemaining, iso, monthKey, norm, parseISO, weekday, type Budget, type BudgetStats, type Debt, type Expense, type ExpenseCat, type PocketCfg } from "./core.ts";
 import { balances, nameOf, settleUp, type Flat, type FlatExpense } from "./flat.ts";
@@ -156,7 +156,7 @@ export function buildBudgetPdf(r: BudgetReport): Uint8Array {
     doc.rect(0, 0, W, 30, INK); doc.rect(0, 30, W, 1.6, PINK);
     doc.text(M, 14, "Analyse du budget", 20, WHITE, { bold: true });
     doc.text(M, 22.5, `${title}${r.name ? ` · ${r.name}` : ""}`, 10, [205, 202, 225]);
-    doc.rect(W - M - 33, 8, 33, 9.5, PINK); doc.text(W - M - 16.5, 14.4, "Étudiant.OS", 9, WHITE, { bold: true, align: "center" });
+    doc.rect(W - M - 33, 8, 33, 9.5, PINK); doc.text(W - M - 16.5, 14.4, "Kardo", 9, WHITE, { bold: true, align: "center" });
     doc.text(W - M, 25, `Généré le ${new Date(r.generatedAt).toLocaleDateString("fr-FR")}`, 8, [205, 202, 225], { align: "right" });
     y = 40;
   };
@@ -253,6 +253,6 @@ export function buildBudgetPdf(r: BudgetReport): Uint8Array {
   }
   // Pied de page numéroté
   const n = doc.pageCount;
-  for (let i = 0; i < n; i++) { doc.goto(i); doc.line(M, H - 11, W - M, H - 11, GRID, 0.2); doc.text(M, H - 6.5, "Étudiant.OS · Repères indicatifs fondés sur vos saisies, pas un conseil financier.", 6.8, MUTED); doc.text(W - M, H - 6.5, `Page ${i + 1} / ${n}`, 7, INK, { bold: true, align: "right" }); }
+  for (let i = 0; i < n; i++) { doc.goto(i); doc.line(M, H - 11, W - M, H - 11, GRID, 0.2); doc.text(M, H - 6.5, "Kardo · Repères indicatifs fondés sur vos saisies, pas un conseil financier.", 6.8, MUTED); doc.text(W - M, H - 6.5, `Page ${i + 1} / ${n}`, 7, INK, { bold: true, align: "right" }); }
   return doc.bytes();
 }

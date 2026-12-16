@@ -75,7 +75,7 @@ try {
   console.log("Besoin d'aide ?");
   await up.goto(APP + "app/help");
   await until(() => up.locator("[data-testid=help-form]").count());
-  ok(await up.locator("text=Une question sur Étudiant.OS").count() > 0, "sous-titre de la page d'aide");
+  ok(await up.locator("text=Une question sur Kardo").count() > 0, "sous-titre de la page d'aide");
   await up.selectOption("#help-category", "usage"); await up.fill("#help-subject", "Comment exporter mes données ?"); await up.fill("#help-description", "Je veux une copie de mes données.");
   await up.click("button:has-text('Envoyer ma demande')");
   ok(await until(() => up.locator("[data-testid=ticket-sent]").count()), "demande d'aide envoyée");

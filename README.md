@@ -1,4 +1,4 @@
-# Étudiant.OS
+# Kardo
 
 L'espace d'organisation des étudiants : planning automatique, tâches, focus, budget, courses, ménage en colocation et sommeil, avec comptes et synchronisation entre appareils.
 

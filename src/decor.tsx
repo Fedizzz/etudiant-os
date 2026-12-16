@@ -28,3 +28,15 @@ export function Star3D({ size = 48, color = "#FF488C", className = "", style }: 
     </svg>
   );
 }
+
+/** Logo Kardo : K blanc sur carton rose, pastille jaune, ombre décalée. */
+export function LogoMark({ size = 38, className }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="40 50 400 400" aria-hidden className={className}>
+      <rect x="86" y="96" width="340" height="340" rx="78" fill="#18162e" />
+      <rect x="70" y="76" width="340" height="340" rx="78" fill="#ff488c" stroke="#18162e" strokeWidth="16" />
+      <path d="M157 155v198M165 254l119-99M189 238l103 115" stroke="#fff" strokeWidth="40" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <circle cx="323" cy="163" r="28" fill="#ffe240" stroke="#18162e" strokeWidth="12" />
+    </svg>
+  );
+}

@@ -1,4 +1,4 @@
-/* Étudiant.OS — colocation : calculs purs (centimes entiers) pour la répartition des dépenses et « qui doit combien à qui ».
+/* Kardo — colocation : calculs purs (centimes entiers) pour la répartition des dépenses et « qui doit combien à qui ».
  * La base (supabase/migrations/20261019000001_flats.sql) vérifie la même règle : la somme des parts = le montant. */
 
 export interface FlatMember { user_id: string; display_name: string; role: "owner" | "member"; left: boolean }

@@ -1,6 +1,7 @@
-/* Étudiant.OS — espace administrateur.
+/* Kardo — espace administrateur.
  * L'accès est vérifié par la base (my_role / is_admin) avant tout chargement, et CHAQUE opération est revérifiée
  * côté serveur : masquer un bouton n'est qu'un confort d'interface. */
+import { LogoMark } from "./decor.tsx";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { cx } from "./core.ts";
@@ -38,7 +39,7 @@ export function AdminApp({ sb, session, section, id, nav }: { sb: SupabaseClient
     <div className="grid min-h-full place-items-center bg-bg px-4 text-center text-fg" data-testid="admin-denied">
       <div className="inked max-w-md rounded-[24px] bg-panel p-8" role="alert">
         <h1 className="font-display text-2xl font-extrabold">Accès refusé</h1>
-        <p className="mt-2 text-[14px] text-muted">Cet espace est réservé aux administrateurs d'Étudiant.OS. Aucune donnée d'administration n'a été chargée.</p>
+        <p className="mt-2 text-[14px] text-muted">Cet espace est réservé aux administrateurs de Kardo. Aucune donnée d'administration n'a été chargée.</p>
         <Btn variant="primary" className="mt-5" onClick={() => nav({ name: "app", view: "dashboard" })}>Retour à mon espace</Btn>
       </div>
     </div>
@@ -62,8 +63,8 @@ function AdminShell({ sb, session, section, id, nav }: { sb: SupabaseClient; ses
   return (
     <div className="flex min-h-full bg-bg text-fg" data-testid="admin-shell">
       <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col gap-1 p-3 md:flex" style={{ paddingTop: "calc(var(--safe-top) + 12px)" }}>
-        <div className="mb-5 flex items-center gap-2.5 px-2 pt-2"><div className="sticker grid h-9 w-9 place-items-center rounded-xl border-2 border-fg bg-pink text-white shadow-[3px_3px_0_0_rgb(var(--ink))]"><Database size={17} /></div>
-          <span className="font-display text-[17px] font-extrabold leading-tight tracking-tight">Étudiant<span className="text-accent">.</span>OS<br /><span className="text-[12px] font-semibold text-muted">Administration</span></span></div>
+        <div className="mb-5 flex items-center gap-2.5 px-2 pt-2"><LogoMark size={38} className="shrink-0" />
+          <span className="font-display text-[17px] font-extrabold leading-tight tracking-tight">Kardo<br /><span className="text-[12px] font-semibold text-muted">Administration</span></span></div>
         {items.map((n) => (
           <button key={n.key} onClick={() => nav({ name: "admin", section: n.key })} aria-current={section === n.key ? "page" : undefined}
             className={cx("flex h-10 items-center gap-2.5 rounded-xl border-2 px-3 text-[13px] transition", section === n.key ? "border-fg bg-hi font-bold text-[rgb(24_22_46)] shadow-[3px_3px_0_0_rgb(var(--ink))]" : "border-transparent text-muted hover:text-fg")}>

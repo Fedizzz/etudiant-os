@@ -1,4 +1,4 @@
-/* Étudiant.OS — droit d'accès (abonnement) : types, contexte et carte « Mon abonnement » des Réglages.
+/* Kardo — droit d'accès (abonnement) : types, contexte et carte « Mon abonnement » des Réglages.
  * Sans dépendance vers l'interface principale, pour pouvoir être importé partout. */
 import React, { createContext, useContext } from "react";
 
@@ -19,7 +19,7 @@ export function SubscriptionCard() {
   const lifetime = ent.access === "active" && !ent.periodEnd && ent.status === "completed";
   const title = ent.access === "legacy" ? "Accès offert" : ent.access === "trial" ? "Essai gratuit en cours" : lifetime ? "Accès à vie" : "Abonnement actif";
   const detail = ent.access === "legacy" ? "Ton compte existait avant le lancement de l'abonnement : il reste gratuit, sans limite de durée."
-    : lifetime ? "Merci ! Tu as débloqué Étudiant.OS pour toute la vie : aucun renouvellement, aucun autre paiement."
+    : lifetime ? "Merci ! Tu as débloqué Kardo pour toute la vie : aucun renouvellement, aucun autre paiement."
     : ent.cancelAtPeriodEnd ? `Annulé : l'accès continue jusqu'au ${end ?? "terme de la période"}, puis s'arrête.`
     : ent.status === "free_trial" ? `Ton essai gratuit se termine le ${end ?? "—"}. Ensuite, un paiement unique de 39,99 € te garde l'accès à vie.`
     : ent.access === "trial" ? `L'essai se termine le ${end ?? "—"} ; le premier paiement a lieu ensuite, sauf si tu annules avant.`

@@ -1,4 +1,4 @@
-/* Étudiant.OS — pages de support : « Signaler un problème », « Besoin d'aide ? », « Mes demandes » (conversation). */
+/* Kardo — pages de support : « Signaler un problème », « Besoin d'aide ? », « Mes demandes » (conversation). */
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cx } from "./core.ts";
@@ -94,7 +94,7 @@ export const Thread: React.FC<{ sb: SupabaseClient; messages: Message[]; viewer:
       return (
         <li key={m.id} className={cx("flex flex-col", mine ? "items-end" : "items-start")} data-role={m.author_role}>
           <div className={cx("max-w-[92%] rounded-2xl border-2 px-3.5 py-2.5 text-[13px] sm:max-w-[80%]", mine ? "rounded-br-md border-fg bg-hi/40" : "rounded-bl-md border-accent/50 bg-accent/10")}>
-            <p className="mb-1 text-[11px] font-semibold text-muted">{m.author_role === "admin" ? (viewer === "admin" && mine ? "Toi (équipe)" : "Équipe Étudiant.OS") : viewer === "user" ? "Toi" : "Utilisateur"} · {fmtDateTime(m.created_at)}</p>
+            <p className="mb-1 text-[11px] font-semibold text-muted">{m.author_role === "admin" ? (viewer === "admin" && mine ? "Toi (équipe)" : "Équipe Kardo") : viewer === "user" ? "Toi" : "Utilisateur"} · {fmtDateTime(m.created_at)}</p>
             <p className="whitespace-pre-wrap break-words">{m.body}</p>
             {m.attachment_path && <Attachment sb={sb} path={m.attachment_path} />}
           </div>
@@ -243,7 +243,7 @@ export const HelpCenter: React.FC<{ sb: SupabaseClient; uid: string; nav: Nav; o
           <div className="flex flex-col gap-4">
             <div>
               <h2 className="font-display text-xl font-extrabold">Besoin d'aide ?</h2>
-              <p className="mt-1 text-[13.5px] text-muted">Une question sur Étudiant.OS ? Décris ce dont tu as besoin et nous t'aiderons à trouver une solution.</p>
+              <p className="mt-1 text-[13.5px] text-muted">Une question sur Kardo ? Décris ce dont tu as besoin et nous t'aiderons à trouver une solution.</p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <Labeled label="Catégorie" htmlFor="help-category" error={errors.category}><Select {...aria("help-category", errors.category)} value={f.category} onChange={set("category")}>{options(HELP_CATEGORIES, "Choisir…")}</Select></Labeled>
