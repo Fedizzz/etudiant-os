@@ -106,6 +106,24 @@ function Shot({ src, alt, w, h, className, eager }: { src: string; alt: string; 
   return <img src={img(L === "fr" ? src : `${L}/${src}`)} alt={alt} width={w} height={h} loading={eager ? "eager" : "lazy"} decoding="async" className={cx("block h-auto w-full", className)} />;
 }
 
+
+/** Vidéo qui se lance toute seule (sans le son, imposé par les navigateurs) quand elle est à l'écran, et se met en pause quand on la quitte. */
+function AutoVideo({ src, poster, label }: { src: string; poster: string; label: string }) {
+  const ref = React.useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current; if (!v) return;
+    v.muted = true;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const io = new IntersectionObserver(([e]) => {
+      if (reduce) return;
+      if (e.isIntersecting) void v.play().catch(() => { /* lecture automatique refusée : le bouton de lecture reste disponible */ }); else v.pause();
+    }, { threshold: 0.5 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, [src]);
+  return <video ref={ref} controls loop muted playsInline preload="metadata" poster={poster} className="block h-auto w-full" aria-label={label}><source src={src} type="video/mp4" /></video>;
+}
+
 export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
   const [tab, setTab] = useState(0);
   const tabs: [string, string, string][] = [["Tableau de bord", "dashboard-desktop.jpg", "Le tableau de bord avec les tâches du jour, le focus, le sommeil, la charge de la semaine et le ménage du jour"], ["Planning", "planning-desktop.jpg", "Le planning de la journée avec les cours et les blocs de travail placés automatiquement"], ["Focus", "focus-desktop.jpg", "Le minuteur de focus et le temps par matière"], ["Budget", "budget-desktop.jpg", "Le budget du mois avec dépenses par jour, récurrentes et plafonds"]];
@@ -149,9 +167,7 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
           <Kicker n="01">En action</Kicker>
           <h2 id="p-title" className="sec-h font-display font-extrabold">Un aperçu du <span className="marker">vrai produit<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h2>
           <figure className="inked tilt-l mt-6 overflow-hidden rounded-[22px] bg-panel">
-            <video controls loop playsInline preload="none" poster={img(vid("promo-poster.jpg"))} className="block h-auto w-full" aria-label="Vidéo de présentation de Kardo : planning, focus, budget, ménage et sommeil">
-              <source src={img(vid("promo.mp4"))} type="video/mp4" />
-            </video>
+            <AutoVideo poster={img(vid("promo-poster.jpg"))} src={img(vid("promo.mp4"))} label="Vidéo de présentation de Kardo : planning, focus, budget, ménage et sommeil" />
             <figcaption className="border-t-2 border-fg/80 bg-sunken px-4 py-2 font-mono text-[12px] text-muted">Kardo en 24 secondes</figcaption>
           </figure>
           <div role="tablist" aria-label="Choisir un module" className="mt-10 flex flex-wrap gap-2">
