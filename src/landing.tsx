@@ -44,7 +44,7 @@ function Nav({ go, signedIn }: { go: Go; signedIn: boolean }) {
           <ThemeToggle />
           {signedIn || !supabase ? <Btn variant="primary" onClick={() => go({ name: "app", view: "dashboard" })}>{signedIn ? "Ouvrir mon espace" : "Ouvrir l'application"}</Btn> : <>
             <Btn variant="ghost" className="hidden sm:inline-flex" onClick={() => go({ name: "login" })}>Se connecter</Btn>
-            <Btn variant="primary" onClick={() => go({ name: "signup" })}><span className="hidden min-[400px]:inline">{__WHOP__ ? "Essai gratuit 14 jours" : "Commencer gratuitement"}</span><span className="min-[400px]:hidden">S'inscrire</span></Btn>
+            <Btn variant="primary" onClick={() => go({ name: "signup" })}><span className="hidden min-[400px]:inline">{__WHOP__ ? "Essai gratuit 5 jours" : "Commencer gratuitement"}</span><span className="min-[400px]:hidden">S'inscrire</span></Btn>
           </>}
           <Btn variant="soft" size="sm" className="lg:hidden" aria-label="Menu" aria-expanded={open} aria-controls="land-menu" onClick={() => setOpen(!open)}>{open ? <X size={17} /> : <MoreVertical size={18} strokeWidth={3} />}</Btn>
         </div>
@@ -86,7 +86,7 @@ const NEWS: { icon: React.FC<{ size?: number }>; title: string; color: string; t
 const FAQ: [string, React.ReactNode][] = [
   ["Qu'est-ce qu'Étudiant.OS ?", "Une application web qui rassemble l'organisation d'un étudiant : planning, tâches, sessions de focus, budget, courses, ménage en colocation et sommeil, dans un seul tableau de bord."],
   ["À qui s'adresse l'application ?", "Aux étudiants qui jonglent entre cours, devoirs, job, budget serré et vie en colocation, et qui veulent un seul outil au lieu de cinq."],
-  ["L'application est-elle gratuite ?", __WHOP__ ? "Tu profites de 14 jours d'essai gratuit, puis l'abonnement coûte 3,99 € par mois ou 29,99 € par an (TVA éventuelle en plus), sans engagement : tu l'annules en un clic depuis les réglages, avant la fin de l'essai pour ne rien payer. Le paiement est géré par Whop. Les comptes créés avant le lancement de l'abonnement gardent leur accès gratuit." : "Oui : l'inscription et l'utilisation sont gratuites aujourd'hui, et aucun moyen de paiement n'est demandé. Si une offre payante apparaissait un jour, elle serait annoncée à l'avance et ne concernerait pas l'accès à tes données."],
+  ["L'application est-elle gratuite ?", __WHOP__ ? "Tu profites de 5 jours d'essai gratuit, sans carte bancaire. Ensuite, un seul paiement de 39,99 € (TVA éventuelle en plus) te donne l'accès à vie : pas d'abonnement, pas de renouvellement. Le paiement est géré par Whop. Les comptes créés avant le lancement de l'offre gardent leur accès gratuit." : "Oui : l'inscription et l'utilisation sont gratuites aujourd'hui, et aucun moyen de paiement n'est demandé. Si une offre payante apparaissait un jour, elle serait annoncée à l'avance et ne concernerait pas l'accès à tes données."],
   ["Mes données sont-elles sauvegardées ?", "Oui. Avec un compte, chaque modification est enregistrée dans une base de données hébergée par Supabase. L'indicateur en haut de l'écran affiche « Enregistré » uniquement quand le serveur l'a confirmé. Tu peux aussi exporter toutes tes données en un clic."],
   ["Puis-je retrouver mes données sur plusieurs appareils ?", "Oui : connecte-toi avec le même compte sur ton ordinateur, ta tablette et ton téléphone. Les modifications sont synchronisées ; si deux appareils modifient en même temps, les deux changements sont conservés."],
   ["Et sans connexion internet ?", "Les données déjà chargées restent consultables et tu peux continuer à les modifier : les changements sont mis en attente sur l'appareil et envoyés au retour de la connexion. Certaines fonctions (lecture de ticket, import de PDF, création de compte) nécessitent internet."],
@@ -122,10 +122,10 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
             <h1 className="mt-5 hero-h font-display font-extrabold">Tes études.<br />Ton organisation.<br /><span className="marker">Un seul espace.<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h1>
             <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-muted">Planifie tes cours, organise tes révisions, lance des sessions de focus, maîtrise ton budget et tes courses, partage le ménage avec ta coloc et prends soin de ton sommeil. Tout au même endroit, sur tous tes appareils.</p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Btn variant="primary" className="h-12 px-5 text-[15px]" onClick={start}>{signedIn ? "Ouvrir mon espace" : (__WHOP__ ? "Essayer 14 jours gratuitement" : "Commencer gratuitement")}</Btn>
+              <Btn variant="primary" className="h-12 px-5 text-[15px]" onClick={start}>{signedIn ? "Ouvrir mon espace" : (__WHOP__ ? "Essayer 5 jours gratuitement" : "Commencer gratuitement")}</Btn>
               <a href="#fonctionnalites" className="press inline-flex h-12 items-center justify-center gap-1.5 rounded-xl border-2 border-fg/80 bg-panel px-5 text-[15px] font-semibold hover:bg-hi/40">Découvrir les fonctionnalités</a>
             </div>
-            <p className="mt-4 text-[13px] text-muted">{__WHOP__ ? "14 jours d'essai gratuit · 3,99 €/mois ou 29,99 €/an · Sans engagement" : "Gratuit"} · Sans installation · Fonctionne sur ordinateur, tablette et téléphone</p>
+            <p className="mt-4 text-[13px] text-muted">{__WHOP__ ? "5 jours d'essai gratuit sans carte · 39,99 € une seule fois, accès à vie" : "Gratuit"} · Sans installation · Fonctionne sur ordinateur, tablette et téléphone</p>
           </div>
           <div className="stage3d relative mx-auto w-full max-w-[640px] pb-10 lg:pb-0" aria-label="Aperçu de l'application">
             <Cube3D size={60} className="absolute -top-6 right-2 z-10 hidden sm:block" /><Coin3D size={70} className="absolute bottom-16 -left-9 z-10 hidden sm:block" /><Star3D size={44} className="absolute -left-4 -top-4 z-10 hidden sm:block" />
@@ -250,16 +250,16 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
         <section id="tarifs" className="scroll-mt-20 px-4 py-16 sm:px-6" aria-labelledby="t-title">
           <div className="mx-auto max-w-4xl text-center">
             <Kicker n="06">Tarifs</Kicker>
-            <h2 id="t-title" className="sec-h mt-2 font-display font-extrabold">Pensé pour <span className="marker">un budget étudiant.<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h2>
-            <p className="mt-4 text-[17px] text-muted">{`${TRIAL_DAYS} jours d'essai gratuit sur les deux formules. Tu annules quand tu veux.`}</p>
-            <div className="mt-12 grid gap-8 text-left sm:grid-cols-2">
+            <h2 id="t-title" className="sec-h mt-2 font-display font-extrabold">Un seul prix, <span className="marker">pour la vie.<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h2>
+            <p className="mt-4 text-[17px] text-muted">{`${TRIAL_DAYS} jours d'essai gratuit, sans carte bancaire. Ensuite, un seul paiement : pas d'abonnement.`}</p>
+            <div className="mx-auto mt-12 grid max-w-md gap-8 text-left">
               {PLANS.map((p) => (
                 <div key={p.key} className={cx("relative flex flex-col rounded-[28px] border-[3px] border-fg bg-panel p-8", p.best ? "-rotate-[.8deg] shadow-[10px_10px_0_0_rgb(var(--accent))]" : "rotate-[.8deg] shadow-[10px_10px_0_0_rgb(var(--ink))]")}>
-                  {p.best && <span className="pulse3d absolute -right-3 -top-5 rounded-2xl border-[3px] border-fg bg-pink px-3 py-1.5 font-mono text-sm font-bold text-white shadow-[3px_3px_0_0_rgb(var(--ink))]">−37 %</span>}
+                  {p.best && <span className="pulse3d absolute -right-3 -top-5 rounded-2xl border-[3px] border-fg bg-pink px-3 py-1.5 font-mono text-sm font-bold text-white shadow-[3px_3px_0_0_rgb(var(--ink))]">À vie</span>}
                   <h3 className="font-display text-2xl font-extrabold">{p.title}</h3>
                   <p className="mt-5 font-display text-[56px] font-extrabold leading-none tracking-tight">{p.price}<span className="ml-2 text-base font-semibold text-muted">{p.per}</span></p>
                   <p className={cx("mt-3 font-mono text-[12px] font-bold uppercase tracking-wide", p.best ? "text-accent" : "text-muted")}>{p.note}</p>
-                  <ul className="mt-5 flex flex-col gap-2 text-[15px]">{["Toutes les fonctionnalités", "Synchronisé sur tous tes appareils", "Mises à jour incluses"].map((t) => <li key={t} className="flex items-center gap-2"><Check size={15} strokeWidth={3} className="text-ok" />{t}</li>)}</ul>
+                  <ul className="mt-5 flex flex-col gap-2 text-[15px]">{["5 jours d'essai gratuit, sans carte", "Toutes les fonctionnalités", "Synchronisé sur tous tes appareils", "Mises à jour incluses"].map((t) => <li key={t} className="flex items-center gap-2"><Check size={15} strokeWidth={3} className="text-ok" />{t}</li>)}</ul>
                   <Btn variant="primary" className={cx("mt-6 h-12 w-full text-[15px]", !p.best && "!bg-hi !text-[rgb(24_22_46)]")} onClick={start}>Commencer l'essai gratuit</Btn>
                 </div>))}
             </div>
@@ -285,8 +285,8 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
         {/* ---------------------------------------------------------------- Appel final */}
         <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <div className="inked flex flex-col items-start gap-5 rounded-[26px] bg-accent p-8 text-onaccent sm:flex-row sm:items-center sm:justify-between sm:p-10">
-            <div><h2 className="font-display text-[28px] font-extrabold tracking-tight sm:text-[34px]">Prêt à mettre de l'ordre dans ton semestre ?</h2><p className="mt-2 opacity-90">{__WHOP__ ? "Crée ton compte en une minute et profite de 14 jours d'essai gratuit." : "Crée ton compte en une minute. C'est gratuit."}</p></div>
-            <button onClick={start} className="press shrink-0 rounded-xl border-2 border-fg bg-hi px-6 py-3 text-[15px] font-bold text-[rgb(24_22_46)] shadow-[3px_3px_0_0_rgb(var(--ink))]">{signedIn ? "Ouvrir mon espace" : (__WHOP__ ? "Essayer 14 jours gratuitement" : "Commencer gratuitement")}</button>
+            <div><h2 className="font-display text-[28px] font-extrabold tracking-tight sm:text-[34px]">Prêt à mettre de l'ordre dans ton semestre ?</h2><p className="mt-2 opacity-90">{__WHOP__ ? "Crée ton compte en une minute et profite de 5 jours d'essai gratuit, sans carte." : "Crée ton compte en une minute. C'est gratuit."}</p></div>
+            <button onClick={start} className="press shrink-0 rounded-xl border-2 border-fg bg-hi px-6 py-3 text-[15px] font-bold text-[rgb(24_22_46)] shadow-[3px_3px_0_0_rgb(var(--ink))]">{signedIn ? "Ouvrir mon espace" : (__WHOP__ ? "Essayer 5 jours gratuitement" : "Commencer gratuitement")}</button>
           </div>
         </section>
       </main>
@@ -354,7 +354,7 @@ export function TermsPage({ go }: { go: Go }) {
     <LegalPage title="Conditions d'utilisation" go={go}>
       <h2>Objet</h2><p>Étudiant.OS est un outil d'organisation personnelle. Ces conditions encadrent son utilisation. Éditeur : [nom, contact].</p>
       <h2>Compte</h2><p>Tu dois fournir une adresse e-mail valide et la confirmer. Tu es responsable de la confidentialité de ton mot de passe. Un compte est personnel.</p>
-      {__WHOP__ ? <><h2>Abonnement</h2><p>Le service est payant après un essai gratuit de 14 jours : 3,99 € par mois ou 29,99 € par an (TVA éventuelle en plus). Le paiement et la facturation sont assurés par Whop. L'abonnement se renouvelle automatiquement et peut être annulé à tout moment depuis Réglages → Mon abonnement ; l'annulation prend effet à la fin de la période payée. Les comptes créés avant le lancement de l'abonnement conservent un accès gratuit.</p><h2>Rétractation et remboursement</h2><p>L'essai gratuit de 14 jours te permet de tester le service avant de payer ; si tu annules avant sa fin, rien n'est débité. Après le premier paiement, tu peux demander un remboursement en nous contactant (page Support) : nous l'examinons au cas par cas, et la loi de ton pays peut t'accorder des droits supplémentaires (par exemple un droit de rétractation de 14 jours pour les consommateurs de l'Union européenne). Tu peux annuler à tout moment : l'accès reste actif jusqu'à la fin de la période payée.</p></> : <><h2>Gratuité</h2><p>Le service est actuellement gratuit. Toute évolution de ce modèle serait annoncée à l'avance aux utilisateurs inscrits.</p></>}
+      {__WHOP__ ? <><h2>Prix et paiement</h2><p>Le service est utilisable gratuitement pendant 5 jours après la création du compte (sans carte bancaire), puis donne lieu à un paiement unique de 39,99 € (TVA éventuelle en plus) qui ouvre l'accès à vie : il n'y a ni abonnement ni renouvellement. Le paiement et la facturation sont assurés par Whop. Les comptes créés avant le lancement de l'offre conservent un accès gratuit.</p><h2>Rétractation et remboursement</h2><p>L'essai gratuit de 5 jours te permet de tester le service avant de payer ; rien n'est débité pendant l'essai. Après le paiement, tu peux demander un remboursement en nous contactant (page Support) : nous l'examinons au cas par cas, et la loi de ton pays peut t'accorder des droits supplémentaires (par exemple un droit de rétractation de 14 jours pour les consommateurs de l'Union européenne).</p></> : <><h2>Gratuité</h2><p>Le service est actuellement gratuit. Toute évolution de ce modèle serait annoncée à l'avance aux utilisateurs inscrits.</p></>}
       <h2>Tes contenus</h2><p>Tu restes propriétaire des données que tu saisis. Tu peux les exporter et supprimer ton compte à tout moment.</p>
       <h2>Disponibilité</h2><p>Le service est fourni tel quel, sans garantie de disponibilité permanente. Exporte régulièrement tes données importantes. Les calculs (planning, budget, sommeil) sont des aides à l'organisation ; les indications sur le sommeil ne sont pas des avis médicaux.</p>
       <h2>Usage acceptable</h2><p>Pas de tentative d'accès aux données d'autrui, de contournement des protections ou de surcharge volontaire du service.</p>
