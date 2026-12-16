@@ -257,7 +257,7 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
                   <h3 className="font-display text-2xl font-extrabold">{p.title}</h3>
                   <p className="mt-5 font-display text-[56px] font-extrabold leading-none tracking-tight">{p.price}<span className="ml-2 text-base font-semibold text-muted">{p.per}</span></p>
                   <p className={cx("mt-3 font-mono text-[12px] font-bold uppercase tracking-wide", p.best ? "text-accent" : "text-muted")}>{p.note}</p>
-                  <ul className="mt-5 flex flex-col gap-2 text-[15px]">{["5 jours d'essai gratuit, sans carte", "Toutes les fonctionnalités", "Synchronisé sur tous tes appareils", "Mises à jour incluses"].map((t) => <li key={t} className="flex items-center gap-2"><Check size={15} strokeWidth={3} className="text-ok" />{t}</li>)}</ul>
+                  <ul className="mt-5 flex flex-col gap-2 text-[15px]">{["5 jours d'essai gratuit, sans carte", "Réduction si tu paies pendant l'essai : 29,99 €", "Toutes les fonctionnalités", "Synchronisé sur tous tes appareils", "Mises à jour incluses"].map((t) => <li key={t} className="flex items-center gap-2"><Check size={15} strokeWidth={3} className="text-ok" />{t}</li>)}</ul>
                   <Btn variant="primary" className={cx("mt-6 h-12 w-full text-[15px]", !p.best && "!bg-hi !text-[rgb(24_22_46)]")} onClick={start}>Commencer l'essai gratuit</Btn>
                 </div>))}
             </div>

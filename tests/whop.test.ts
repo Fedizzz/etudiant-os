@@ -99,7 +99,7 @@ test("paiement : lien Whop lié au compte, retour sur le site, plan inconnu refu
     return new Response("?", { status: 404 });
   }, async () => {
     const ok = await post("lifetime");
-    assert.deepEqual(await ok.json(), { url: "https://whop.com/checkout/ch_1/" });
+    assert.deepEqual(await ok.json(), { url: "https://whop.com/checkout/ch_1/", promo: false });
     assert.equal(sent.variant_id, "plan_f13aUBj7XcFY3"); assert.equal(sent.redirect_url, "https://site.test/app?paid=1");
     assert.deepEqual(sent.metadata, { uid: "u1", email: "eleve@mail.fr" });
     assert.equal((await post("gratuit")).status, 400);
@@ -115,4 +115,31 @@ test("essai gratuit de 5 jours sans carte, puis achat unique à vie", () => {
   const paid = decide("a@b.fr", created, CUT, [m("completed", { expires_at: null })], 5, t0 + 30 * day);
   assert.deepEqual([paid.access, paid.status, paid.periodEnd ?? null], ["active", "completed", null]); // achat unique = accès à vie
   assert.equal(decide("a@b.fr", created, CUT, [m("completed", { expires_at: "2020-01-01T00:00:00Z" })], 5, t0 + 30 * day).access, "none");
+});
+
+test("paiement avant la fin de l'essai : prix réduit côté serveur, plein tarif ensuite", async () => {
+  const { handleCheckout } = await import("../supabase/functions/entitlement/handler.ts");
+  const day = 86_400_000;
+  const run = async (createdAgoDays: number) => {
+    let sent: Record<string, unknown> = {}, out: { promo?: boolean } = {};
+    await withFetch(async (r) => {
+      const u = new URL(r.url);
+      if (u.pathname === "/auth/v1/user") return sbUser({ created_at: new Date(Date.now() - createdAgoDays * day).toISOString() });
+      if (u.pathname === "/api/v1/checkout_configurations") { sent = await r.json() as Record<string, unknown>; return Response.json({ purchase_url: "https://whop.com/checkout/ch_2/" }); }
+      return new Response("?", { status: 404 });
+    }, async () => { out = await (await handleCheckout(new Request("https://x.test/api/checkout", { method: "POST", headers: { authorization: "Bearer t" }, body: JSON.stringify({ plan: "lifetime" }) }), { ...ENV, TRIAL_DAYS: "5" }, "https://site.test/")).json() as { promo?: boolean }; });
+    return { variant: sent.variant_id, promo: out.promo };
+  };
+  assert.deepEqual(await run(2), { variant: "plan_OBrTZ0yWfsg99", promo: true });  // pendant l'essai : 29,99 €
+  assert.deepEqual(await run(6), { variant: "plan_f13aUBj7XcFY3", promo: false }); // essai terminé : 39,99 €
+});
+
+test("compte à rebours de l'essai : jours restants, le jour en cours compte", async () => {
+  const { trialDaysLeft } = await import("../src/trial.ts");
+  const ent = { access: "trial" as const, status: "free_trial", periodEnd: "2026-12-19T10:00:00.000Z", email: "a@b.fr" };
+  const t = Date.parse("2026-12-14T10:00:00Z"), day = 86_400_000;
+  assert.equal(trialDaysLeft(ent, t), 5);
+  assert.equal(trialDaysLeft(ent, t + 4 * day + 3600_000), 1); // dernier jour
+  assert.equal(trialDaysLeft(ent, t + 6 * day), 0);
+  assert.equal(trialDaysLeft({ ...ent, status: "completed" }, t), null); // hors essai gratuit
 });

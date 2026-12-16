@@ -20,3 +20,7 @@ Coquille TanStack Start (exigée par Whop) qui sert l'application telle quelle +
 - Mettre en ligne : `whop apps builds promote <id>` (retour arrière : promouvoir l'ancien build).
 - Variables facultatives au build : `LEGACY_CUTOFF` (comptes créés avant = gratuits), `WHOP_PRODUCT_ID`.
 - Supabase → Authentication → URL : ajouter `https://etudiant-os.whop.site` (Site URL / Redirect URLs).
+
+## Compte à rebours et offre « avant la fin de l'essai »
+- À chaque ouverture de l'application (pendant l'essai gratuit de 5 jours), une carte affiche les jours restants et propose le prix réduit : **29,99 €** au lieu de **39,99 €**, paiement unique à vie. Elle se ferme pour la session et revient à la visite suivante.
+- Le prix réduit est une variante Whop masquée du même produit (`plan_OBrTZ0yWfsg99`). C'est le serveur (`POST /api/checkout`) qui choisit la variante d'après la date de création du compte : un compte hors essai paie 39,99 € (`plan_f13aUBj7XcFY3`). Le client ne peut pas réclamer la réduction.
