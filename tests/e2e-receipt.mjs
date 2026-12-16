@@ -23,7 +23,7 @@ const open = async (ctx, tab) => {
 const scan = async (p, file) => { await p.locator("[data-testid=receipt-file]").first().setInputFiles(FX + file); };
 const review = (p) => p.locator("[data-testid=receipt-review]");
 const waitReview = (p) => until(async () => (await review(p).count()) > 0 || (await p.locator("[data-testid=receipt-error]").count()) > 0);
-const state = (p) => p.evaluate(() => { const k = Object.keys(localStorage).find((x) => /^etudiant-os\/(state|v)/.test(x) || x === "etudiant-os"); return k ? JSON.parse(localStorage.getItem(k)) : null; });
+const state = (p) => p.evaluate(() => { const k = Object.keys(localStorage).find((x) => /^kardo\/(state|v)/.test(x) || x === "etudiant-os"); return k ? JSON.parse(localStorage.getItem(k)) : null; });
 
 try {
   // ------------------------------------------------------------ Courses : ticket lisible

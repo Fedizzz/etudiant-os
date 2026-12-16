@@ -41,7 +41,7 @@ try {
   await up.goto(APP + "admin/users");
   ok(await until(() => up.locator("[data-testid=admin-denied]").count()), "/admin/users : accès refusé aussi");
   // contournement depuis la console : appel direct de l'API avec le jeton de l'utilisateur
-  const forced = await up.evaluate(async ({ api, key }) => { const s = JSON.parse(localStorage.getItem("etudiant-os/auth")!); const r = await fetch(api + "/rest/v1/rpc/admin_list_users", { method: "POST", headers: { apikey: key, Authorization: "Bearer " + s.access_token, "Content-Type": "application/json" }, body: "{}" }); return r.status; }, { api: API, key: ANON });
+  const forced = await up.evaluate(async ({ api, key }) => { const s = JSON.parse(localStorage.getItem("kardo/auth")!); const r = await fetch(api + "/rest/v1/rpc/admin_list_users", { method: "POST", headers: { apikey: key, Authorization: "Bearer " + s.access_token, "Content-Type": "application/json" }, body: "{}" }); return r.status; }, { api: API, key: ANON });
   ok(forced >= 400, `appel direct de admin_list_users refusé (HTTP ${forced})`);
   ok((await admin.c.from("admin_audit").select("action").eq("actor_id", user.id)).data!.some((r) => r.action === "admin_access_denied"), "tentative d'accès journalisée");
 

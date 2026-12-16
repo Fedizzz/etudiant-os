@@ -490,7 +490,7 @@ export function reducer(s: AppState, a: Action): AppState {
   }
 }
 
-export const STORAGE_KEY = "etudiant-os/v1";
+export const STORAGE_KEY = "kardo/v1";
 export const BACKUP_KEY = STORAGE_KEY + ":backup";
 export const CORRUPT_KEY = STORAGE_KEY + ":corrupt";
 export interface LoadResult { state: AppState; notice: string | null }

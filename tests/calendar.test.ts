@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 import { client, confirmedUser } from "./helpers.ts";
 import { parseIcs } from "../src/ical.ts";
 
-const DB = process.env.SUPABASE_DB_CONTAINER ?? "supabase_db_etudiant-os";
+const DB = process.env.SUPABASE_DB_CONTAINER ?? "supabase_db_kardo";
 const ICS = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:x1\r\nDTSTART:20261019T080000Z\r\nDTEND:20261019T093000Z\r\nSUMMARY:CM Algèbre\r\nLOCATION:Amphi B\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
 let server: http.Server, base = "";
 const sql = (q: string) => execFileSync("docker", ["exec", DB, "psql", "-U", "postgres", "-tAc", q]).toString().trim();
@@ -19,7 +19,7 @@ before(async () => {
     else { res.writeHead(404); res.end(); }
   });
   await new Promise<void>((ok) => server.listen(0, "0.0.0.0", ok));
-  const gw = sql(`select '${execFileSync("docker", ["network", "inspect", "supabase_network_etudiant-os", "-f", "{{(index .IPAM.Config 0).Gateway}}"]).toString().trim()}'`);
+  const gw = sql(`select '${execFileSync("docker", ["network", "inspect", "supabase_network_kardo", "-f", "{{(index .IPAM.Config 0).Gateway}}"]).toString().trim()}'`);
   base = `http://${gw}:${(server.address() as { port: number }).port}`;
   sql(`insert into public.app_config values ('calendar_test_host', '${gw}') on conflict (key) do update set value = excluded.value`);
 });

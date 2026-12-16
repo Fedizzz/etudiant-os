@@ -1,4 +1,4 @@
--- Étudiant.OS — abonnement à un calendrier iCal (Celcat, iCloud, Google…).
+-- Kardo — abonnement à un calendrier iCal (Celcat, iCloud, Google…).
 -- Les navigateurs bloquent la lecture directe de ces liens (CORS) : la base télécharge le flux pour l'utilisateur
 -- connecté, avec des garde-fous (https public uniquement, taille, délai, quota, contenu iCalendar obligatoire).
 -- Le lien (qui contient souvent un jeton personnel) reste dans les données de l'utilisateur, protégées par RLS.

@@ -1,8 +1,8 @@
-# Étudiant.OS — Documentation complète
+# Kardo — Documentation complète
 
 | | |
 |---|---|
-| **Produit** | Étudiant.OS (PWA d'organisation étudiante) |
+| **Produit** | Kardo (PWA d'organisation étudiante) |
 | **Dépôt** | `https://github.com/Fedizzz/etudiant-os` |
 | **Site** | `https://fedizzz.github.io/etudiant-os/` |
 | **Branche documentée** | `fix/receipt-scanner` (arbre de travail propre) |
@@ -93,7 +93,7 @@
 
 ## 1. Concept, public, valeur
 
-**Étudiant.OS** (nom de l'interface : « Étudiant OS ») est une application web (PWA) qui rassemble en un seul espace l'organisation de la vie étudiante : emploi du temps, devoirs et examens, sessions de travail (focus), budget, courses, ménage, sommeil, routines et tâches personnelles, avec un partage en **colocation**.
+**Kardo** (nom de l'interface : « Kardo ») est une application web (PWA) qui rassemble en un seul espace l'organisation de la vie étudiante : emploi du temps, devoirs et examens, sessions de travail (focus), budget, courses, ménage, sommeil, routines et tâches personnelles, avec un partage en **colocation**.
 
 - **Public visé** : étudiant·es, seul·es ou en colocation (formulation de la landing : « Pour les étudiants, par des étudiants »).
 - **Idée centrale** : des modules qui **partagent les mêmes données**. Une tâche créée apparaît dans le planning (placée automatiquement dans les créneaux libres), dans le tableau de bord et dans le Focus ; des courses validées créent une dépense du budget ; le ticket de caisse photographié préremplit les deux.
@@ -183,7 +183,7 @@ Les couleurs sont des **variables CSS en triplets RGB** (`--bg: 238 236 244`) da
 | `hi` | surligneur jaune (actif, toasts) | `#FFE240` | `#FFD666` |
 | `ok` / `warn` / `bad` | succès / alerte / erreur | `#009669` / `#CD7800` / `#E22850` | `#5CD6A0` / `#FFBE5A` / `#FF7088` |
 
-**Thème.** `data-theme="dark|light"` est posé avant le premier rendu par un script inline de `src/index.html` à partir de `localStorage["etudiant-os/theme"]` ; la valeur « système » n'ajoute aucun attribut et `data-night` suit `prefers-color-scheme`. La balise `theme-color` est resynchronisée sur `--bg`. Texte fixe `#18162E` sur les fonds jaunes dans les deux thèmes.
+**Thème.** `data-theme="dark|light"` est posé avant le premier rendu par un script inline de `src/index.html` à partir de `localStorage["kardo/theme"]` ; la valeur « système » n'ajoute aucun attribut et `data-night` suit `prefers-color-scheme`. La balise `theme-color` est resynchronisée sur `--bg`. Texte fixe `#18162E` sur les fonds jaunes dans les deux thèmes.
 
 **Accents** (clair → sombre) : Cobalt `#3448F0 → #788AFF` (défaut), Menthe `#008769 → #3CD2A0`, Corail `#DE4034 → #FF7864`, Prune `#803AC8 → #B684FF`, Ocre `#B06E00 → #F5B43C`, Fuchsia `#D41E78 → #FF6EAA`. Incohérence mineure : le sombre par défaut de `styles.css` (`#8496FF`) diffère de celui de la liste (`#788AFF`).
 
@@ -264,7 +264,7 @@ Pages de l'application (barre latérale) : III.2 Tableau de bord · III.6 Planni
 **B. Accès.** Toute route `/app` ou `/app/<slug>` pour un utilisateur autorisé (mode local : toujours ; mode compte : session valide). Slugs (`VIEW_SLUGS`, `src/router.ts`) : tableau de bord `""`, planning `planning`, académique `academique`, focus `focus`, courses `courses`, budget `budget`, ménage `menage`, colocation `colocation`, tâches perso `perso`, routines `routines`, sommeil `sommeil`, réglages `settings`. Une route inconnue sous `/app` donne la page « introuvable ».
 
 **C. Organisation.**
-- *Barre latérale (≥ `md`, `aside` sticky)* : 76 px (icônes seules) ; ≥ `lg` 240 px (libellés visibles) ; ≥ `2xl` 256 px. Logo (pastille rose + icône liste cochée) et mot-symbole « Étudiant.OS ». Un bouton par entrée de navigation ; un surlignage animé suit la page active. En bas : carte « Charge du jour » (`LoadMeter`), bouton « Rechercher » (ouvre la palette), contenu `menuExtra` fourni par l'hôte (≥ `lg`).
+- *Barre latérale (≥ `md`, `aside` sticky)* : 76 px (icônes seules) ; ≥ `lg` 240 px (libellés visibles) ; ≥ `2xl` 256 px. Logo (pastille rose + icône liste cochée) et mot-symbole « Kardo ». Un bouton par entrée de navigation ; un surlignage animé suit la page active. En bas : carte « Charge du jour » (`LoadMeter`), bouton « Rechercher » (ouvre la palette), contenu `menuExtra` fourni par l'hôte (≥ `lg`).
 - *En-tête (toutes tailles, toujours visible)* : salutation + date, titre de page, `headerExtra` (statut de synchronisation en mode compte), pastille « Journée … », bouton clavier, pastille de série 🔥, sélecteur de langue, bouton thème, bouton « Tâche », bouton « Menu » (< `md`).
 - *Menu mobile* (`MobileMenu`) : panneau `role="menu"` ancré sous l'en-tête. Il remplace une barre de navigation inférieure (il n'y en a pas).
 - *Zone de page* : `<main key=…>` remonté à chaque changement de page (animation `page stagger`) ; une page de support peut s'y substituer via la prop `override`.
@@ -278,7 +278,7 @@ Pages de l'application (barre latérale) : III.2 Tableau de bord · III.6 Planni
 | « Rechercher » (`aria-label="Rechercher"`, `Ctrl K`) | Barre latérale, menu mobile | Ouvre la palette de commandes (III.3) | état local `palette` |
 | « Raccourcis » | En-tête (≥ `lg`) | Ouvre l'aide « Raccourcis clavier » | état `help` |
 | Pastille 🔥 (`aria-label="Série : n jours"`, title « Voir ma série ») | En-tête | Ouvre la modale « Ma série » (carte `StreakHero`, III.2) | lecture seule |
-| Sélecteur de langue (globe + code) | En-tête | Change la langue de l'interface puis recharge la page | `localStorage["etudiant-os/lang"]`, voir §19 |
+| Sélecteur de langue (globe + code) | En-tête | Change la langue de l'interface puis recharge la page | `localStorage["kardo/lang"]`, voir §19 |
 | « Changer de thème » | En-tête (≥ `sm`), menu mobile (« Thème sombre/clair ») | Bascule clair ↔ sombre (jamais vers « Système ») | `dispatch({type:"settings", patch:{theme}})` |
 | « Nouvelle tâche » (« Tâche ») | En-tête | Ouvre la modale `TaskForm` (III.7.1) | — |
 | « Menu » (`aria-haspopup="menu"`, `aria-expanded`) | En-tête (< `md`) | Ouvre/ferme le menu mobile ; se ferme avec Échap, clic extérieur ou défilement > 8 px ; rend le focus | — |
@@ -288,7 +288,7 @@ Pages de l'application (barre latérale) : III.2 Tableau de bord · III.6 Planni
 - *Données* : `StoreCtx` fournit `{ state, dispatch, toast, undoable, go, openTask, now, env }` ; `FlatCtx` fournit les données de colocation.
 - *Toasts* : `toast(texte, ton, action?)` ; ton `ok` / `info` / `bad` ; 4 toasts maximum ; disparition après 3,2 s (6,5 s s'il y a une action). `undoable(action, texte)` enregistre l'état courant, exécute l'action et propose « Annuler » (restaure l'état d'avant par `replace`).
 - *Minuteur global* : `now` est rafraîchi toutes les 500 ms tant que le minuteur tourne ; à `timerLeft ≤ 0` : bip (oscillateur 880 Hz, 0,8 s), `timer/finish`, toast de fin (§8). Le titre de l'onglet affiche `MM:SS · Focus|Pause courte|Pause longue` pendant que le minuteur tourne.
-- *Thème* : `settings.theme` `"system"` retire `data-theme` de `<html>` ; `"light"`/`"dark"` le positionne ; copie dans `localStorage["etudiant-os/theme"]` (lu au démarrage par `index.html` pour éviter un flash).
+- *Thème* : `settings.theme` `"system"` retire `data-theme` de `<html>` ; `"light"`/`"dark"` le positionne ; copie dans `localStorage["kardo/theme"]` (lu au démarrage par `index.html` pour éviter un flash).
 - *Récurrentes* : `recurring/sync` au montage, à chaque changement de la liste des récurrentes, puis toutes les heures.
 - *Épinglage des corvées* : pour chaque bloc « corvée » du plan du jour sans heure ni créneau figé, `chore/pin` fige l'heure du bloc (la corvée ne « bouge » plus dans la journée).
 - *Dispatch enveloppé* : une action `chore/*` visant un id `flat:…` (ou `chore/add` avec `shared`) est exécutée côté base ; `expense/remove|update` sur un id `flat:…` est refusée avec un toast. Tout le reste va au reducer.
@@ -390,7 +390,7 @@ La carte « Série » (`StreakHero`) n'est pas dans la grille : elle s'ouvre dan
 
 *« Ménage du jour »* — action « Tout voir ». Corvées du jour (non faites d'abord, puis celles qui vous reviennent) : case « Marquer … comme faite » / « Annuler … », heure, pastille du responsable (sauf si vous êtes seul), « ↷ » `Reporter …` (masqué pour les corvées de colocation), checklist ; pied « n corvée(s) non faite(s) ces 3 derniers jours. » Vide : « Aucune corvée » + bouton « Créer une corvée ».
 
-*Modale « Ma série » (`StreakHero`)* — série actuelle et record, message d'encouragement, 7 pastilles lundi→dimanche, niveau (nom, « x / y pts »), barre de progression ; légende « +10 pts par chose faite, +5 si c'est à l'heure ». Un changement de niveau déclenche des confettis (1,8 s) et le toast « 🎉 Niveau n : nom ! » ; le dernier niveau vu est mémorisé sur l'appareil (`localStorage["etudiant-os/level"]`).
+*Modale « Ma série » (`StreakHero`)* — série actuelle et record, message d'encouragement, 7 pastilles lundi→dimanche, niveau (nom, « x / y pts »), barre de progression ; légende « +10 pts par chose faite, +5 si c'est à l'heure ». Un changement de niveau déclenche des confettis (1,8 s) et le toast « 🎉 Niveau n : nom ! » ; le dernier niveau vu est mémorisé sur l'appareil (`localStorage["kardo/level"]`).
 
 **E. Fonctionnement interne.** Voir les règles et formules au §12 (indicateurs) et §6/§8/§9/§10/§11 (calculs détaillés). Les calculs sont faits à chaque rendu avec `useMemo` partiel ; aucune écriture n'a lieu à l'affichage hors effets racine (`recurring/sync`, `chore/pin`, `timer/finish`).
 
@@ -451,7 +451,7 @@ Documentées avec le module académique (III.7.1, formulaire `TaskForm`). La mod
 **D. Éléments interactifs.**
 
 *Barre de la carte principale*
-- Onglets `role="tablist"` « Affichage » : **Jour** / **Semaine** (le choix est mémorisé dans `localStorage["etudiant-os/planning-view"]`).
+- Onglets `role="tablist"` « Affichage » : **Jour** / **Semaine** (le choix est mémorisé dans `localStorage["kardo/planning-view"]`).
 - « Jour précédent/suivant » ou « Semaine précédente/suivante » (pas de ±1 j ou ±7 j), « Aujourd'hui » (retour à l'offset 0). Pas de saisie directe de date, pas de limite de navigation.
 - Titre : « Lundi 19 octobre » (jour) ou « Semaine du 19 octobre » (semaine).
 
@@ -605,7 +605,7 @@ Valeurs par défaut : 50 min / 10 / 25 / longue tous les 3 cycles ; objectif `fo
 ### F. Interactions
 - `logFocus` ajoute les minutes à `Task.spent` et passe `todo → doing`.
 - Tableau de bord : carte « Temps de focus » (7 jours + objectif), `startFocus`.
-- Titre du document : `MM:SS · {Focus|Pause courte|Pause longue}` pendant que le minuteur tourne (toutes pages) ; sinon « Étudiant OS ».
+- Titre du document : `MM:SS · {Focus|Pause courte|Pause longue}` pendant que le minuteur tourne (toutes pages) ; sinon « Kardo ».
 - Le minuteur est dans l'état global : il continue en changeant de page ou en rechargeant (`endAt` absolu).
 
 ### G. États / cas limites
@@ -924,7 +924,7 @@ Opérationnel (code lu et formules exécutées avec `node --experimental-strip-t
 Créer ou rejoindre un appartement (jusqu'à 8 membres) et partager : liste de courses, dépenses avec calcul « qui doit combien à qui », ménage avec rotation. Les parts s'intègrent à l'affichage du budget et du planning personnels.
 
 ### B. Accès
-Navigation « Colocation » (icône Users, pas de raccourci). Nécessite un **compte connecté** (mode cloud Supabase). Dès que l'utilisateur est dans un appartement, les onglets Courses, Budget et Ménage affichent un sélecteur **Perso | {nom de l'appartement}** (`ScopeSwitch`, `data-testid="scope-<onglet>"`), mémorisé dans `localStorage["etudiant-os/scope/<groceries|budget|chores>"]`.
+Navigation « Colocation » (icône Users, pas de raccourci). Nécessite un **compte connecté** (mode cloud Supabase). Dès que l'utilisateur est dans un appartement, les onglets Courses, Budget et Ménage affichent un sélecteur **Perso | {nom de l'appartement}** (`ScopeSwitch`, `data-testid="scope-<onglet>"`), mémorisé dans `localStorage["kardo/scope/<groceries|budget|chores>"]`.
 
 ### C. Organisation
 Onglet Colocation (`FlatView`, `src/flatView.tsx`) : sans appartement → deux cartes (Créer / Rejoindre) ; dans un appartement → carte du nom, membres, code d'invitation, « Quitter l'appartement ». Les panneaux partagés s'affichent dans les autres onglets.
@@ -984,12 +984,12 @@ Grille 1 colonne (2 en `lg`). Ordre : « Mon compte » et « Aide & support » (
 
 **« Personnalisation »** : « Couleur d'accent » (6 pastilles : Cobalt, Menthe, Corail, Prune, Ocre, Fuchsia) ; « Modules affichés » (masque un module de la barre latérale et du menu mobile ; il reste atteignable par Ctrl K et par URL) ; « Dépenses rapides » (retrait `Retirer {nom}` ; formulaire Nom / Montant / Catégorie / + ; erreur « Nom et montant requis. », succès « Raccourci ajouté »).
 
-**« Sauvegarde »** : « Exporter en JSON » (copie dans le presse-papiers), « Télécharger le fichier » (`etudiant-os-AAAA-MM-JJ.json`), « Importer un fichier » (`st-file`), zone `st-json` + « Vérifier et importer », panneau « Remplacer vos données actuelles par ce fichier ? » (résumé + « Remplacer » / « Annuler »), « Copie de sécurité disponible » + « Restaurer », bloc « données illisibles » (« Afficher », « Télécharger »), « Tout effacer » (confirmation en ligne « Effacer toutes vos données ? (copie de sécurité conservée) »).
+**« Sauvegarde »** : « Exporter en JSON » (copie dans le presse-papiers), « Télécharger le fichier » (`kardo-AAAA-MM-JJ.json`), « Importer un fichier » (`st-file`), zone `st-json` + « Vérifier et importer », panneau « Remplacer vos données actuelles par ce fichier ? » (résumé + « Remplacer » / « Annuler »), « Copie de sécurité disponible » + « Restaurer », bloc « données illisibles » (« Afficher », « Télécharger »), « Tout effacer » (confirmation en ligne « Effacer toutes vos données ? (copie de sécurité conservée) »).
 
 ### E. Fonctionnement interne
 - `dispatch({type: "settings", patch})` fusionne dans `settings` ; si `patch.pomodoro` et que le minuteur est à l'arrêt, `timer.remaining` suit la phase courante.
-- Thème : « Système » retire l'attribut `data-theme` de `<html>` ; sinon `data-theme` = valeur. Écrit aussi `localStorage["etudiant-os/theme"]` pour que `index.html` l'applique **avant** le rendu. Le bouton de l'en-tête et la touche `T` basculent clair ↔ sombre (jamais « système »).
-- Import : `JSON.parse` puis `validateState` ; refus « Import impossible : le texte n'est pas du JSON valide. » / « Import impossible : Ce fichier n'est pas une sauvegarde Étudiant OS (version 1). ». « Remplacer » écrit d'abord une copie (`<ns>:backup`) ; si elle échoue (« Impossible de créer la copie de sécurité (stockage plein). Exportez d'abord vos données. ») rien n'est remplacé ; sinon `replace`. « Restaurer » échange l'état et la copie.
+- Thème : « Système » retire l'attribut `data-theme` de `<html>` ; sinon `data-theme` = valeur. Écrit aussi `localStorage["kardo/theme"]` pour que `index.html` l'applique **avant** le rendu. Le bouton de l'en-tête et la touche `T` basculent clair ↔ sombre (jamais « système »).
+- Import : `JSON.parse` puis `validateState` ; refus « Import impossible : le texte n'est pas du JSON valide. » / « Import impossible : Ce fichier n'est pas une sauvegarde Kardo (version 1). ». « Remplacer » écrit d'abord une copie (`<ns>:backup`) ; si elle échoue (« Impossible de créer la copie de sécurité (stockage plein). Exportez d'abord vos données. ») rien n'est remplacé ; sinon `replace`. « Restaurer » échange l'état et la copie.
 - « Tout effacer » : copie de sécurité (**son résultat n'est pas vérifié**), puis remplacement par un état vierge qui ne conserve que le thème et relance l'Onboarding.
 - L'export exclut les corvées et dépenses de colocation (`withoutShared`).
 
@@ -1025,7 +1025,7 @@ En-tête avec pastille de synchro, puis trois colonnes : identité (nom, e-mail)
 | « Nouvelle adresse e-mail » (`ac-email`) + « Changer » | `auth.updateUser({email})` ; « Lien de confirmation envoyé : validez le changement depuis vos boîtes mail. » (double confirmation) ; « Changement vers {e-mail} en attente de confirmation… » |
 | Mot de passe (`ac-pw`, `ac-pw2`) + « Changer le mot de passe » | 8 caractères minimum avec lettre et chiffre ; l'ancien mot de passe n'est **pas** demandé |
 | « Réessayer maintenant » | `engine.reconnect` (statuts erreur, hors ligne, en attente) |
-| « Exporter mes données » | fichier `etudiant-os-mes-donnees-<date>.json` = `{exportedAt, account:{id,email,displayName}, data}` |
+| « Exporter mes données » | fichier `kardo-mes-donnees-<date>.json` = `{exportedAt, account:{id,email,displayName}, data}` |
 | « Se déconnecter » | voir ci-dessous |
 | « Supprimer mon compte » | taper `SUPPRIMER` (`ac-del`, casse respectée) puis « Supprimer définitivement » |
 
@@ -1033,9 +1033,9 @@ En-tête avec pastille de synchro, puis trois colonnes : identité (nom, e-mail)
 
 ### E. Fonctionnement interne
 - Moteur `SyncEngine` : voir [§20](#20-backend-supabase-authentification-et-données) et [§18](#18-gestion-de-létat).
-- **Déconnexion** : si des modifications ne sont pas envoyées, modale « Modifications non envoyées » (« Rester connecté » / « Se déconnecter quand même »). Sinon : destruction du moteur, suppression des clés `etudiant-os/u/<uid>*`, `auth.signOut({scope:"local"})`, retour à l'accueil. Les données du mode local (`etudiant-os/v1`) ne sont pas touchées.
+- **Déconnexion** : si des modifications ne sont pas envoyées, modale « Modifications non envoyées » (« Rester connecté » / « Se déconnecter quand même »). Sinon : destruction du moteur, suppression des clés `kardo/u/<uid>*`, `auth.signOut({scope:"local"})`, retour à l'accueil. Les données du mode local (`kardo/v1`) ne sont pas touchées.
 - **Suppression** : liste et supprime les fichiers du bucket `user-files`, RPC `delete_my_account` (erreur « fichiers restants » traduite en « Suppression interrompue : des fichiers n'ont pas pu être supprimés. Réessayez. »), déconnexion locale, toast « Compte supprimé ».
-- **Import des données locales** (`CloudHost`) : à la première arrivée sur un compte, si des données du mode local existent et ne sont pas vides, la modale « Importer les données de cet appareil ? » propose « Importer dans mon compte », « Plus tard » ou « Ne plus proposer ». Jamais automatique ; copie de sécurité `etudiant-os/u/<uid>:backup-before-import` ; fusion sans doublon (`mergeStates` : par `id`, `date` pour le sommeil, nom normalisé pour les produits ; les réglages du compte priment). Décision mémorisée dans `etudiant-os/import-decision/<uid>`.
+- **Import des données locales** (`CloudHost`) : à la première arrivée sur un compte, si des données du mode local existent et ne sont pas vides, la modale « Importer les données de cet appareil ? » propose « Importer dans mon compte », « Plus tard » ou « Ne plus proposer ». Jamais automatique ; copie de sécurité `kardo/u/<uid>:backup-before-import` ; fusion sans doublon (`mergeStates` : par `id`, `date` pour le sommeil, nom normalisé pour les produits ; les réglages du compte priment). Décision mémorisée dans `kardo/import-decision/<uid>`.
 
 ### F–G. Interactions / cas limites
 - Le fichier d'« Exporter mes données » a une **enveloppe** `{data: …}` alors que l'import de Réglages attend un état à la racine : l'import refuse donc ce fichier sans extraction manuelle de `data` (**incohérence confirmée par lecture du code, non testée en navigateur**). Cet export contient aussi les éléments de colocation fusionnés à l'affichage.
@@ -1397,7 +1397,7 @@ Tons : dette > 240 min rouge, > 60 orange, sinon vert ; régularité en orange a
 - `levelOf(xp)` : niveau `n` atteint à `50·n·(n−1)` points (100 → niv. 2, 300 → 3, 600 → 4, 1000 → 5…). Noms : Graine, Pousse, Bourgeon, Fleur, Arbuste, Arbre, Forêt, Montagne, Étoile, Comète, Galaxie (le nom plafonne à Galaxie dès le niveau 11, le numéro continue). Exemples exécutés : 0 → niv. 1 Graine ; 99 → niv. 1 ; 100 → niv. 2 Pousse ; 5000 → niv. 10 Comète ; 10000 → niv. 14.
 - `activeDays` = dates de réalisation des tâches, tâches perso, corvées (date réelle de cochage) et routines (date prévue cochée).
 - `globalStreak` : `current` = jours consécutifs jusqu'à aujourd'hui, ou jusqu'à hier si aujourd'hui n'est pas encore actif ; `best` = plus longue suite. Exemple vérifié : {16, 17, 18/10} + {7-10/10} → `current 3`, `best 4`.
-- Passage de niveau : clé `localStorage` `etudiant-os/level` ; confettis 1,8 s et toast `🎉 Niveau {n} : {nom} !`.
+- Passage de niveau : clé `localStorage` `kardo/level` ; confettis 1,8 s et toast `🎉 Niveau {n} : {nom} !`.
 
 ### 12.2 « À l'heure » — tâches perso et routines
 - `todoDoneLate` : en retard si `doneAt > due`, ou même jour et `doneTime` > heure limite (fin, sinon début ; aucune en mode « jour »). Exemple : due 17/10 10:00–11:00 faite à 11:30 → en retard ; à 10:59 → non.
@@ -1430,7 +1430,7 @@ Description complète en [III.3](#iii3-palette-de-commandes-et-raccourcis-clavie
 | `prepMinutes` | 50 | Réglages | réveil = premier cours − préparation |
 | `fallAsleep` | 14 | Réglages | délai d'endormissement du calcul de cycles |
 | `maxBlock` | 90 | Réglages « Bloc de travail max (min) » (≥ 25) | longueur maximale d'un bloc auto |
-| `theme` | `system` | Réglages, en-tête, touche `T` | `data-theme` + clé `etudiant-os/theme` |
+| `theme` | `system` | Réglages, en-tête, touche `T` | `data-theme` + clé `kardo/theme` |
 | `pomodoro` | 50/10/25/3 | **page Focus** (pas Réglages) | durées des phases |
 | `focusGoal` | 180 | Réglages (0-720) | objectif quotidien |
 | `onboarded` | `false` | Onboarding | affiche l'Onboarding si faux |
@@ -1448,7 +1448,7 @@ Description complète en [III.3](#iii3-palette-de-commandes-et-raccourcis-clavie
 
 Accents (clair / sombre, RGB) : Cobalt 52 72 240 / 120 138 255 ; Menthe 0 135 105 / 60 210 160 ; Corail 222 64 52 / 255 120 100 ; Prune 128 58 200 / 182 132 255 ; Ocre 176 110 0 / 245 180 60 ; Fuchsia 212 30 120 / 255 110 170.
 
-**Onboarding** (`Onboarding`, affiché si `!onboarded`) : « Bienvenue dans Étudiant OS » ; champs « Votre prénom » (`ob-name`), « Budget mensuel (€) » (`ob-budget`, 600 si invalide), « Sommeil visé (h) » (`ob-sleep`), « Réveil habituel » (`ob-wake`), « Coucher habituel » (`ob-bed`) ; « Créer mon espace » ou lien « Explorer avec des données d'exemple » (`seed()`, relatives à la date du jour ; en mode compte ces données **remplacent** le contenu d'un compte vide et sont synchronisées, sans marquage « exemple »). Le texte « Tout reste dans ce navigateur. » est aussi affiché en mode compte (incohérence).
+**Onboarding** (`Onboarding`, affiché si `!onboarded`) : « Bienvenue dans Kardo » ; champs « Votre prénom » (`ob-name`), « Budget mensuel (€) » (`ob-budget`, 600 si invalide), « Sommeil visé (h) » (`ob-sleep`), « Réveil habituel » (`ob-wake`), « Coucher habituel » (`ob-bed`) ; « Créer mon espace » ou lien « Explorer avec des données d'exemple » (`seed()`, relatives à la date du jour ; en mode compte ces données **remplacent** le contenu d'un compte vide et sont synchronisées, sans marquage « exemple »). Le texte « Tout reste dans ce navigateur. » est aussi affiché en mode compte (incohérence).
 
 ---
 
@@ -1554,21 +1554,21 @@ Node ≥ 22.6 (`--experimental-strip-types`). Hors npm : tesseract.js 5.1.0 + co
 - **Reducer** `reducer(state, action)` : 74 types d'actions (union `Action`, `core.ts` ≈ l. 234) (`task/*`, `course/*`, `grocery/*`, `chore/*`, `expense/*`, `income/*`, `saving/*`, `recurring/*`, `sleep/*`, `timer/*`, `habit/*`, `todo/*`, `notes/set`, `settings`, `replace`, …). Les calculs (planning, statistiques) sont des fonctions pures appelées au rendu.
 - **Contexte** `useStore()` : `state, dispatch, toast, undoable, go, openTask, now, env`. `undoable(action, message)` mémorise l'état précédent et propose « Annuler » (toast de 6,5 s) qui restaure l'état entier par `replace`.
 - **État affiché ≠ état persisté** : le composant racine fusionne les corvées et dépenses de colocation (`flatData.virtual…`) ; le `dispatch` fourni redirige les actions `chore/*` d'id `flat:…` vers Supabase ; `withoutShared` nettoie avant sauvegarde et export.
-- **Validation** : `validateState` répare un état chargé (types, bornes, doublons) et signale « N éléments invalides écartés » ; `loadState` conserve un état illisible dans `etudiant-os/v1:corrupt` et repart d'un état vierge.
+- **Validation** : `validateState` répare un état chargé (types, bornes, doublons) et signale « N éléments invalides écartés » ; `loadState` conserve un état illisible dans `kardo/v1:corrupt` et repart d'un état vierge.
 
 ## 19. Stockage
 
 | Où | Clé / objet | Contenu | Effacement |
 |---|---|---|---|
-| localStorage | `etudiant-os/v1` | état complet du **mode local** | jamais automatique |
-| localStorage | `etudiant-os/v1:backup`, `…:corrupt` | copie de sécurité, données illisibles | remplacée / jamais effacée |
-| localStorage | `etudiant-os/u/<uid>` (+ `:backup`, `:backup-before-import`) | cache du mode compte : `{base, version, pending, updatedAt, lastSyncedAt}` | à la déconnexion et à la suppression du compte |
-| localStorage | `etudiant-os/import-decision/<uid>` | `nothing-new` / `imported` / `declined` | à la suppression du compte (survit à la déconnexion) |
-| localStorage | `etudiant-os/auth` | session Supabase | `signOut({scope: "local"})` |
-| localStorage | `etudiant-os/theme`, `etudiant-os/lang`, `etudiant-os/level`, `etudiant-os/planning-view`, `etudiant-os/scope/<id>` | préférences d'affichage | jamais |
-| sessionStorage | `etudiant-os/client` | identifiant d'onglet (8 caractères) envoyé à `save_state` | fermeture de l'onglet |
-| IndexedDB | base `etudiant-os`, store `files` | PDF d'emploi du temps (**mode local**) | jamais automatique |
-| Cache API | `etudiant-os-<hash>` | fichiers du site, polices, OCR | supprimé à l'activation d'une nouvelle version |
+| localStorage | `kardo/v1` | état complet du **mode local** | jamais automatique |
+| localStorage | `kardo/v1:backup`, `…:corrupt` | copie de sécurité, données illisibles | remplacée / jamais effacée |
+| localStorage | `kardo/u/<uid>` (+ `:backup`, `:backup-before-import`) | cache du mode compte : `{base, version, pending, updatedAt, lastSyncedAt}` | à la déconnexion et à la suppression du compte |
+| localStorage | `kardo/import-decision/<uid>` | `nothing-new` / `imported` / `declined` | à la suppression du compte (survit à la déconnexion) |
+| localStorage | `kardo/auth` | session Supabase | `signOut({scope: "local"})` |
+| localStorage | `kardo/theme`, `kardo/lang`, `kardo/level`, `kardo/planning-view`, `kardo/scope/<id>` | préférences d'affichage | jamais |
+| sessionStorage | `kardo/client` | identifiant d'onglet (8 caractères) envoyé à `save_state` | fermeture de l'onglet |
+| IndexedDB | base `kardo`, store `files` | PDF d'emploi du temps (**mode local**) | jamais automatique |
+| Cache API | `kardo-<hash>` | fichiers du site, polices, OCR | supprimé à l'activation d'une nouvelle version |
 | Serveur | `user_data`, `profiles`, buckets `user-files`, `support-files`, tables colocation et support | données du compte | suppression du compte |
 
 Aucune sauvegarde périodique automatique : seules existent la copie avant import/« Tout effacer » et la copie avant import local → compte.
@@ -1610,7 +1610,7 @@ sequenceDiagram
 ```
 « Enregistré » n'apparaît qu'après confirmation du serveur. La fusion se fait par **rejeu d'actions**, pas champ par champ : si deux appareils modifient le même élément, la dernière action rejouée l'emporte (déduit du code ; `tests/sync.test.ts` couvre ce cas). Lecture : au démarrage, au retour de connexion, au retour de visibilité, par Realtime (`user_data`, filtre `user_id`) et par sondage toutes les 60 s.
 
-**Authentification** : e-mail + mot de passe (8 caractères minimum, lettre et chiffre), confirmation d'e-mail obligatoire, double confirmation du changement d'adresse, flux `implicit`, session persistée (`etudiant-os/auth`), refresh automatique. Google OAuth uniquement si `GOOGLE_AUTH=1` **et** configuré côté serveur (non vérifié). Configuration locale : `supabase/config.toml` ; la configuration du projet hébergé n'est pas dans le dépôt.
+**Authentification** : e-mail + mot de passe (8 caractères minimum, lettre et chiffre), confirmation d'e-mail obligatoire, double confirmation du changement d'adresse, flux `implicit`, session persistée (`kardo/auth`), refresh automatique. Google OAuth uniquement si `GOOGLE_AUTH=1` **et** configuré côté serveur (non vérifié). Configuration locale : `supabase/config.toml` ; la configuration du projet hébergé n'est pas dans le dépôt.
 
 **Colocation (SQL)** — fonctions `SECURITY DEFINER` à `search_path` vide : `create_flat`, `join_flat` (15 essais/heure, code inconnu → `null`), `leave_flat`, `regenerate_invite_code`, `remove_flat_member`, `my_flat`, `add/set/remove_flat_grocery`, `add/remove_flat_expense`, `flat_checkout`, `save_flat_chore`, `set_flat_chore_day`, `remove_flat_chore` (+ anciennes `add_flat_chore`, `set_flat_chore_done`). Limites : 8 membres, un appartement actif par utilisateur, nom ≤ 60, article ≤ 120, dépense 0,01 à 1 000 000 €, corvée 1-600 min, 40 étapes. `_check_shares` impose entiers ≥ 0 de somme égale au montant, payeur et participants membres actifs. Aucun `INSERT/UPDATE/DELETE` direct n'est possible depuis le client (test `permission denied`).
 
@@ -1634,8 +1634,8 @@ Limites : aucun audit de sécurité externe ni test d'intrusion n'a été réali
 
 ## 22. PWA et service worker
 
-- **Manifest** (`public/manifest.webmanifest`) : nom « Étudiant OS », `display: standalone`, `start_url`/`scope` `./`, couleurs `#eeecf4`, icônes 192/512 PNG + SVG. Pas d'icône *maskable*, pas de `shortcuts`, `id` ni captures.
-- **Service worker** (`public/sw.js`, 21 lignes) : précache `./`, `index.html`, manifeste, icônes ; fichiers du même domaine en **réseau d'abord** avec repli sur le cache (inclut `app.js`, `app.css`, i18n, OCR) ; polices Google, cdnjs et jsDelivr en **cache d'abord** (hors modèles de langue Tesseract) ; **tout autre domaine (dont Supabase) jamais mis en cache** ; requêtes non-GET ignorées. Nom de cache `etudiant-os-<hash du bundle>`.
+- **Manifest** (`public/manifest.webmanifest`) : nom « Kardo », `display: standalone`, `start_url`/`scope` `./`, couleurs `#eeecf4`, icônes 192/512 PNG + SVG. Pas d'icône *maskable*, pas de `shortcuts`, `id` ni captures.
+- **Service worker** (`public/sw.js`, 21 lignes) : précache `./`, `index.html`, manifeste, icônes ; fichiers du même domaine en **réseau d'abord** avec repli sur le cache (inclut `app.js`, `app.css`, i18n, OCR) ; polices Google, cdnjs et jsDelivr en **cache d'abord** (hors modèles de langue Tesseract) ; **tout autre domaine (dont Supabase) jamais mis en cache** ; requêtes non-GET ignorées. Nom de cache `kardo-<hash du bundle>`.
 - **Enregistrement** : uniquement en **HTTPS** ; mise à jour vérifiée au retour de visibilité et toutes les 30 min ; une bannière « Nouvelle version disponible · Toucher pour mettre à jour » apparaît (jamais de rechargement automatique).
 - **Installation** : manuelle (menu du navigateur / « Sur l'écran d'accueil » iOS) ; l'événement `beforeinstallprompt` n'est pas utilisé.
 - **Hors ligne** : après une première visite HTTPS, l'application démarre depuis le cache ; mode local entièrement utilisable ; mode compte avec file d'actions. Indisponibles hors ligne : connexion/inscription, support/admin, colocation, calendriers .ics, import PDF (si pdf.js jamais chargé), lecture de ticket (si les fichiers OCR n'ont jamais été chargés).
@@ -1807,7 +1807,7 @@ Autres commandes : `npm run typecheck`, `npm test`, `npm run test:db`, `npm run 
 | # | Constat | Preuve |
 |---|---|---|
 | 1 | **Notes, moyennes, coefficients, objectif de moyenne et simulateur sans interface** ; `gradeTarget` sans contrôle | recherche dans `src/` : fonctions appelées nulle part hors tests |
-| 2 | Export « Exporter mes données » (enveloppe `{data}`) **refusé par l'import** de Réglages (« Ce fichier n'est pas une sauvegarde Étudiant OS (version 1). ») sans extraction manuelle | lecture de `StudentOS.tsx` et `validateState` |
+| 2 | Export « Exporter mes données » (enveloppe `{data}`) **refusé par l'import** de Réglages (« Ce fichier n'est pas une sauvegarde Kardo (version 1). ») sans extraction manuelle | lecture de `StudentOS.tsx` et `validateState` |
 | 3 | « Tout effacer » ne vérifie pas que la copie de sécurité a réussi | lecture du code |
 | 4 | `npm run dev` **sans `BASE_PATH`** : la page se charge mais `/assets/app.js` renvoie 404 (build en base `/`, serveur en base `/etudiant-os/`) ; OK avec le `.env` copié depuis `.env.example` | **reproduit** pendant la rédaction |
 | 5 | `flatA.png` et `flatB.png` (≈ 490 Ko chacun) commités à la racine par erreur (captures de test) | `git ls-files` ; suppression à décider |
@@ -1819,7 +1819,7 @@ Autres commandes : `npm run typecheck`, `npm test`, `npm run test:db`, `npm run 
 | 11 | Soldes de colocation calculés sur les **500** dernières dépenses lues seulement | lecture |
 | 12 | Corvées communes : la case est toujours enregistrée « fait par » celui qui clique ; l'heure d'une corvée commune sans heure fixe n'est pas figée ; pas de `doneTime` (retard horaire non calculé) | lecture + `docs/colocation.md` |
 | 13 | Service worker : `app.js` et `app.css` ne sont pas précachés (mis en cache à la volée) ; polices non auto-hébergées | lecture de `sw.js` |
-| 14 | Manifest : pas d'icône *maskable*, pas d'invite d'installation ; nom « Étudiant OS » vs « Étudiant.OS » | lecture |
+| 14 | Manifest : pas d'icône *maskable*, pas d'invite d'installation ; nom « Kardo » vs « Kardo » | lecture |
 | 15 | `Modal` sans piège ni restauration du focus ; barre latérale sans `aria-current` (à vérifier) ; contrastes < 4,5 pour `ok`/`warn`/`bad`/blanc sur rose en thème clair | lecture + calcul |
 | 16 | Landing : la FAQ dit que la lecture de ticket demande internet, la politique de confidentialité qu'elle se fait dans le navigateur ; promesse « les deux changements sont conservés » plus forte que le rejeu d'actions | lecture |
 | 17 | Un dessin du bloc-notes de plus de 900 000 caractères est supprimé au rechargement sans avertissement | lecture de `validateState` |
@@ -1878,7 +1878,7 @@ Autres commandes : `npm run typecheck`, `npm test`, `npm run test:db`, `npm run 
 | `.github/workflows/` | CI, déploiement, migrations |
 | `README.md`, `package.json`, `tsconfig.json`, `tailwind.config.cjs`, `.env.example` | projet et configuration |
 | `index.html` (racine) | ancienne version monolithique, obsolète |
-| `DOCUMENTATION_COMPLETE_ETUDIANT_OS.md` | le présent document |
+| `DOCUMENTATION_COMPLETE_KARDO.md` | le présent document |
 
 ---
 

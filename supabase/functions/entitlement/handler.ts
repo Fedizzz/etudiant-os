@@ -1,4 +1,4 @@
-/* Étudiant.OS — droit d'accès : GET avec le jeton de session Supabase → { access: legacy|trial|active|none, … }.
+/* Kardo — droit d'accès : GET avec le jeton de session Supabase → { access: legacy|trial|active|none, … }.
  * Vérifie le jeton auprès de Supabase, puis cherche l'abonnement Whop de cette adresse e-mail.
  * Configuration (secrets de la fonction) : WHOP_API_KEY (Supabase) ou WHOP_API_ORIGIN (hébergement Whop, proxy qui ajoute la clé), WHOP_PRODUCT_ID, LEGACY_CUTOFF ; SUPABASE_URL et SUPABASE_ANON_KEY sont fournis par Supabase. */
 import { decide, type Entitlement, type WhopMembership } from "../_shared/entitlement.ts";

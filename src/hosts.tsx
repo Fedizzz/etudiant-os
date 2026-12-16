@@ -43,8 +43,8 @@ function readLocalData(): AppState | null {
     return r.ok && r.state.settings.onboarded && !isEmptyState(r.state) ? r.state : null;
   } catch { return null; }
 }
-const decisionKey = (uid: string) => `etudiant-os/import-decision/${uid}`;
-const clientId = () => { try { let id = sessionStorage.getItem("etudiant-os/client"); if (!id) { id = Math.random().toString(36).slice(2, 10); sessionStorage.setItem("etudiant-os/client", id); } return id; } catch { return "web"; } };
+const decisionKey = (uid: string) => `kardo/import-decision/${uid}`;
+const clientId = () => { try { let id = sessionStorage.getItem("kardo/client"); if (!id) { id = Math.random().toString(36).slice(2, 10); sessionStorage.setItem("kardo/client", id); } return id; } catch { return "web"; } };
 
 export function CloudHost({ sb, session, view, onView, onSignedOut, support, nav }: { sb: SupabaseClient; session: Session; view: ViewKey; onView: (v: ViewKey) => void; onSignedOut: () => void; support?: { page: SupportPage; id?: string } | null; nav: (r: Route) => void }) {
   const uid = session.user.id;
@@ -91,7 +91,7 @@ export function CloudHost({ sb, session, view, onView, onSignedOut, support, nav
   const doImport = async () => {
     if (!importOffer || !snap.state) return;
     setImporting(true);
-    try { localStorage.setItem(`etudiant-os/u/${uid}:backup-before-import`, JSON.stringify(snap.state)); } catch { /* sauvegarde facultative */ }
+    try { localStorage.setItem(`kardo/u/${uid}:backup-before-import`, JSON.stringify(snap.state)); } catch { /* sauvegarde facultative */ }
     const next = snap.remoteEmpty ? { ...importOffer.local, settings: { ...importOffer.local.settings, onboarded: true } } : mergeStates(snap.state, importOffer.local).state;
     engine.dispatch({ type: "replace", state: next });
     await engine.flush();
@@ -105,7 +105,7 @@ export function CloudHost({ sb, session, view, onView, onSignedOut, support, nav
 
   const reallySignOut = useCallback(async () => {
     engine.destroy(); // efface le cache local de ce compte
-    try { for (const k of Object.keys(localStorage)) if (k.startsWith(`etudiant-os/u/${uid}`)) localStorage.removeItem(k); } catch { /* ignore */ }
+    try { for (const k of Object.keys(localStorage)) if (k.startsWith(`kardo/u/${uid}`)) localStorage.removeItem(k); } catch { /* ignore */ }
     await sb.auth.signOut({ scope: "local" });
     onSignedOut();
   }, [engine, sb, uid, onSignedOut]);
@@ -129,7 +129,7 @@ export function CloudHost({ sb, session, view, onView, onSignedOut, support, nav
   }), [sb, uid, user, signOut, engine, onSignedOut]);
   const isAdmin = !!role?.is_admin;
   const env = useMemo<AppEnv>(() => ({
-    mode: "cloud", ns: `etudiant-os/u/${uid}`, files: cloudFiles(sb, uid), account,
+    mode: "cloud", ns: `kardo/u/${uid}`, files: cloudFiles(sb, uid), account,
     sync: { status: snap.status, pending: snap.pending, lastSyncedAt: snap.lastSyncedAt, error: snap.error, conflicts: snap.conflicts, online: snap.status !== "offline", retry: () => void engine.reconnect() },
     refresh: async () => { await engine.refresh(); await engine.flush(); await notif.refresh(); },
     fetchCalendar: async (url: string) => { const { data, error } = await sb.rpc("fetch_calendar", { p_url: url }); if (error) throw new Error(error.message); return data as string; },

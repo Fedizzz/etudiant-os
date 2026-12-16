@@ -2,7 +2,7 @@
 // Pages et fichiers du site : réseau d'abord (mises à jour), cache en secours.
 // Polices et bibliothèques publiques : cache d'abord.
 // JAMAIS de cache pour l'API Supabase ni pour toute autre requête : données personnelles.
-const CACHE = "etudiant-os-__VERSION__";
+const CACHE = "kardo-__VERSION__";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./favicon-32.png"];
 const PUBLIC_CDN = ["fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com", "cdn.jsdelivr.net"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())); });

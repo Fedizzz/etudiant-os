@@ -1,4 +1,4 @@
--- Étudiant.OS — ménage partagé de la colocation : corvées communes visibles par tous les colocataires, rotation, « fait par ».
+-- Kardo — ménage partagé de la colocation : corvées communes visibles par tous les colocataires, rotation, « fait par ».
 -- Migration ADDITIVE (suite de 20261019000001_flats.sql) : aucune table existante n'est modifiée.
 -- Même modèle de sécurité : lecture réservée aux membres actifs (RLS), écriture uniquement par des fonctions SECURITY DEFINER.
 

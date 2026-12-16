@@ -40,7 +40,7 @@ function App() {
     if (!supabase) return;
     let alive = true;
     // Si la lecture de la session reste bloquée (verrou d'un autre onglet…), on ne reste pas sur « Vérification… » : retour à la connexion.
-    const t = window.setTimeout(() => { if (!alive) return; try { for (const k of Object.keys(localStorage)) if (k.startsWith("etudiant-os/auth")) localStorage.removeItem(k); } catch { /* facultatif */ } setSession((s) => (s === undefined ? null : s)); }, 8000);
+    const t = window.setTimeout(() => { if (!alive) return; try { for (const k of Object.keys(localStorage)) if (k.startsWith("kardo/auth")) localStorage.removeItem(k); } catch { /* facultatif */ } setSession((s) => (s === undefined ? null : s)); }, 8000);
     supabase.auth.getSession().then(({ data }) => { if (alive) setSession(data.session); }).catch(() => alive && setSession(null)).finally(() => window.clearTimeout(t));
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);

@@ -1,9 +1,9 @@
 {
-  "name": "etudiant-os",
+  "name": "kardo",
   "private": true,
   "version": "2.0.0",
   "type": "module",
-  "description": "Étudiant.OS — planning, focus, budget, courses, ménage et sommeil pour étudiants.",
+  "description": "Kardo — planning, focus, budget, courses, ménage et sommeil pour étudiants.",
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs --dev && node scripts/serve.mjs",

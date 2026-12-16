@@ -707,7 +707,7 @@ async function exportWeekPdf(week: DayPlan[], name: string): Promise<"shared" | 
   const first = parseISO(week[0].date), last = parseISO(week[6].date);
   doc.text(M, 15, `Planning - semaine ${isoWeek(first)}`, 16, ink, { bold: true });
   doc.text(M, 21, `${first.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} au ${last.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}${name ? ` - ${name}` : ""}`, 9, muted);
-  doc.text(W - M, 15, "Etudiant.OS", 10, muted, { bold: true, align: "right" });
+  doc.text(W - M, 15, "Kardo", 10, muted, { bold: true, align: "right" });
   for (let h = minH; h <= maxH; h++) { const y = top + (h - minH) * rowH; doc.line(left, y, W - M, y, grid); if (h < maxH) doc.text(M, y + 3, `${pad(h % 24)}:00`, 7, muted); }
   week.forEach((d, i) => {
     const x = left + i * colW, date = parseISO(d.date);
@@ -755,7 +755,7 @@ async function pdfjs(): Promise<PdfJs> {
 // Petit stockage de fichiers (PDF de l'emploi du temps) dans IndexedDB : trop gros pour localStorage.
 function idb<T>(mode: IDBTransactionMode, run: (st: IDBObjectStore) => IDBRequest): Promise<T> {
   return new Promise((ok, ko) => {
-    const open = indexedDB.open("etudiant-os", 1);
+    const open = indexedDB.open("kardo", 1);
     open.onupgradeneeded = () => open.result.createObjectStore("files");
     open.onerror = () => ko(open.error);
     open.onsuccess = () => { const tx = open.result.transaction("files", mode); const rq = run(tx.objectStore("files")); rq.onsuccess = () => ok(rq.result as T); rq.onerror = () => ko(rq.error); };
@@ -1015,9 +1015,9 @@ const StreakHero: React.FC = () => {
   const [party, setParty] = useState(false);
   // Passage de niveau : petite fête (mémorisée sur l'appareil pour ne pas la rejouer).
   useEffect(() => {
-    let prev = 0; try { prev = Number(localStorage.getItem("etudiant-os/level") ?? 0); } catch { /* facultatif */ }
+    let prev = 0; try { prev = Number(localStorage.getItem("kardo/level") ?? 0); } catch { /* facultatif */ }
     if (prev && lv.level > prev) { setParty(true); toast(`🎉 Niveau ${lv.level} : ${lv.name} !`); window.setTimeout(() => setParty(false), 1800); }
-    try { localStorage.setItem("etudiant-os/level", String(lv.level)); } catch { /* facultatif */ }
+    try { localStorage.setItem("kardo/level", String(lv.level)); } catch { /* facultatif */ }
   }, [lv.level]);
   const monday = addDays(parseISO(today), -weekday(parseISO(today)));
   const week = Array.from({ length: 7 }, (_, i) => iso(addDays(monday, i)));
@@ -2145,8 +2145,8 @@ const Planning: React.FC = () => {
     window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
   };
   const movable = (b: Block) => !!b.refId && (b.kind === "chore" || b.kind === "task" || (b.kind === "event" && state.events.some((e) => e.id === b.refId)));
-  const [mode, setMode] = useState<"day" | "week">(() => { try { return localStorage.getItem("etudiant-os/planning-view") === "week" ? "week" : "day"; } catch { return "day"; } });
-  useEffect(() => { try { localStorage.setItem("etudiant-os/planning-view", mode); } catch { /* préférence facultative */ } }, [mode]);
+  const [mode, setMode] = useState<"day" | "week">(() => { try { return localStorage.getItem("kardo/planning-view") === "week" ? "week" : "day"; } catch { return "day"; } });
+  useEffect(() => { try { localStorage.setItem("kardo/planning-view", mode); } catch { /* préférence facultative */ } }, [mode]);
   const exportPdf = async () => {
     setExporting(true);
     try { const r = await exportWeekPdf(week, state.settings.name); if (r === "downloaded") toast("PDF du planning téléchargé"); }
@@ -2672,7 +2672,7 @@ const MiniTimer: React.FC<{ win: Window | null; onClose: () => void; onPopOut: (
 
 /** Pastille déplaçable (souris, doigt, stylet) ; la position est mémorisée sur l'appareil. */
 const MiniDraggable: React.FC<{ children: React.ReactNode; onPopOut: () => void }> = ({ children, onPopOut }) => {
-  const KEY = "etudiant-os/mini-pos";
+  const KEY = "kardo/mini-pos";
   const [pos, setPos] = useState<{ x: number; y: number } | null>(() => { try { const j = JSON.parse(localStorage.getItem(KEY) ?? "null"); return j && Number.isFinite(j.x) && Number.isFinite(j.y) ? j : null; } catch { return null; } });
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef<{ dx: number; dy: number } | null>(null);
@@ -4427,7 +4427,7 @@ const AccountCard: React.FC = () => {
   };
   const exportAll = () => {
     const data = JSON.stringify({ exportedAt: new Date().toISOString(), account: { id: acc.id, email: acc.email, displayName: acc.displayName }, data: state }, null, 2);
-    try { const url = URL.createObjectURL(new Blob([data], { type: "application/json" })); const a = document.createElement("a"); a.href = url; a.download = `etudiant-os-mes-donnees-${todayISO()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 2000); toast("Export téléchargé"); }
+    try { const url = URL.createObjectURL(new Blob([data], { type: "application/json" })); const a = document.createElement("a"); a.href = url; a.download = `kardo-mes-donnees-${todayISO()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 2000); toast("Export téléchargé"); }
     catch { navigator.clipboard?.writeText(data).then(() => toast("Export copié dans le presse-papiers"), () => toast("Export impossible dans ce navigateur", "bad")); }
   };
   const pwError = pw.a && (pw.a.length < 8 || !/[a-zA-Z]/.test(pw.a) || !/\d/.test(pw.a)) ? "8 caractères minimum, avec au moins une lettre et un chiffre." : pw.b && pw.a !== pw.b ? "Les deux mots de passe ne correspondent pas." : null;
@@ -4579,7 +4579,7 @@ const SettingsView: React.FC = () => {
       <Card title="Sauvegarde">
         <div className="flex flex-wrap gap-2">
           <Btn onClick={exportJson}><Download size={14} />Exporter en JSON</Btn>
-          <Btn onClick={() => download(JSON.stringify(withoutShared(state), null, 2), `etudiant-os-${todayISO()}.json`)}><Download size={14} />Télécharger le fichier</Btn>
+          <Btn onClick={() => download(JSON.stringify(withoutShared(state), null, 2), `kardo-${todayISO()}.json`)}><Download size={14} />Télécharger le fichier</Btn>
           <Btn onClick={() => fileRef.current?.click()}><Upload size={14} />Importer un fichier</Btn>
           <input ref={fileRef} id="st-file" type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) f.text().then(importJson); e.target.value = ""; }} />
         </div>
@@ -4598,7 +4598,7 @@ const SettingsView: React.FC = () => {
           </div>)}
         {backup && <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted"><span className="min-w-0 flex-1">Copie de sécurité disponible{(() => { try { const d = JSON.parse(backup).savedAt; return d ? ` (${new Date(d).toLocaleString("fr-FR")})` : ""; } catch { return ""; } })()}.</span><Btn size="sm" onClick={restoreBackup}><RotateCcw size={12} />Restaurer</Btn></div>}
         {corrupt && <div className="mt-3 rounded-xl border border-bad/30 bg-bad/5 p-3 text-xs"><p className="text-bad">Des données illisibles ont été conservées lors d'un chargement précédent.</p>
-          <div className="mt-2 flex flex-wrap gap-2"><Btn size="sm" onClick={() => { setJson(corrupt); toast("Données brutes affichées ci-dessus : corrigez-les puis importez.", "info"); }}>Afficher</Btn><Btn size="sm" onClick={() => download(corrupt, "etudiant-os-illisible.json")}>Télécharger</Btn></div></div>}
+          <div className="mt-2 flex flex-wrap gap-2"><Btn size="sm" onClick={() => { setJson(corrupt); toast("Données brutes affichées ci-dessus : corrigez-les puis importez.", "info"); }}>Afficher</Btn><Btn size="sm" onClick={() => download(corrupt, "kardo-illisible.json")}>Télécharger</Btn></div></div>}
         <p className="mt-3 text-xs text-muted">{env.mode === "cloud" ? "Vos données sont enregistrées dans votre compte et synchronisées entre vos appareils. L'import vérifie et répare le fichier avant de remplacer quoi que ce soit ; une copie de sécurité reste sur cet appareil." : "Mode local : les données restent dans ce navigateur, sur cet appareil uniquement. Créez un compte pour les retrouver sur vos autres appareils. L'import vérifie et répare le fichier avant de remplacer quoi que ce soit."}</p>
       </Card>
     </div>
@@ -4640,7 +4640,7 @@ function useReminders(state: AppState, toast: (t: string, tone?: "ok" | "info" |
   useEffect(() => {
     const tick = () => {
       const st = ref.current, now = new Date(), today = iso(now), nowAbs = now.getHours() * 60 + now.getMinutes();
-      let fired: string[] = []; try { fired = JSON.parse(localStorage.getItem("etudiant-os/reminded") ?? "[]"); } catch { /* facultatif */ }
+      let fired: string[] = []; try { fired = JSON.parse(localStorage.getItem("kardo/reminded") ?? "[]"); } catch { /* facultatif */ }
       const out: string[] = [];
       const fire = (key: string, title: string, startAbs: number, remind: number) => {
         if (fired.includes(key) || nowAbs < startAbs - remind || nowAbs > startAbs + 30) return;
@@ -4654,7 +4654,7 @@ function useReminders(state: AppState, toast: (t: string, tone?: "ok" | "info" |
         for (const e of st.events ?? []) if (e.remind !== undefined && eventOn(e, d)) fire(`ev:${e.id}|${d}`, e.title, off * 1440 + toMin(e.start), e.remind);
         for (const t of st.todos ?? []) if (t.remind !== undefined && !t.done && t.due === d && (t.start || t.dueTime)) fire(`td:${t.id}|${d}`, t.text, off * 1440 + toMin((t.start ?? t.dueTime)!), t.remind);
       }
-      if (out.length) { try { localStorage.setItem("etudiant-os/reminded", JSON.stringify([...fired, ...out].slice(-300))); } catch { /* facultatif */ } }
+      if (out.length) { try { localStorage.setItem("kardo/reminded", JSON.stringify([...fired, ...out].slice(-300))); } catch { /* facultatif */ } }
     };
     tick(); const id = window.setInterval(tick, 30_000); return () => window.clearInterval(id);
   }, [state.events, state.todos]);
@@ -4881,7 +4881,7 @@ export default function StudentOS({ state: ownState, dispatch: ownDispatch, env,
   useEffect(() => {
     const root = document.documentElement;
     if (effTheme === "system") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", effTheme);
-    try { localStorage.setItem("etudiant-os/theme", JSON.stringify(state.settings.theme)); localStorage.setItem("etudiant-os/auto-dark", JSON.stringify(autoCfg)); } catch { /* facultatif */ }
+    try { localStorage.setItem("kardo/theme", JSON.stringify(state.settings.theme)); localStorage.setItem("kardo/auto-dark", JSON.stringify(autoCfg)); } catch { /* facultatif */ }
   }, [effTheme, state.settings.theme, autoCfg.from, autoCfg.to]);
 
   const toast = useCallback((text: string, tone: Toast["tone"] = "ok", action?: ToastAction) => {
@@ -4927,7 +4927,7 @@ export default function StudentOS({ state: ownState, dispatch: ownDispatch, env,
   }, [mini, toast, closeMini, dispatch, adoptWindow]);
   /** Sortir la pastille de la page : le mini minuteur s'ouvre dans sa propre petite fenêtre (à appeler depuis un geste de l'utilisateur). */
   const popOutMini = useCallback(() => {
-    const w = window.open("about:blank", "etudiant-os-mini", "popup=yes,width=280,height=210");
+    const w = window.open("about:blank", "kardo-mini", "popup=yes,width=280,height=210");
     if (!w) { toast("Autorisez les fenêtres pop-up pour ce site afin d'ouvrir le mini minuteur à part.", "bad"); return; }
     w.document.title = "Mini minuteur · Kardo";
     adoptWindow(w);

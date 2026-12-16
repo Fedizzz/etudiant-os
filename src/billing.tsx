@@ -23,7 +23,7 @@ async function checkoutUrl(plan: (typeof PLANS)[number], token: string): Promise
 }
 
 const GRACE_MS = 7 * 24 * 3600_000; // hors ligne : le dernier accès vérifié reste valable une semaine
-const cacheKey = (uid: string) => `etudiant-os/ent/${uid}`;
+const cacheKey = (uid: string) => `kardo/ent/${uid}`;
 const readCache = (uid: string): { ent: Entitlement; ts: number } | null => { try { const j = JSON.parse(localStorage.getItem(cacheKey(uid)) ?? "null"); return j && j.ent && typeof j.ts === "number" ? j : null; } catch { return null; } };
 const writeCache = (uid: string, ent: Entitlement) => { try { localStorage.setItem(cacheKey(uid), JSON.stringify({ ent, ts: Date.now() })); } catch { /* facultatif */ } };
 

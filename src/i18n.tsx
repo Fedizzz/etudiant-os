@@ -12,7 +12,7 @@ export const LANGS: { k: Lang; label: string; short: string; locale: string }[] 
   { k: "es", label: "Español", short: "ES", locale: "es-ES" },
   { k: "ar", label: "العربية", short: "ع", locale: "ar" },
 ];
-const KEY = "etudiant-os/lang";
+const KEY = "kardo/lang";
 
 export function getLang(): Lang {
   try { const v = localStorage.getItem(KEY); if (v && LANGS.some((l) => l.k === v)) return v as Lang; } catch { /* facultatif */ }

@@ -1,4 +1,4 @@
--- Étudiant.OS — ménage de la colocation « comme le ménage personnel » : heure fixe, checklist d'étapes, report d'un jour, étapes cochées par jour,
+-- Kardo — ménage de la colocation « comme le ménage personnel » : heure fixe, checklist d'étapes, report d'un jour, étapes cochées par jour,
 -- date réelle du coche (retard). Suite de 20261020000001_flat_chores.sql. Migration ADDITIVE : colonnes avec valeurs par défaut, anciennes fonctions conservées.
 -- Sécurité inchangée : écriture uniquement par des fonctions SECURITY DEFINER réservées aux membres actifs de l'appartement.
 

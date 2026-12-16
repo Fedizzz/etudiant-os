@@ -2,7 +2,7 @@
 # https://supabase.com/docs/guides/local-development/cli/config
 # A string used to distinguish different Supabase projects on the same host. Defaults to the
 # working directory name when running `supabase init`.
-project_id = "etudiant-os"
+project_id = "kardo"
 
 [api]
 enabled = true
@@ -200,15 +200,15 @@ otp_expiry = 3600
 
 # Modèles d'e-mails en français (à recopier dans Dashboard → Authentication → Email Templates en production)
 [auth.email.template.confirmation]
-subject = "Confirme ton adresse e-mail · Étudiant.OS"
+subject = "Confirme ton adresse e-mail · Kardo"
 content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.recovery]
-subject = "Réinitialise ton mot de passe · Étudiant.OS"
+subject = "Réinitialise ton mot de passe · Kardo"
 content_path = "./supabase/templates/recovery.html"
 
 [auth.email.template.email_change]
-subject = "Confirme ta nouvelle adresse · Étudiant.OS"
+subject = "Confirme ta nouvelle adresse · Kardo"
 content_path = "./supabase/templates/email_change.html"
 
 [auth.sms]
