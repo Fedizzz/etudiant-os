@@ -28,14 +28,13 @@ export function ThemeToggle() {
 
 function Nav({ go, signedIn }: { go: Go; signedIn: boolean }) {
   const [open, setOpen] = useState(false);
-  const [headerRef, headerH] = useFixedHeader();
+  const [headerRef] = useFixedHeader();
   const hidden = false; // en-tête fixe, sans masquage au défilement
   const links: [string, string][] = [["#fonctionnalites", "Fonctionnalités"], ["#comment", "Comment ça marche"], ["#nouveautes", "Nouveautés"], ["#avantages", "Avantages"], ...(__WHOP__ ? [["#tarifs", "Tarifs"] as [string, string]] : []), ["#faq", "FAQ"]];
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
   return (
     <>
-    <div aria-hidden style={{ height: headerH }} />
-    <header ref={headerRef} className={cx("fixed inset-x-0 top-0 z-40 border-b-2 border-dashed border-line bg-bg transition-transform duration-300 [transition-timing-function:var(--ease)] md:!translate-y-0", hidden && "-translate-y-full")} style={{ paddingTop: "var(--safe-top)", backgroundColor: "rgb(var(--bg))" }}>
+    <header ref={headerRef} className={cx("sticky inset-x-0 top-0 z-40 border-b-2 border-dashed border-line bg-bg transition-transform duration-300 [transition-timing-function:var(--ease)] md:!translate-y-0", hidden && "-translate-y-full")} style={{ paddingTop: "var(--safe-top)", backgroundColor: "rgb(var(--bg))" }}>
       <nav className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-3 sm:gap-4 sm:px-6" aria-label="Navigation principale">
         <Logo onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} />
         <ul className="ml-6 hidden gap-1 lg:flex">{links.map(([h, l]) => <li key={h}><a href={h} className="rounded-lg px-3 py-2 text-[14px] font-semibold text-muted transition hover:bg-sunken hover:text-fg">{l}</a></li>)}</ul>
@@ -111,7 +110,7 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
   useEffect(() => { document.title = "Étudiant.OS — Tes études, ton organisation, un seul espace"; }, []);
   const start = () => go(signedIn || !supabase ? { name: "app", view: "dashboard" } : { name: "signup" });
   return (
-    <div className="min-h-full bg-bg text-fg">
+    <div className="min-h-full overflow-x-clip bg-bg text-fg">
       <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-hi focus:px-3 focus:py-2 focus:text-[rgb(24_22_46)]">Aller au contenu</a>
       <Nav go={go} signedIn={signedIn} />
       <main id="contenu">

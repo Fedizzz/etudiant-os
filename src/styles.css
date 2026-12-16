@@ -28,7 +28,7 @@
 }
 html, body, #root { height: 100%; }
 /* Pas d'effet « élastique » qui fait bouger l'en-tête et laisse voir du vide en haut / en bas (iPhone). */
-html, body { overscroll-behavior: none; max-width: 100%; overflow-x: clip; }
+html, body { overscroll-behavior: none; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html { background: rgb(var(--bg)); }
 /* En-têtes : fond plein, jamais transparent, au-dessus du contenu qui défile. */
@@ -236,3 +236,6 @@ button:hover > .sketch-icon, button:hover .sketch-icon { transform: rotate(-6deg
 @media (prefers-reduced-motion: reduce) { .marquee > div { animation: none !important } .tilt-l, .tilt-r { transform: none } }
 .dark-dots .marker { color: rgb(24 22 46) } .dark-dots ul > li { color: #fff }
 .dark-dots p > .text-accent, .dark-dots .text-accent { color: #a9b6ff }
+
+/* iOS Safari : les transformations 3D + coins arrondis + overflow masqué rendent les captures blanches. On les coupe sur téléphone/tablette. */
+@media (max-width: 1023px), (pointer: coarse) { .stage3d { perspective: none } .tilt3d, .cube3d, .coin3d { animation: none !important; transform: none !important; transform-style: flat !important; will-change: auto } }
