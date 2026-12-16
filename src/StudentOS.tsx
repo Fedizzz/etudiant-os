@@ -20,6 +20,7 @@ import { OcrError, scanReceipt } from "./ocr.ts";
 import { FlatChoresGate, FlatExpensesPanel, FlatGroceriesPanel, FlatView, ScopeSwitch, useScope } from "./flatView.tsx";
 import { FlatCtx, useFlat, useFlatData } from "./useFlatData.ts";
 import type { OcrOutput, OcrProgress } from "./ocr.ts";
+import { Assistant } from "./assistantUi.tsx";
 
 /* ============================================================================
  * Kardo — interface de l'application. La logique métier est dans core.ts ;
@@ -5064,6 +5065,7 @@ export default function StudentOS({ state: ownState, dispatch: ownDispatch, env,
           </ul>
         </Modal>
       )}
+      {__WHOP__ && !tourOn && <Assistant state={state} dispatch={dispatch} />}
       <ToastStack toasts={toasts} />
     </FlatCtx.Provider></StoreCtx.Provider>
   );

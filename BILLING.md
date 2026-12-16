@@ -24,3 +24,9 @@ Coquille TanStack Start (exigée par Whop) qui sert l'application telle quelle +
 ## Compte à rebours et offre « avant la fin de l'essai »
 - À chaque ouverture de l'application (pendant l'essai gratuit de 5 jours), une carte affiche les jours restants et propose le prix réduit : **29,99 €** au lieu de **39,99 €**, paiement unique à vie. Elle se ferme pour la session et revient à la visite suivante.
 - Le prix réduit est une variante Whop masquée du même produit (`plan_OBrTZ0yWfsg99`). C'est le serveur (`POST /api/checkout`) qui choisit la variante d'après la date de création du compte : un compte hors essai paie 39,99 € (`plan_f13aUBj7XcFY3`). Le client ne peut pas réclamer la réduction.
+
+## Assistant IA (messages écrits ou vocaux)
+- Bouton ✨ dans l'application (version avec compte). L'IA (Claude, modèle `claude-haiku-5-5` par défaut) reçoit le message et un résumé compact des données, et **propose des appels d'outils** (ajouter une tâche, une corvée, un événement, une routine, une dépense, des courses ; terminer, reporter, supprimer). L'application les valide (`src/assistant.ts`) et les applique sur ses propres données, avec « Annuler ». Le serveur ne lit ni n'écrit aucune donnée.
+- Voix : reconnaissance vocale du navigateur (aucun envoi d'audio à Kardo).
+- Route : `POST /api/assistant` (`whop-site/src/routes/api.assistant.ts`, logique dans `supabase/functions/entitlement/handler.ts`). Réservée aux comptes ayant accès (offert, essai, achat à vie).
+- **Activation (une seule fois)** : (1) secret de l'app `ANTHROPIC_API_KEY` : `whop apps secrets set --secret ANTHROPIC_API_KEY=…` ; (2) exécuter dans Supabase (éditeur SQL) `supabase/migrations/20261217000001_assistant_usage.sql` (limite de messages par jour). Réglages facultatifs : `ASSISTANT_DAILY_LIMIT` (30 par défaut), `ASSISTANT_MODEL`. Tant que la clé est absente, le bouton reste masqué.

@@ -2,6 +2,7 @@
  * Vérifie le jeton auprès de Supabase, puis cherche l'abonnement Whop de cette adresse e-mail.
  * Configuration (secrets de la fonction) : WHOP_API_KEY (Supabase) ou WHOP_API_ORIGIN (hébergement Whop, proxy qui ajoute la clé), WHOP_PRODUCT_ID, LEGACY_CUTOFF ; SUPABASE_URL et SUPABASE_ANON_KEY sont fournis par Supabase. */
 import { decide, type Entitlement, type WhopMembership } from "../_shared/entitlement.ts";
+import { ASSISTANT_SYSTEM, ASSISTANT_TOOLS } from "../_shared/assistantTools.ts";
 
 export type Env = Record<string, string | undefined>;
 
@@ -140,4 +141,59 @@ export async function handle(request: Request, env: Env): Promise<Response> {
     const e: Entitlement = decide(user.email, user.created_at, cutoff, [], Number(env.TRIAL_DAYS ?? 5));
     return e.access === "legacy" || e.access === "trial" ? json(e) : json({ error: "billing_unavailable", detail: String((err as Error)?.message ?? err).slice(0, 200) }, 503);
   }
+}
+
+// ---------------------------------------------------------------- Assistant IA
+const DAILY_LIMIT = (env: Env) => Math.max(1, Number(env.ASSISTANT_DAILY_LIMIT ?? 30));
+type Turn = { role: "user" | "assistant"; content: string };
+
+/** POST { messages, context, lang, today } avec le jeton de session → { reply, calls, remaining } : l'IA propose des appels d'outils,
+ *  que l'application exécute elle-même sur les données de l'utilisateur (le serveur ne lit ni n'écrit aucune donnée). */
+export async function handleAssistant(request: Request, env: Env): Promise<Response> {
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...CORS, "access-control-allow-methods": "POST, OPTIONS" } });
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const token = /^Bearer\s+(.+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
+  if (!token) return json({ error: "unauthenticated" }, 401);
+  let user;
+  try { user = await supabaseUser(token, env); } catch { return json({ error: "auth_unavailable" }, 503); }
+  if (!user) return json({ error: "unauthenticated" }, 401);
+  if (!user.confirmed) return json({ error: "email_not_confirmed" }, 403);
+  if (!env.ANTHROPIC_API_KEY) return json({ error: "assistant_unavailable" }, 503);
+  const body = await request.json().catch(() => null) as { messages?: Turn[]; context?: string; lang?: string; today?: string; ping?: boolean } | null;
+  if (body?.ping) return json({ ok: true }); // l'application vérifie ainsi que l'assistant est activé (sans consommer de message)
+
+  // Accès : comptes offerts, essai gratuit ou achat à vie (même règle que l'application).
+  const cutoff = env.LEGACY_CUTOFF ?? "2026-12-13T00:00:00Z", trialDays = Number(env.TRIAL_DAYS ?? 5);
+  let access: Entitlement;
+  try { access = decide(user.email, user.created_at, cutoff, env.WHOP_API_KEY || env.WHOP_API_ORIGIN ? await membershipsOf(user.email, user.id, env) : [], trialDays); }
+  catch { access = decide(user.email, user.created_at, cutoff, [], trialDays); }
+  if (access.access === "none") return json({ error: "subscription_required" }, 402);
+
+  const msgs = (body?.messages ?? []).filter((m) => (m?.role === "user" || m?.role === "assistant") && typeof m.content === "string" && m.content.trim()).slice(-12)
+    .map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }));
+  if (!msgs.length || msgs[msgs.length - 1].role !== "user") return json({ error: "bad_request" }, 400);
+  while (msgs.length && msgs[0].role !== "user") msgs.shift();
+
+  // Limite quotidienne (fonction SQL assistant_take ; si elle n'est pas encore installée, on laisse passer en le journalisant).
+  let remaining: number | null = null;
+  try {
+    const q = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/assistant_take`, { method: "POST", headers: { authorization: `Bearer ${token}`, apikey: env.SUPABASE_ANON_KEY ?? "", "content-type": "application/json" }, body: JSON.stringify({ p_limit: DAILY_LIMIT(env) }), signal: AbortSignal.timeout(6000) });
+    if (q.ok) { remaining = Number(await q.json()); if (remaining < 0) return json({ error: "daily_limit", limit: DAILY_LIMIT(env) }, 429); }
+    else console.error("assistant quota", q.status, (await q.text().catch(() => "")).slice(0, 120));
+  } catch (err) { console.error("assistant quota", String((err as Error)?.message ?? err)); }
+
+  const system = `${ASSISTANT_SYSTEM}\n\nLangue de l'utilisateur : ${String(body?.lang ?? "fr").slice(0, 5)}. Date du jour : ${String(body?.today ?? "").slice(0, 40)}.\n\nContexte (données de l'utilisateur) :\n${String(body?.context ?? "").slice(0, 12000)}`;
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST", signal: AbortSignal.timeout(25000),
+      headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({ model: env.ASSISTANT_MODEL ?? "claude-haiku-5-5", max_tokens: 1024, system, tools: ASSISTANT_TOOLS, messages: msgs }),
+    });
+    if (!r.ok) throw new Error(`anthropic ${r.status} ${(await r.text().catch(() => "")).slice(0, 200)}`);
+    const out = await r.json() as { content?: { type: string; text?: string; id?: string; name?: string; input?: unknown }[] };
+    const reply = (out.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("\n").trim();
+    const calls = (out.content ?? []).filter((b) => b.type === "tool_use").map((b) => ({ id: b.id, name: b.name, input: b.input }));
+    console.error("assistant ok", calls.length, "calls");
+    return json({ reply, calls, remaining });
+  } catch (err) { console.error("assistant", String((err as Error)?.message ?? err)); return json({ error: "assistant_failed" }, 502); }
 }
