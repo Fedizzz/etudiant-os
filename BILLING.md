@@ -19,7 +19,7 @@ Coquille TanStack Start (exigée par Whop) qui sert l'application telle quelle +
 - Construire/prévisualiser : `cd whop-site && npm install && npx whop apps deploy --preview true` (aucun effet sur le site public).
 - Mettre en ligne : `whop apps builds promote <id>` (retour arrière : promouvoir l'ancien build).
 - Variables facultatives au build : `LEGACY_CUTOFF` (comptes créés avant = gratuits), `WHOP_PRODUCT_ID`.
-- Supabase → Authentication → URL : ajouter `https://etudiant-os.whop.site` (Site URL / Redirect URLs).
+- Supabase → Authentication → URL : ajouter `https://kardo.whop.site` (Site URL / Redirect URLs).
 
 ## Compte à rebours et offre « avant la fin de l'essai »
 - À chaque ouverture de l'application (pendant l'essai gratuit de 5 jours), une carte affiche les jours restants et propose le prix réduit : **29,99 €** au lieu de **39,99 €**, paiement unique à vie. Elle se ferme pour la session et revient à la visite suivante.
