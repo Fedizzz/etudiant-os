@@ -12,6 +12,7 @@ import { AdminApp } from "./admin.tsx";
 import { Paywall } from "./billing.tsx";
 import { PencilDefs } from "./StudentOS.tsx";
 import { initI18n } from "./i18n.tsx";
+import { InstallBanner } from "./install.tsx";
 
 // Fragment d'URL au chargement (jetons ou erreur d'un lien d'e-mail), capturé avant que Supabase ne le nettoie.
 const initialHash = (window as unknown as { __INITIAL_HASH__?: string }).__INITIAL_HASH__ ?? window.location.hash;
@@ -105,7 +106,7 @@ function NotConfigured({ go }: { go: Go }) {
 
 // Filtre « crayon » des icônes monté une fois pour toutes les pages (landing, connexion, app, admin).
 // La langue est appliquée avant le premier rendu (pas de flash en français).
-initI18n(BASE).finally(() => createRoot(document.getElementById("root")!).render(<><PencilDefs /><div className="status-cover" aria-hidden /><App /></>));
+initI18n(BASE).finally(() => createRoot(document.getElementById("root")!).render(<><PencilDefs /><div className="status-cover" aria-hidden /><App /><InstallBanner /></>));
 // Mode hors ligne + mises à jour : on vérifie s'il existe une nouvelle version au démarrage et au retour sur l'app ;
 // quand elle est prête, un bandeau propose de recharger (rien n'est rechargé sans l'accord de l'utilisateur).
 if ("serviceWorker" in navigator && location.protocol === "https:") window.addEventListener("load", () => {

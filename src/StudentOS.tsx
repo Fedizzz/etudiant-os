@@ -4626,8 +4626,8 @@ const Tutorial: React.FC<{ i: number; onGo: (v: ViewKey) => void; onStep: (i: nu
         <h2 className="font-display text-lg font-extrabold">{step.title}</h2>
         <p className="mt-1 text-[13px] leading-relaxed">{step.text}</p>
         <div className="mt-3 flex items-center justify-between gap-2">
-          <span className="flex gap-1" aria-hidden>{TOUR.map((_, k) => <span key={k} className={cx("h-1.5 w-4 rounded-full", k === i ? "bg-accent" : "bg-line")} />)}</span>
-          <span className="flex gap-2"><Btn size="sm" variant="ghost" disabled={i === 0} onClick={() => onStep(i - 1)}>Précédent</Btn>
+          <span className="flex min-w-0 shrink gap-1" aria-hidden>{TOUR.map((_, k) => <span key={k} className={cx("h-1.5 w-2 rounded-full min-[400px]:w-4", k === i ? "bg-accent" : "bg-line")} />)}</span>
+          <span className="flex shrink-0 gap-1.5"><Btn size="sm" variant="ghost" disabled={i === 0} onClick={() => onStep(i - 1)}>Précédent</Btn>
             {i < TOUR.length - 1 ? <Btn size="sm" variant="primary" onClick={() => onStep(i + 1)}>Suivant<ChevronRight size={13} /></Btn> : <Btn size="sm" variant="primary" onClick={onClose}><Check size={13} />Terminer</Btn>}</span>
         </div>
       </div>
