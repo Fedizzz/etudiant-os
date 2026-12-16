@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 
 type BIP = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
-const KEY = "etudiant-os/install-dismissed";
+const KEY = "kardo/install-dismissed";
 const SNOOZE_MS = 7 * 24 * 3600_000;
 
 const standalone = () => window.matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true;

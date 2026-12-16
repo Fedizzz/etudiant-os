@@ -1,4 +1,4 @@
--- Étudiant.OS — administration, signalements, centre d'aide, messagerie, notifications, journal d'audit.
+-- Kardo — administration, signalements, centre d'aide, messagerie, notifications, journal d'audit.
 --
 -- Principes de sécurité :
 --   * Le rôle administrateur n'est JAMAIS décidé par le client. Il est accordé par la base quand un compte

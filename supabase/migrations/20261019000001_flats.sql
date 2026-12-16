@@ -1,4 +1,4 @@
--- Étudiant.OS — colocation : appartement partagé, liste de courses commune, dépenses partagées (« qui doit combien à qui »).
+-- Kardo — colocation : appartement partagé, liste de courses commune, dépenses partagées (« qui doit combien à qui »).
 --
 -- Migration ADDITIVE : aucune table existante n'est modifiée ni supprimée ; user_data (données personnelles) reste intact.
 -- Sécurité :

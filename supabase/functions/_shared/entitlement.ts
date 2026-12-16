@@ -1,4 +1,4 @@
-/* Étudiant.OS — droit d'accès : abonnement Whop, ou accès offert aux comptes créés avant le lancement. Fonctions pures (testées). */
+/* Kardo — droit d'accès : abonnement Whop, ou accès offert aux comptes créés avant le lancement. Fonctions pures (testées). */
 export type Access = "legacy" | "trial" | "active" | "none";
 
 export interface Entitlement {
@@ -22,7 +22,7 @@ export interface WhopMembership {
   manage_url?: string | null;
   product_id?: string | null;
   created_at?: string;
-  /** Métadonnées posées à l'achat (uid = identifiant du compte Étudiant.OS). */
+  /** Métadonnées posées à l'achat (uid = identifiant du compte Kardo). */
   metadata?: Record<string, unknown> | null;
   id?: string;
   /** Fin d'accès d'un achat limité dans le temps (absent = à vie). */

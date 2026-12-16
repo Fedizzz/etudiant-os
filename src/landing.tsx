@@ -1,6 +1,6 @@
 /* Kardo — page d'accueil publique, pages légales, 404. */
 import { Cube3D, Coin3D, Star3D } from "./decor.tsx";
-import { LangSwitch } from "./i18n.tsx";
+import { LangSwitch, getLang } from "./i18n.tsx";
 import React, { useEffect, useState } from "react";
 import { cx } from "./core.ts";
 import { ListChecks, useFixedHeader, useHideOnScroll, Btn, CalendarClock, GraduationCap, Timer, Wallet, ShoppingCart, Home, Moon, Sun, LayoutDashboard, Check, MoreVertical, X, Sparkles, Users, Zap, Database, Repeat, FileText } from "./StudentOS.tsx";
@@ -20,7 +20,7 @@ export function ThemeToggle() {
   const flip = () => {
     const next = dark ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
-    try { localStorage.setItem("etudiant-os/theme", JSON.stringify(next)); } catch { /* facultatif */ }
+    try { localStorage.setItem("kardo/theme", JSON.stringify(next)); } catch { /* facultatif */ }
     setDark(!dark);
   };
   return <Btn variant="ghost" size="sm" onClick={flip} aria-label={dark ? "Passer en mode clair" : "Passer en mode sombre"} title={dark ? "Mode clair" : "Mode sombre"}>{dark ? <Sun size={17} /> : <Moon size={17} />}</Btn>;
@@ -100,7 +100,8 @@ function Kicker({ n, children }: { n: string; children: React.ReactNode }) {
 }
 
 function Shot({ src, alt, w, h, className, eager }: { src: string; alt: string; w: number; h: number; className?: string; eager?: boolean }) {
-  return <img src={img(src)} alt={alt} width={w} height={h} loading={eager ? "eager" : "lazy"} decoding="async" className={cx("block h-auto w-full", className)} />;
+  const L = getLang(); // captures de l'application dans la langue du visiteur (public/screens/<langue>/)
+  return <img src={img(L === "fr" ? src : `${L}/${src}`)} alt={alt} width={w} height={h} loading={eager ? "eager" : "lazy"} decoding="async" className={cx("block h-auto w-full", className)} />;
 }
 
 export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
@@ -128,7 +129,7 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
           <div className="stage3d relative mx-auto w-full max-w-[640px] pb-10 lg:pb-0" aria-label="Aperçu de l'application">
             <Cube3D size={60} className="absolute -top-6 right-2 z-10 hidden sm:block" /><Coin3D size={70} className="absolute bottom-16 -left-9 z-10 hidden sm:block" /><Star3D size={44} className="absolute -left-4 -top-4 z-10 hidden sm:block" />
             <figure className="inked tilt3d overflow-hidden rounded-[22px] bg-panel">
-              <div className="flex items-center gap-1.5 border-b-2 border-fg/80 bg-sunken px-3 py-2" aria-hidden><span className="h-2.5 w-2.5 rounded-full bg-bad" /><span className="h-2.5 w-2.5 rounded-full bg-warn" /><span className="h-2.5 w-2.5 rounded-full bg-ok" /><span className="ml-3 truncate font-mono text-[11px] text-muted">etudiant-os / tableau de bord</span></div>
+              <div className="flex items-center gap-1.5 border-b-2 border-fg/80 bg-sunken px-3 py-2" aria-hidden><span className="h-2.5 w-2.5 rounded-full bg-bad" /><span className="h-2.5 w-2.5 rounded-full bg-warn" /><span className="h-2.5 w-2.5 rounded-full bg-ok" /><span className="ml-3 truncate font-mono text-[11px] text-muted">kardo / tableau de bord</span></div>
               <Shot src="dashboard-desktop.jpg" alt="Capture du tableau de bord de Kardo avec des données d'exemple" w={1280} h={800} eager />
             </figure>
             <figure className="inked absolute -bottom-2 -right-2 w-[34%] max-w-[190px] rotate-[3deg] overflow-hidden rounded-[22px] bg-panel sm:-right-6">

@@ -1,4 +1,4 @@
-# Architecture d'Étudiant.OS
+# Architecture de Kardo
 
 ## Vue d'ensemble
 
@@ -58,7 +58,7 @@ Statuts affichés : Chargement, Enregistrement…, Enregistré, Modifications en
 
 ## Données locales existantes
 
-Les données utilisées sans compte (clé `etudiant-os/v1`) ne sont jamais envoyées automatiquement. Après connexion, si elles existent et contiennent des éléments absents du compte, une fenêtre propose l'import avec un aperçu (nombre de tâches, dépenses, nuits…). Import = fusion sans doublon (identifiants), copie de sécurité préalable, données locales conservées. Le choix est mémorisé par compte.
+Les données utilisées sans compte (clé `kardo/v1`) ne sont jamais envoyées automatiquement. Après connexion, si elles existent et contiennent des éléments absents du compte, une fenêtre propose l'import avec un aperçu (nombre de tâches, dépenses, nuits…). Import = fusion sans doublon (identifiants), copie de sécurité préalable, données locales conservées. Le choix est mémorisé par compte.
 
 ## Déconnexion et appareils partagés
 

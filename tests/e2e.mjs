@@ -30,7 +30,7 @@ const until = async (fn, ms = 8000) => { const t = Date.now(); while (Date.now()
   const status = (p) => p.locator("[data-testid=sync-status]").first().textContent().catch(() => "");
   const ls = (p) => p.evaluate(() => Object.keys(localStorage));
   // Lecture directe du document du compte via l'API (jeton de la session du navigateur) : vérifie ce qui est VRAIMENT en base.
-  const remote = (p) => p.evaluate(async (key) => { const s = JSON.parse(localStorage.getItem("etudiant-os/auth")); const r = await fetch("http://127.0.0.1:54321/rest/v1/user_data?select=state,version", { headers: { apikey: key, Authorization: "Bearer " + s.access_token } }); return (await r.json())[0]?.state ?? null; }, ANON);
+  const remote = (p) => p.evaluate(async (key) => { const s = JSON.parse(localStorage.getItem("kardo/auth")); const r = await fetch("http://127.0.0.1:54321/rest/v1/user_data?select=state,version", { headers: { apikey: key, Authorization: "Bearer " + s.access_token } }); return (await r.json())[0]?.state ?? null; }, ANON);
   const addTask = async (p, title) => {
     // Sur téléphone le menu du haut se cache en descendant : on remonte comme le ferait l'utilisateur.
     await p.evaluate(() => window.scrollTo(0, 0)); await sleep(350);
@@ -107,7 +107,7 @@ const until = async (fn, ms = 8000) => { const t = Date.now(); while (Date.now()
   ok((await p.textContent("[data-testid=account-email]")).includes(A), "e-mail du compte affiché");
   await p.click("button:has-text('Se déconnecter')"); await p.waitForURL(APP);
   const keys = await ls(p);
-  ok(!keys.some((k) => k.startsWith("etudiant-os/u/") || k.startsWith("etudiant-os/auth")), "aucune donnée du compte ni session restante (" + keys.join(",") + ")");
+  ok(!keys.some((k) => k.startsWith("kardo/u/") || k.startsWith("kardo/auth")), "aucune donnée du compte ni session restante (" + keys.join(",") + ")");
   await p.goto(APP + "app"); await p.waitForURL(/login/); ok(true, "/app → connexion après déconnexion");
 
   console.log("7. Connexion : erreur, puis retour à la page demandée");
@@ -123,7 +123,7 @@ const until = async (fn, ms = 8000) => { const t = Date.now(); while (Date.now()
   await until(() => pc.isVisible("text=Vérifie ta boîte mail")); await pc.goto(await mailLink(C, "signup"));
   await until(() => pc.isVisible("text=Bienvenue dans")); await pc.click("text=Créer mon espace"); await pc.waitForTimeout(800);
   ok(!(await pc.isVisible("text=Rapport de TP")) && !(await pc.content()).includes("Fiche de lecture"), "aucune tâche d'Alice chez Charlie");
-  const stolen = await pc.evaluate(async () => { const r = await fetch("http://127.0.0.1:54321/rest/v1/user_data?select=state", { headers: { apikey: "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH", Authorization: "Bearer " + JSON.parse(localStorage.getItem("etudiant-os/auth")).access_token } }); return (await r.json()).length; });
+  const stolen = await pc.evaluate(async () => { const r = await fetch("http://127.0.0.1:54321/rest/v1/user_data?select=state", { headers: { apikey: "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH", Authorization: "Bearer " + JSON.parse(localStorage.getItem("kardo/auth")).access_token } }); return (await r.json()).length; });
   ok(stolen <= 1, `requête directe à l'API : seulement sa propre ligne (${stolen})`);
 
   console.log("9. Mot de passe oublié");
@@ -143,7 +143,7 @@ const until = async (fn, ms = 8000) => { const t = Date.now(); while (Date.now()
   const pl = await ctx();
   await pl.goto(APP); await pl.evaluate(() => {
     const t = new Date(); const d = (n) => new Date(t.getTime() + n * 864e5).toISOString().slice(0, 10);
-    localStorage.setItem("etudiant-os/v1", JSON.stringify({ version: 1, courses: [{ id: "c1", name: "Algèbre", code: "MATH", coef: 1, color: "#2f6fed", grades: [] }], classes: [],
+    localStorage.setItem("kardo/v1", JSON.stringify({ version: 1, courses: [{ id: "c1", name: "Algèbre", code: "MATH", coef: 1, color: "#2f6fed", grades: [] }], classes: [],
       tasks: [{ id: "lt1", title: "Tâche locale", courseId: "c1", kind: "devoir", status: "todo", deadline: d(3), estimate: 60, spent: 0, priority: 2, createdAt: d(0) }],
       groceries: [], chores: [], sleep: [{ date: d(-1), bed: "23:30", wake: "07:30", quality: 4 }], focus: [], budget: { monthly: 500, limits: {}, expenses: [{ id: "e1", date: d(0), amount: 4.2, category: "Restauration", label: "Café" }], recurring: [] },
       settings: { name: "Local", onboarded: true }, templates: [], products: [] }));
@@ -157,7 +157,7 @@ const until = async (fn, ms = 8000) => { const t = Date.now(); while (Date.now()
   await pl.click("button:has-text('Importer dans mon compte')");
   ok(await until(() => pl.isVisible("text=Tâche locale")), "données importées visibles");
   ok(await until(async () => (await status(pl)).includes("Enregistré")), "import enregistré dans le compte");
-  ok(await pl.evaluate(() => !!localStorage.getItem("etudiant-os/v1")), "données locales non effacées automatiquement");
+  ok(await pl.evaluate(() => !!localStorage.getItem("kardo/v1")), "données locales non effacées automatiquement");
   await pl.reload(); await pl.waitForTimeout(1200);
   ok(!(await pl.isVisible("text=Importer les données de cet appareil")), "pas de nouvelle proposition après import");
   const other = await ctx(); await login(other, L, PW); ok(await until(() => other.isVisible("text=Tâche locale")), "données importées présentes sur un autre appareil");

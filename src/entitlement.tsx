@@ -45,7 +45,7 @@ export function SubscriptionCard() {
 }
 
 /** Compte à rebours de l'essai gratuit, affiché à chaque ouverture de l'application (masquable jusqu'à la prochaine visite). */
-const BANNER_KEY = "etudiant-os/trial-banner-hidden";
+const BANNER_KEY = "kardo/trial-banner-hidden";
 export function TrialBanner() {
   const c = useEntitlement();
   const [hidden, setHidden] = useState(() => { try { return sessionStorage.getItem(BANNER_KEY) === "1"; } catch { return false; } });

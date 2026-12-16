@@ -5,23 +5,28 @@ import { mkdirSync, readFileSync } from "node:fs";
 const APP = process.env.APP_URL ?? "http://127.0.0.1:5174/etudiant-os/app";
 const OUT = "public/screens";
 mkdirSync(OUT, { recursive: true });
+const tr = (lang, fr) => { if (lang === "fr") return fr; try { return JSON.parse(readFileSync(`public/i18n/${lang}.json`, "utf8"))[fr] ?? fr; } catch { return fr; } };
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? "/opt/pw-browsers/chromium_headless_shell-1194/chrome-linux/headless_shell" });
-async function shoot(name, view, w, h, mobile = false) {
-  const ctx = await b.newContext({ locale: "fr-FR", viewport: { width: w, height: h }, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile, colorScheme: "light" });
+async function shoot(name, view, w, h, mobile = false, lang = "fr") {
+  const LOC = { fr: "fr-FR", en: "en-GB", es: "es-ES", ar: "ar" };
+  const out = lang === "fr" ? OUT : `${OUT}/${lang}`; mkdirSync(out, { recursive: true });
+  const ctx = await b.newContext({ locale: LOC[lang], viewport: { width: w, height: h }, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile, colorScheme: "light" });
   const p = await ctx.newPage();
-  await p.goto(APP); await p.click("text=Explorer avec des données d'exemple"); await p.waitForTimeout(600); await p.click('[aria-label="Passer le tutoriel"]').catch(() => {}); await p.waitForTimeout(300);
+  await p.goto(APP); await p.click(`text=${tr(lang, "Explorer avec des données d'exemple")}`); await p.waitForTimeout(600); await p.click(`[aria-label="${tr(lang, "Passer le tutoriel")}"]`).catch(() => {}); await p.waitForTimeout(300);
   if (view) { await p.goto(APP + "/" + view); }
   await p.waitForTimeout(1500);
   await p.addStyleTag({ content: "[role=status].animate-slide, .pointer-events-none.fixed { display:none !important }" });
-  await p.screenshot({ path: `${OUT}/${name}.jpg`, type: "jpeg", quality: 82 });
+  await p.screenshot({ path: `${out}/${name}.jpg`, type: "jpeg", quality: 82 });
   await ctx.close();
 }
-await shoot("dashboard-desktop", "", 1280, 800);
-await shoot("planning-desktop", "planning", 1280, 800);
-await shoot("focus-desktop", "focus", 1280, 800);
-await shoot("budget-desktop", "budget", 1280, 800);
-await shoot("dashboard-mobile", "", 390, 844, true);
-await shoot("focus-mobile", "focus", 390, 844, true);
+for (const lang of (process.env.LANGS ?? "fr,en,es,ar").split(",")) {
+  await shoot("dashboard-desktop", "", 1280, 800, false, lang);
+  await shoot("planning-desktop", "planning", 1280, 800, false, lang);
+  await shoot("focus-desktop", "focus", 1280, 800, false, lang);
+  await shoot("budget-desktop", "budget", 1280, 800, false, lang);
+  await shoot("dashboard-mobile", "", 390, 844, true, lang);
+  await shoot("focus-mobile", "focus", 390, 844, true, lang);
+}
 // Image de partage 1200×630
 const shot = readFileSync(`${OUT}/dashboard-desktop.jpg`).toString("base64");
 const og = await (await b.newContext({ viewport: { width: 1200, height: 630 } })).newPage();

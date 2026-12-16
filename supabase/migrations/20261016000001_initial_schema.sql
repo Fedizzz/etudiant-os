@@ -1,4 +1,4 @@
--- Étudiant.OS — schéma initial
+-- Kardo — schéma initial
 -- Modèle : l'application est pilotée par un état unique (AppState) et un reducer partagé (src/core.ts).
 -- Chaque utilisateur possède donc UN document JSONB versionné (public.user_data) plutôt qu'une table par module :
 --   * la logique métier reste dans core.ts (aucun calcul dupliqué en SQL) ;

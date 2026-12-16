@@ -448,7 +448,7 @@ function reducer(s: AppState, a: Action): AppState {
   }
 }
 
-const STORAGE_KEY = "etudiant-os/v1";
+const STORAGE_KEY = "kardo/v1";
 const BACKUP_KEY = STORAGE_KEY + ":backup";
 const CORRUPT_KEY = STORAGE_KEY + ":corrupt";
 interface LoadResult { state: AppState; notice: string | null }
@@ -1248,7 +1248,7 @@ async function tesseract(): Promise<Tess> {
 // Petit stockage de fichiers (PDF de l'emploi du temps) dans IndexedDB : trop gros pour localStorage.
 function idb<T>(mode: IDBTransactionMode, run: (st: IDBObjectStore) => IDBRequest): Promise<T> {
   return new Promise((ok, ko) => {
-    const open = indexedDB.open("etudiant-os", 1);
+    const open = indexedDB.open("kardo", 1);
     open.onupgradeneeded = () => open.result.createObjectStore("files");
     open.onerror = () => ko(open.error);
     open.onsuccess = () => { const tx = open.result.transaction("files", mode); const rq = run(tx.objectStore("files")); rq.onsuccess = () => ok(rq.result as T); rq.onerror = () => ko(rq.error); };
@@ -2581,7 +2581,7 @@ const SettingsView: React.FC = () => {
       <Card title="Sauvegarde">
         <div className="flex flex-wrap gap-2">
           <Btn onClick={exportJson}><Download size={14} />Exporter en JSON</Btn>
-          <Btn onClick={() => download(JSON.stringify(state, null, 2), `etudiant-os-${todayISO()}.json`)}><Download size={14} />Télécharger le fichier</Btn>
+          <Btn onClick={() => download(JSON.stringify(state, null, 2), `kardo-${todayISO()}.json`)}><Download size={14} />Télécharger le fichier</Btn>
           <Btn onClick={() => fileRef.current?.click()}><Upload size={14} />Importer un fichier</Btn>
           <input ref={fileRef} id="st-file" type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) f.text().then(importJson); e.target.value = ""; }} />
         </div>
@@ -2600,7 +2600,7 @@ const SettingsView: React.FC = () => {
           </div>)}
         {backup && <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted"><span className="min-w-0 flex-1">Copie de sécurité disponible{(() => { try { const d = JSON.parse(backup).savedAt; return d ? ` (${new Date(d).toLocaleString("fr-FR")})` : ""; } catch { return ""; } })()}.</span><Btn size="sm" onClick={restoreBackup}><RotateCcw size={12} />Restaurer</Btn></div>}
         {corrupt && <div className="mt-3 rounded-xl border border-bad/30 bg-bad/5 p-3 text-xs"><p className="text-bad">Des données illisibles ont été conservées lors d'un chargement précédent.</p>
-          <div className="mt-2 flex flex-wrap gap-2"><Btn size="sm" onClick={() => { setJson(corrupt); toast("Données brutes affichées ci-dessus : corrigez-les puis importez.", "info"); }}>Afficher</Btn><Btn size="sm" onClick={() => download(corrupt, "etudiant-os-illisible.json")}>Télécharger</Btn></div></div>}
+          <div className="mt-2 flex flex-wrap gap-2"><Btn size="sm" onClick={() => { setJson(corrupt); toast("Données brutes affichées ci-dessus : corrigez-les puis importez.", "info"); }}>Afficher</Btn><Btn size="sm" onClick={() => download(corrupt, "kardo-illisible.json")}>Télécharger</Btn></div></div>}
         <p className="mt-3 text-xs text-muted">Les données restent dans ce navigateur (localStorage), sur cet appareil uniquement. Exportez-les régulièrement ; l'import vérifie et répare le fichier avant de remplacer quoi que ce soit.</p>
       </Card>
     </div>

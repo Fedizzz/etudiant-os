@@ -19,7 +19,7 @@ const ctx = await browser.newContext({ locale: "fr-FR", viewport: { width: 1360,
 const p = await ctx.newPage(); p.setDefaultTimeout(8000);
 const errs = []; p.on("pageerror", (e) => errs.push(e.message));
 const go = async (tab) => { await p.click(`nav >> text=${tab}`); await sleep(1100); };
-const stateOf = () => p.evaluate(() => { const k = Object.keys(localStorage).find((x) => x === "etudiant-os/v1"); return k ? JSON.parse(localStorage.getItem(k)) : null; });
+const stateOf = () => p.evaluate(() => { const k = Object.keys(localStorage).find((x) => x === "kardo/v1"); return k ? JSON.parse(localStorage.getItem(k)) : null; });
 const toastText = () => p.locator("[role=status]").allInnerTexts();
 
 try {
@@ -47,7 +47,7 @@ try {
   await p.fill("#st-dark-from", hhmm((nowM + 120) % 1440)); await p.fill("#st-dark-to", hhmm((nowM + 240) % 1440)); await sleep(500);
   ok(await p.evaluate(() => document.documentElement.getAttribute("data-theme")) === "light", "hors plage : thème clair");
   ok((await stateOf()).settings.theme === "auto", "la préférence « auto » est enregistrée");
-  ok(await p.evaluate(() => JSON.parse(localStorage.getItem("etudiant-os/theme"))) === "auto", "la clé de thème permet l'application avant le rendu");
+  ok(await p.evaluate(() => JSON.parse(localStorage.getItem("kardo/theme"))) === "auto", "la clé de thème permet l'application avant le rendu");
   await p.selectOption("#st-theme", "dark"); await sleep(300);
   ok(await p.evaluate(() => document.documentElement.getAttribute("data-theme")) === "dark" && (await stateOf()).settings.theme === "dark", "le choix manuel reste possible et prioritaire");
   await p.selectOption("#st-theme", "system"); await sleep(200);
@@ -294,7 +294,7 @@ try {
   console.log("En ce moment : compte à rebours");
   { const n = new Date(), m = n.getHours() * 60 + n.getMinutes();
     if (m > 20 && m < 23 * 60 + 30) {
-      await p.evaluate(({ s, e, d }) => { const k = "etudiant-os/v1"; const st = JSON.parse(localStorage.getItem(k)); st.events = [...(st.events ?? []), { id: "live1", title: "Cours en cours", date: d, start: s, end: e, recurrence: "none", until: null }]; localStorage.setItem(k, JSON.stringify(st)); },
+      await p.evaluate(({ s, e, d }) => { const k = "kardo/v1"; const st = JSON.parse(localStorage.getItem(k)); st.events = [...(st.events ?? []), { id: "live1", title: "Cours en cours", date: d, start: s, end: e, recurrence: "none", until: null }]; localStorage.setItem(k, JSON.stringify(st)); },
         { s: hhmm(m - 10), e: hhmm(m + 20), d: plus(0) });
       await p.reload(); await sleep(1500); await go("Tableau de bord");
       const txt = await p.locator("[data-testid=live-now]").first().innerText();
@@ -310,7 +310,7 @@ try {
   console.log("Série : restaurations et compagnon");
   { const s0 = await stateOf(); const d = (n) => plus(n);
     // jours actifs : il y a 6, 5, 4 jours (routine cochée) ; manqué : il y a 3 et 2 jours ; actif hier et aujourd'hui
-    await p.evaluate(({ days }) => { const k = "etudiant-os/v1"; const st = JSON.parse(localStorage.getItem(k)); st.habits = [{ id: "hh", name: "Étirements", emoji: "🤸", cat: "sport", days: [0,1,2,3,4,5,6], done: days, since: "2026-01-01" }]; localStorage.setItem(k, JSON.stringify(st)); }, { days: [d(-6), d(-5), d(-4), d(-1), d(0)] });
+    await p.evaluate(({ days }) => { const k = "kardo/v1"; const st = JSON.parse(localStorage.getItem(k)); st.habits = [{ id: "hh", name: "Étirements", emoji: "🤸", cat: "sport", days: [0,1,2,3,4,5,6], done: days, since: "2026-01-01" }]; localStorage.setItem(k, JSON.stringify(st)); }, { days: [d(-6), d(-5), d(-4), d(-1), d(0)] });
     await p.reload(); await sleep(1500);
     await p.click("button[aria-label^='Série']"); await sleep(600);
     ok((await p.locator("[data-testid=streak-restore]").innerText()).includes("3 / 3"), "3 restaurations disponibles ce mois-ci");

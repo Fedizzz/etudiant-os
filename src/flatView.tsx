@@ -75,7 +75,7 @@ export const ScopeSwitch: React.FC<{ id: string; value: "perso" | "flat"; onChan
 /** Mode choisi pour un onglet (mémorisé) : « flat » seulement si l'utilisateur est dans un appartement. */
 export function useScope(id: string): ["perso" | "flat", (v: "perso" | "flat") => void] {
   const d = useFlat();
-  const key = `etudiant-os/scope/${id}`;
+  const key = `kardo/scope/${id}`;
   const [v, setV] = useState<"perso" | "flat">(() => { try { return localStorage.getItem(key) === "flat" ? "flat" : "perso"; } catch { return "perso"; } });
   const set = (x: "perso" | "flat") => { setV(x); try { localStorage.setItem(key, x); } catch { /* facultatif */ } };
   return [d.status === "in" && v === "flat" ? "flat" : "perso", set];

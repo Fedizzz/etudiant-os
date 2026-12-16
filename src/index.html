@@ -30,10 +30,33 @@
 <link rel="stylesheet" href="%BASE%assets/app.css?v=%HASH%">
 <script>
   window.__INITIAL_HASH__ = location.hash;
+  // Migration (ancien nom de l'application) : les données déjà enregistrées sur cet appareil sont reprises sous le nouveau préfixe.
+  try {
+    [localStorage, sessionStorage].forEach(function (st) {
+      Object.keys(st).forEach(function (k) { if (k.indexOf("etudiant-os/") === 0) { var n = "kardo/" + k.slice(12); if (st.getItem(n) === null) st.setItem(n, st.getItem(k)); st.removeItem(k); } });
+    });
+    if (indexedDB.databases) indexedDB.databases().then(function (l) {
+      if (!l.some(function (d) { return d.name === "etudiant-os"; })) return;
+      var o = indexedDB.open("etudiant-os", 1);
+      o.onsuccess = function () {
+        var src = o.result; if (!src.objectStoreNames.contains("files")) { src.close(); indexedDB.deleteDatabase("etudiant-os"); return; }
+        var rd = src.transaction("files").objectStore("files"), keys = rd.getAllKeys(), vals = rd.getAll();
+        vals.onsuccess = function () {
+          var dst = indexedDB.open("kardo", 1);
+          dst.onupgradeneeded = function () { dst.result.createObjectStore("files"); };
+          dst.onsuccess = function () {
+            var tx = dst.result.transaction("files", "readwrite"), st = tx.objectStore("files");
+            keys.result.forEach(function (k, i) { var g = st.get(k); g.onsuccess = function () { if (g.result === undefined) st.put(vals.result[i], k); }; });
+            tx.oncomplete = function () { dst.result.close(); src.close(); indexedDB.deleteDatabase("etudiant-os"); };
+          };
+        };
+      };
+    }).catch(function () {});
+  } catch (e) {}
   // Thème appliqué avant le premier rendu (évite un flash clair en mode sombre).
-  try { var t = JSON.parse(localStorage.getItem("etudiant-os/theme") || "null");
+  try { var t = JSON.parse(localStorage.getItem("kardo/theme") || "null");
     // « auto » : sombre pendant la plage nocturne choisie (par défaut 20:00 – 07:00, heure locale).
-    if (t === "auto") { var ad = JSON.parse(localStorage.getItem("etudiant-os/auto-dark") || "null") || { from: "20:00", to: "07:00" }, tm = function (x) { var p = String(x).split(":"); return +p[0] * 60 + +p[1]; }, d = new Date(), n = d.getHours() * 60 + d.getMinutes(), f = tm(ad.from), u = tm(ad.to);
+    if (t === "auto") { var ad = JSON.parse(localStorage.getItem("kardo/auto-dark") || "null") || { from: "20:00", to: "07:00" }, tm = function (x) { var p = String(x).split(":"); return +p[0] * 60 + +p[1]; }, d = new Date(), n = d.getHours() * 60 + d.getMinutes(), f = tm(ad.from), u = tm(ad.to);
       t = f === u ? "light" : (f < u ? (n >= f && n < u) : (n >= f || n < u)) ? "dark" : "light"; }
     if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
   // Thème sombre du système : attribut data-night (styles du mode « carnet de nuit »), suivi en direct.
