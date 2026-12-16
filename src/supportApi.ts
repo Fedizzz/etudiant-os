@@ -2,6 +2,7 @@
  * Toutes les règles (propriété, rôle, statut, validation) sont appliquées par la base (RLS + fonctions) :
  * ce module ne fait qu'appeler l'API ; rien ici n'accorde un droit. */
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { cancelWhopBilling } from "./supabase.ts";
 import { ATTACH_TYPES, type TicketKind, type TicketPriority, type TicketStatus } from "./supportModel.ts";
 
 export interface Ticket {
@@ -114,6 +115,7 @@ export const admin = {
   beginDeletion: (sb: SupabaseClient, id: string, reason: string) => rpc<void>(sb, "admin_begin_deletion", { p_user: id, p_reason: reason }),
   /** Suppression complète : fichiers (API Storage) puis compte. S'arrête à la première erreur. */
   async deleteUser(sb: SupabaseClient, id: string, confirmEmail: string, reason: string) {
+    await cancelWhopBilling(sb, { uid: id, email: confirmEmail }); // Whop : abonnements à renouvellement annulés avant la suppression
     const files = await rpc<{ bucket: string; name: string }[]>(sb, "admin_user_files", { p_user: id });
     for (const b of ["user-files", "support-files"]) {
       const names = files.filter((f) => f.bucket === b).map((f) => f.name);

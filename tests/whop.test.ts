@@ -143,3 +143,26 @@ test("compte à rebours de l'essai : jours restants, le jour en cours compte", a
   assert.equal(trialDaysLeft(ent, t + 6 * day), 0);
   assert.equal(trialDaysLeft({ ...ent, status: "completed" }, t), null); // hors essai gratuit
 });
+
+test("suppression de compte : abonnements Whop annulés, achat à vie conservé, compte d'un autre réservé aux admins", async () => {
+  const { handleDeleteAccount } = await import("../supabase/functions/entitlement/handler.ts");
+  const canceled: string[] = [];
+  const withFetchResult = async (h: Handler, run: () => Promise<Response>) => { let out!: Response; await withFetch(h, async () => { out = await run(); }); return out; };
+  const del = (body: unknown, admin = false) => withFetchResult(async (r) => {
+    const u = new URL(r.url);
+    if (u.pathname === "/auth/v1/user") return sbUser();
+    if (u.pathname === "/rest/v1/rpc/admin_stats") return admin ? Response.json({}) : new Response("forbidden", { status: 403 });
+    if (u.pathname === "/api/v1/memberships" && u.searchParams.get("product_id")) return Response.json({ data: [
+      { id: "mem_a", status: "trialing", metadata: { uid: "u1" } }, { id: "mem_b", status: "completed", metadata: { uid: "u1" } }, { id: "mem_c", status: "canceled", metadata: { uid: "u1" } }, { id: "mem_x", status: "active", metadata: { uid: "autre" } }] });
+    if (u.pathname === "/api/v1/members") return Response.json({ data: [] });
+    const c = /\/memberships\/(mem_\w+)\/cancel$/.exec(u.pathname); if (c) { canceled.push(c[1]); return Response.json({}); }
+    return new Response("?", { status: 404 });
+  }, () => handleDeleteAccount(new Request("https://x.test/api/delete-account", { method: "POST", headers: { authorization: "Bearer t" }, body: JSON.stringify(body) }), ENV));
+  const self = await del({});
+  assert.deepEqual(await self.json(), { cancelled: 1, kept: 1 });
+  assert.deepEqual(canceled, ["mem_a"]); // l'essai Whop est annulé ; l'achat à vie et l'abonnement d'un autre compte sont intacts
+  assert.equal((await del({ uid: "autre", email: "x@y.fr" })).status, 403); // un simple utilisateur ne supprime pas le compte d'un autre
+  canceled.length = 0;
+  assert.equal((await del({ uid: "autre", email: "x@y.fr" }, true)).status, 200);
+  assert.deepEqual(canceled, ["mem_x"]);
+});
