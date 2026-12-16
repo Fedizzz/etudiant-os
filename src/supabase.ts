@@ -94,8 +94,19 @@ export function cloudFiles(sb: SupabaseClient, uid: string): FileStore {
 }
 
 // ------------------------------------------------------------- Compte
+/** Site publié chez Whop : annule chez Whop les abonnements à renouvellement du compte avant sa suppression (meilleur effort :
+ *  une panne de Whop ne bloque jamais la suppression des données). `target` = compte d'un autre utilisateur (administrateur). */
+export async function cancelWhopBilling(sb: SupabaseClient, target?: { uid: string; email: string }): Promise<void> {
+  if (!__WHOP__) return;
+  try {
+    const { data } = await sb.auth.getSession();
+    const t = data.session?.access_token; if (!t) return;
+    await fetch(ENTITLEMENT_URL.replace(/entitlement(\/?)$/, "delete-account$1"), { method: "POST", headers: { authorization: `Bearer ${t}`, apikey: key, "content-type": "application/json" }, body: JSON.stringify(target ?? {}), signal: AbortSignal.timeout(10000) });
+  } catch { /* meilleur effort */ }
+}
 export async function deleteAccount(sb: SupabaseClient, uid: string): Promise<string | null> {
   try {
+    await cancelWhopBilling(sb);
     const files = await cloudFiles(sb, uid).list!();
     if (files.length) { const { error } = await sb.storage.from("user-files").remove(files.map((f) => `${uid}/${f}`)); if (error) throw error; }
     const { error } = await sb.rpc("delete_my_account");

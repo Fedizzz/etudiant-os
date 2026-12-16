@@ -81,6 +81,44 @@ export async function handleCheckout(request: Request, env: Env, siteUrl: string
   } catch (err) { console.error("checkout", String((err as Error)?.message ?? err)); return json({ error: "checkout_unavailable", detail: String((err as Error)?.message ?? err).slice(0, 300) }, 503); }
 }
 
+/** POST (jeton de session) → annule chez Whop les abonnements à renouvellement et l'essai Whop de ce compte, avant la suppression du compte.
+ *  Corps facultatif { uid, email } : un administrateur supprime le compte d'un autre utilisateur (vérifié auprès de Supabase).
+ *  Les achats à vie (« completed ») sont conservés : un achat ne s'efface pas chez Whop (comptabilité) et rien n'est remboursé ici. */
+export async function handleDeleteAccount(request: Request, env: Env): Promise<Response> {
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...CORS, "access-control-allow-methods": "POST, OPTIONS" } });
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const token = /^Bearer\s+(.+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
+  if (!token) return json({ error: "unauthenticated" }, 401);
+  let caller;
+  try { caller = await supabaseUser(token, env); } catch { return json({ error: "auth_unavailable" }, 503); }
+  if (!caller) return json({ error: "unauthenticated" }, 401);
+  const body = await request.json().catch(() => ({})) as { uid?: string; email?: string };
+  let uid = caller.id, email = caller.email;
+  if (body.uid && body.uid !== caller.id) {
+    // Compte d'un autre utilisateur : réservé aux administrateurs (la fonction admin_stats refuse les autres).
+    const a = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/admin_stats`, { method: "POST", headers: { authorization: `Bearer ${token}`, apikey: env.SUPABASE_ANON_KEY ?? "", "content-type": "application/json" }, body: "{}", signal: AbortSignal.timeout(8000) }).catch(() => null);
+    if (!a?.ok) return json({ error: "forbidden" }, 403);
+    uid = body.uid; email = String(body.email ?? "").toLowerCase();
+  }
+  try {
+    const all = await membershipsOf(email, uid, env);
+    const seen = new Set<string>(); let cancelled = 0, kept = 0;
+    for (const m of all) {
+      if (!m.id || seen.has(m.id)) continue; seen.add(m.id);
+      if (m.status === "completed") { kept++; continue; }                 // achat unique : conservé
+      if (!["trialing", "active", "past_due"].includes(m.status)) continue; // déjà terminé
+      const r = await fetch(`${env.WHOP_API_ORIGIN ?? "https://api.whop.com"}/api/v1/memberships/${m.id}/cancel`, {
+        method: "POST", signal: AbortSignal.timeout(8000),
+        headers: { "content-type": "application/json", accept: "application/json", "api-version-date": API_VERSION, ...(env.WHOP_API_KEY ? { authorization: `Bearer ${env.WHOP_API_KEY}` } : {}) },
+        body: JSON.stringify({ reason: "Compte supprimé par l'utilisateur" }),
+      });
+      if (!r.ok) throw new Error(`cancel ${m.id} ${r.status} ${(await r.text().catch(() => "")).slice(0, 160)}`);
+      cancelled++;
+    }
+    return json({ cancelled, kept });
+  } catch (err) { console.error("delete-account", String((err as Error)?.message ?? err)); return json({ error: "whop_unavailable", detail: String((err as Error)?.message ?? err).slice(0, 300) }, 503); }
+}
+
 export async function handle(request: Request, env: Env): Promise<Response> {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);

@@ -92,7 +92,7 @@ const FAQ: [string, React.ReactNode][] = [
   ["Qui peut voir mes données ?", "Toi seul. Chaque ligne de la base est liée à ton compte et protégée par des règles d'accès (Row Level Security) testées : un autre utilisateur ne peut ni la lire, ni la modifier."],
   ["L'application existe-t-elle dans d'autres langues ?", "Oui : le bouton 🌐 en haut de l'écran passe l'interface en anglais, en espagnol ou en arabe (de droite à gauche). Ton choix est mémorisé sur l'appareil."],
   ["Puis-je importer mon emploi du temps de la fac ?", "Oui, de deux façons : importer le PDF de ton emploi du temps, ou coller le lien de ton calendrier (Celcat, iCloud, Google Agenda, Outlook…) pour qu'il se mette à jour tout seul."],
-  ["Comment supprimer mon compte ?", "Réglages → Mon compte → Supprimer mon compte. Ton compte, tes données synchronisées et tes fichiers sont supprimés définitivement. Pense à exporter tes données avant si tu veux les garder."],
+  ["Comment supprimer mon compte ?", "Réglages → Mon compte → Supprimer mon compte. Ton compte, tes données synchronisées et tes fichiers sont supprimés définitivement. Pense à exporter tes données avant si tu veux les garder. Un abonnement ou un essai en cours chez Whop est annulé ; ton achat à vie reste enregistré chez Whop comme preuve de paiement."],
 ];
 
 function Kicker({ n, children }: { n: string; children: React.ReactNode }) {
