@@ -34,7 +34,7 @@ export function InstallBanner() {
       <div className="flex items-start gap-3">
         <img src="icon-192.png" alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-xl border-2 border-fg" />
         <div className="min-w-0 flex-1">
-          <p className="font-display text-[16px] font-extrabold leading-tight">Ajoute Étudiant.OS à ton écran d'accueil</p>
+          <p className="font-display text-[16px] font-extrabold leading-tight">Ajoute Kardo à ton écran d'accueil</p>
           <p className="mt-1 text-[13px] leading-snug text-muted">Ouvre-la comme une vraie application, en plein écran, en un toucher.</p>
           <p className="mt-2 rounded-lg bg-hi/60 px-2.5 py-1.5 text-[12px] font-semibold leading-snug text-[#18162e]">🚧 L'application est en développement : de nouvelles fonctions arrivent chaque semaine. Dis-nous si tu vois un bug.</p>
           {steps && (ios

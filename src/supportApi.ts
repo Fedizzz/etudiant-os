@@ -1,4 +1,4 @@
-/* Étudiant.OS — accès aux données de support (tickets, messages, notifications, administration).
+/* Kardo — accès aux données de support (tickets, messages, notifications, administration).
  * Toutes les règles (propriété, rôle, statut, validation) sont appliquées par la base (RLS + fonctions) :
  * ce module ne fait qu'appeler l'API ; rien ici n'accorde un droit. */
 import type { SupabaseClient } from "@supabase/supabase-js";

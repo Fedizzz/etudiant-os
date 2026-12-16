@@ -1,4 +1,4 @@
-/* Étudiant.OS — point d'entrée : routes, session, protection des pages privées. */
+/* Kardo — point d'entrée : routes, session, protection des pages privées. */
 import React, { useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { Session } from "@supabase/supabase-js";

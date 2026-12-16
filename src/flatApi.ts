@@ -1,4 +1,4 @@
-/* Étudiant.OS — colocation : accès à la base (fonctions SQL de supabase/migrations/20261019000001_flats.sql).
+/* Kardo — colocation : accès à la base (fonctions SQL de supabase/migrations/20261019000001_flats.sql).
  * Seule la clé publique est utilisée ; l'appartenance et la cohérence des montants sont vérifiées par la base. */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { frError } from "./supabase.ts";

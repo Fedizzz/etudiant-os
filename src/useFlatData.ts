@@ -1,4 +1,4 @@
-/* Étudiant.OS — données de la colocation partagées par toute l'application (une seule lecture, relue toutes les 20 s,
+/* Kardo — données de la colocation partagées par toute l'application (une seule lecture, relue toutes les 20 s,
  * au retour sur l'onglet et après chaque action). Actif seulement avec un compte : sinon status = "off" et rien ne change.
  * Sert : l'onglet Colocation (membres, code), les onglets Courses / Budget / Ménage (version colocation) et le planning (corvées). */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";

@@ -1,4 +1,4 @@
-/* Étudiant.OS — accès Supabase (authentification, données, fichiers).
+/* Kardo — accès Supabase (authentification, données, fichiers).
  * Seule la clé PUBLIQUE est utilisée ici ; la sécurité repose sur les politiques RLS de la base. */
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
 import type { AppState } from "./core.ts";

@@ -1,4 +1,4 @@
-/* Étudiant.OS — préparation d'une photo de ticket avant l'OCR (fonctions pures sur des tableaux de pixels).
+/* Kardo — préparation d'une photo de ticket avant l'OCR (fonctions pures sur des tableaux de pixels).
  * Niveaux de gris → suppression de l'éclairage inégal (division par le fond flouté) → étirement du contraste.
  * Pas de binarisation : sur nos essais (tickets synthétiques) elle n'apportait pas mieux et peut détruire les traits fins. */
 

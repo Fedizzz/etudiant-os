@@ -1,4 +1,4 @@
-/* Étudiant.OS — traduction de l'interface (anglais, espagnol, arabe) à la volée.
+/* Kardo — traduction de l'interface (anglais, espagnol, arabe) à la volée.
  * L'application est écrite en français ; dans une autre langue, chaque texte affiché (nœuds texte + placeholder,
  * title, aria-label) est remplacé d'après un dictionnaire chargé à la demande (public/i18n/<langue>.json).
  * Les textes saisis par l'utilisateur (champs, titres de tâches…) ne sont pas traduits, sauf s'ils sont identiques

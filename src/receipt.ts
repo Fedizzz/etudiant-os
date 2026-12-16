@@ -1,4 +1,4 @@
-/* Étudiant.OS — lecture d'un ticket de caisse à partir du texte brut renvoyé par l'OCR (fonctions pures, sans navigateur).
+/* Kardo — lecture d'un ticket de caisse à partir du texte brut renvoyé par l'OCR (fonctions pures, sans navigateur).
  *
  * Principes :
  *  - les montants sont manipulés en centimes entiers (jamais de flottants pour additionner) ;

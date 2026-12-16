@@ -1,4 +1,4 @@
-/* Étudiant.OS — page d'accueil publique, pages légales, 404. */
+/* Kardo — page d'accueil publique, pages légales, 404. */
 import { Cube3D, Coin3D, Star3D } from "./decor.tsx";
 import { LangSwitch } from "./i18n.tsx";
 import React, { useEffect, useState } from "react";
@@ -82,7 +82,7 @@ const NEWS: { icon: React.FC<{ size?: number }>; title: string; color: string; t
 ];
 
 const FAQ: [string, React.ReactNode][] = [
-  ["Qu'est-ce qu'Étudiant.OS ?", "Une application web qui rassemble l'organisation d'un étudiant : planning, tâches, sessions de focus, budget, courses, ménage en colocation et sommeil, dans un seul tableau de bord."],
+  ["Qu'est-ce que Kardo ?", "Une application web qui rassemble l'organisation d'un étudiant : planning, tâches, sessions de focus, budget, courses, ménage en colocation et sommeil, dans un seul tableau de bord."],
   ["À qui s'adresse l'application ?", "Aux étudiants qui jonglent entre cours, devoirs, job, budget serré et vie en colocation, et qui veulent un seul outil au lieu de cinq."],
   ["L'application est-elle gratuite ?", __WHOP__ ? "Tu profites de 5 jours d'essai gratuit, sans carte bancaire. Ensuite, un seul paiement de 39,99 € (TVA éventuelle en plus) te donne l'accès à vie : pas d'abonnement, pas de renouvellement. Le paiement est géré par Whop. Les comptes créés avant le lancement de l'offre gardent leur accès gratuit." : "Oui : l'inscription et l'utilisation sont gratuites aujourd'hui, et aucun moyen de paiement n'est demandé. Si une offre payante apparaissait un jour, elle serait annoncée à l'avance et ne concernerait pas l'accès à tes données."],
   ["Mes données sont-elles sauvegardées ?", "Oui. Avec un compte, chaque modification est enregistrée dans une base de données hébergée par Supabase. L'indicateur en haut de l'écran affiche « Enregistré » uniquement quand le serveur l'a confirmé. Tu peux aussi exporter toutes tes données en un clic."],
@@ -106,7 +106,7 @@ function Shot({ src, alt, w, h, className, eager }: { src: string; alt: string; 
 export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
   const [tab, setTab] = useState(0);
   const tabs: [string, string, string][] = [["Tableau de bord", "dashboard-desktop.jpg", "Le tableau de bord avec les tâches du jour, le focus, le sommeil, la charge de la semaine et le ménage du jour"], ["Planning", "planning-desktop.jpg", "Le planning de la journée avec les cours et les blocs de travail placés automatiquement"], ["Focus", "focus-desktop.jpg", "Le minuteur de focus et le temps par matière"], ["Budget", "budget-desktop.jpg", "Le budget du mois avec dépenses par jour, récurrentes et plafonds"]];
-  useEffect(() => { document.title = "Étudiant.OS — Tes études, ton organisation, un seul espace"; }, []);
+  useEffect(() => { document.title = "Kardo — Tes études, ton organisation, un seul espace"; }, []);
   const start = () => go(signedIn || !supabase ? { name: "app", view: "dashboard" } : { name: "signup" });
   return (
     <div className="min-h-full overflow-x-clip bg-bg text-fg">
@@ -129,7 +129,7 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
             <Cube3D size={60} className="absolute -top-6 right-2 z-10 hidden sm:block" /><Coin3D size={70} className="absolute bottom-16 -left-9 z-10 hidden sm:block" /><Star3D size={44} className="absolute -left-4 -top-4 z-10 hidden sm:block" />
             <figure className="inked tilt3d overflow-hidden rounded-[22px] bg-panel">
               <div className="flex items-center gap-1.5 border-b-2 border-fg/80 bg-sunken px-3 py-2" aria-hidden><span className="h-2.5 w-2.5 rounded-full bg-bad" /><span className="h-2.5 w-2.5 rounded-full bg-warn" /><span className="h-2.5 w-2.5 rounded-full bg-ok" /><span className="ml-3 truncate font-mono text-[11px] text-muted">etudiant-os / tableau de bord</span></div>
-              <Shot src="dashboard-desktop.jpg" alt="Capture du tableau de bord d'Étudiant.OS avec des données d'exemple" w={1280} h={800} eager />
+              <Shot src="dashboard-desktop.jpg" alt="Capture du tableau de bord de Kardo avec des données d'exemple" w={1280} h={800} eager />
             </figure>
             <figure className="inked absolute -bottom-2 -right-2 w-[34%] max-w-[190px] rotate-[3deg] overflow-hidden rounded-[22px] bg-panel sm:-right-6">
               <Shot src="focus-mobile.jpg" alt="Capture du minuteur de focus sur téléphone" w={390} h={844} eager />
@@ -303,14 +303,14 @@ export function Footer({ go }: { go: Go }) {
         <nav aria-label="Compte" className="flex flex-col gap-2 text-[14px] text-muted"><p className="font-semibold text-fg">Compte</p>{link({ name: "signup" }, "Créer un compte", "signup")}{link({ name: "login" }, "Se connecter", "login")}{link({ name: "forgot" }, "Mot de passe oublié", "forgot-password")}</nav>
         <nav aria-label="Informations" className="flex flex-col gap-2 text-[14px] text-muted"><p className="font-semibold text-fg">Informations</p>{link({ name: "privacy" }, "Confidentialité et cookies", "confidentialite")}{link({ name: "terms" }, "Conditions d'utilisation", "conditions")}<a href={`${REPO}/issues/new`} target="_blank" rel="noopener" className="hover:text-fg hover:underline">Signaler un problème</a></nav>
       </div>
-      <p className="border-t-2 border-dashed border-line px-4 py-4 text-center text-[12px] text-muted">© {new Date().getFullYear()} Étudiant.OS</p>
+      <p className="border-t-2 border-dashed border-line px-4 py-4 text-center text-[12px] text-muted">© {new Date().getFullYear()} Kardo</p>
     </footer>
   );
 }
 
 // ------------------------------------------------------------- Pages légales (modèles à faire valider)
 function LegalPage({ title, go, children }: { title: string; go: Go; children: React.ReactNode }) {
-  useEffect(() => { document.title = `${title} · Étudiant.OS`; window.scrollTo(0, 0); }, [title]);
+  useEffect(() => { document.title = `${title} · Kardo`; window.scrollTo(0, 0); }, [title]);
   return (
     <div className="min-h-full bg-bg text-fg">
       <header className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4 sm:px-6"><Logo onClick={() => go({ name: "landing" })} /><Btn variant="ghost" onClick={() => go({ name: "landing" })}>Accueil</Btn></header>
@@ -350,7 +350,7 @@ export function PrivacyPage({ go }: { go: Go }) {
 export function TermsPage({ go }: { go: Go }) {
   return (
     <LegalPage title="Conditions d'utilisation" go={go}>
-      <h2>Objet</h2><p>Étudiant.OS est un outil d'organisation personnelle. Ces conditions encadrent son utilisation. Éditeur : [nom, contact].</p>
+      <h2>Objet</h2><p>Kardo est un outil d'organisation personnelle. Ces conditions encadrent son utilisation. Éditeur : [nom, contact].</p>
       <h2>Compte</h2><p>Tu dois fournir une adresse e-mail valide et la confirmer. Tu es responsable de la confidentialité de ton mot de passe. Un compte est personnel.</p>
       {__WHOP__ ? <><h2>Prix et paiement</h2><p>Le service est utilisable gratuitement pendant 5 jours après la création du compte (sans carte bancaire), puis donne lieu à un paiement unique de 39,99 € (TVA éventuelle en plus) qui ouvre l'accès à vie : il n'y a ni abonnement ni renouvellement. Le paiement et la facturation sont assurés par Whop. Les comptes créés avant le lancement de l'offre conservent un accès gratuit.</p><h2>Rétractation et remboursement</h2><p>L'essai gratuit de 5 jours te permet de tester le service avant de payer ; rien n'est débité pendant l'essai. Après le paiement, tu peux demander un remboursement en nous contactant (page Support) : nous l'examinons au cas par cas, et la loi de ton pays peut t'accorder des droits supplémentaires (par exemple un droit de rétractation de 14 jours pour les consommateurs de l'Union européenne).</p></> : <><h2>Gratuité</h2><p>Le service est actuellement gratuit. Toute évolution de ce modèle serait annoncée à l'avance aux utilisateurs inscrits.</p></>}
       <h2>Tes contenus</h2><p>Tu restes propriétaire des données que tu saisis. Tu peux les exporter et supprimer ton compte à tout moment.</p>
@@ -362,7 +362,7 @@ export function TermsPage({ go }: { go: Go }) {
   );
 }
 export function NotFound({ go }: { go: Go }) {
-  useEffect(() => { document.title = "Page introuvable · Étudiant.OS"; }, []);
+  useEffect(() => { document.title = "Page introuvable · Kardo"; }, []);
   return (
     <div className="grid min-h-full place-items-center bg-bg px-4 py-16 text-center text-fg">
       <div className="inked max-w-md rounded-[24px] bg-panel p-8">

@@ -1,4 +1,4 @@
-# Abonnement Étudiant.OS (Whop + Supabase)
+# Abonnement Kardo (Whop + Supabase)
 
 L'application reste sur GitHub Pages. Whop gère le paiement, le paiement unique (accès à vie, 39,99 €) ; une fonction Supabase
 (`supabase/functions/entitlement`) dit à l'application si l'utilisateur a le droit d'entrer.

@@ -1,4 +1,4 @@
-/* Étudiant.OS — routes (History API) avec chemin de base (ex. /etudiant-os/ sur GitHub Pages). */
+/* Kardo — routes (History API) avec chemin de base (ex. /etudiant-os/ sur GitHub Pages). */
 import type { ViewKey } from "./core.ts";
 
 export type Route =

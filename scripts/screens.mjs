@@ -9,7 +9,7 @@ const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? "
 async function shoot(name, view, w, h, mobile = false) {
   const ctx = await b.newContext({ locale: "fr-FR", viewport: { width: w, height: h }, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile, colorScheme: "light" });
   const p = await ctx.newPage();
-  await p.goto(APP); await p.click("text=Explorer avec des données d'exemple"); await p.waitForTimeout(600);
+  await p.goto(APP); await p.click("text=Explorer avec des données d'exemple"); await p.waitForTimeout(600); await p.click('[aria-label="Passer le tutoriel"]').catch(() => {}); await p.waitForTimeout(300);
   if (view) { await p.goto(APP + "/" + view); }
   await p.waitForTimeout(1500);
   await p.addStyleTag({ content: "[role=status].animate-slide, .pointer-events-none.fixed { display:none !important }" });
@@ -28,7 +28,7 @@ const og = await (await b.newContext({ viewport: { width: 1200, height: 630 } })
 await og.setContent(`<html><body style="margin:0;width:1200px;height:630px;background:#eeecf4;font-family:'Bricolage Grotesque',sans-serif;overflow:hidden;position:relative">
 <div style="position:absolute;inset:0;background-image:radial-gradient(rgba(24,22,46,.09) 1px,transparent 1.2px);background-size:22px 22px"></div>
 <div style="position:absolute;left:64px;top:84px;width:470px">
-<div style="display:inline-block;background:#ff488c;color:#fff;border:3px solid #18162e;border-radius:14px;padding:8px 14px;font-weight:800;font-size:28px;box-shadow:4px 4px 0 #18162e;transform:rotate(-2deg)">Étudiant.OS</div>
+<div style="display:inline-block;background:#ff488c;color:#fff;border:3px solid #18162e;border-radius:14px;padding:8px 14px;font-weight:800;font-size:28px;box-shadow:4px 4px 0 #18162e;transform:rotate(-2deg)">Kardo</div>
 <h1 style="font-size:58px;line-height:1.02;margin:34px 0 0;color:#18162e;font-weight:800">Tes études.<br>Ton organisation.<br><span style="background:linear-gradient(transparent 55%,#ffe240 55%)">Un seul espace.</span></h1>
 <p style="font-size:24px;color:#4a4766;margin-top:22px;font-family:sans-serif">Planning · Focus · Budget · Courses · Ménage · Sommeil</p></div>
 <div style="position:absolute;left:590px;top:70px;width:680px;border:3px solid #18162e;border-radius:22px;overflow:hidden;box-shadow:8px 8px 0 #18162e;transform:rotate(2deg);background:#fff"><img src="data:image/jpeg;base64,${shot}" style="width:100%;display:block"></div>

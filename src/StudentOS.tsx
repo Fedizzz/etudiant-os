@@ -1,3 +1,4 @@
+import { LogoMark } from "./decor.tsx";
 import { createPortal } from "react-dom";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -21,7 +22,7 @@ import { FlatCtx, useFlat, useFlatData } from "./useFlatData.ts";
 import type { OcrOutput, OcrProgress } from "./ocr.ts";
 
 /* ============================================================================
- * Étudiant.OS — interface de l'application. La logique métier est dans core.ts ;
+ * Kardo — interface de l'application. La logique métier est dans core.ts ;
  * le stockage (local ou compte synchronisé) est fourni par l'environnement (env.ts).
  * ========================================================================== */
 
@@ -1650,7 +1651,7 @@ const CalendarFeeds: React.FC = () => {
               <p className="mt-1 text-muted">Si votre emploi du temps est déjà un « calendrier abonné » sur l'iPhone : Réglages → Calendrier → Comptes → Calendriers abonnés → touchez-le pour voir et copier son adresse.</p></section>
             <section><h3 className="font-display text-[15px] font-bold">Google Agenda</h3>
               <p>Paramètres de l'agenda → « Intégrer l'agenda » → <b>Adresse secrète au format iCal</b>.</p></section>
-            <p className="rounded-xl bg-sunken p-3 text-[12px] text-muted">Pourquoi pas un accès direct au calendrier de l'iPhone ? Étudiant.OS est une application web : iOS réserve l'accès au calendrier (EventKit) aux applications installées depuis l'App Store. Le lien d'abonnement donne le même résultat et se met à jour tout seul.</p>
+            <p className="rounded-xl bg-sunken p-3 text-[12px] text-muted">Pourquoi pas un accès direct au calendrier de l'iPhone ? Kardo est une application web : iOS réserve l'accès au calendrier (EventKit) aux applications installées depuis l'App Store. Le lien d'abonnement donne le même résultat et se met à jour tout seul.</p>
           </div>
         </Modal>)}
     </Card>
@@ -2605,7 +2606,7 @@ async function openVideoPip(snap: () => { left: number; total: number; phase: st
     if (title === lastTitle) return; lastTitle = title;
     try {
       const art = Date.now() - lastArt > 4000 ? (lastArt = Date.now(), [{ src: cv.toDataURL("image/png"), sizes: "480x270", type: "image/png" }]) : ms.metadata?.artwork ?? [];
-      ms.metadata = new MediaMetadata({ title, artist: s.title, album: "Étudiant.OS", artwork: art as MediaImage[] });
+      ms.metadata = new MediaMetadata({ title, artist: s.title, album: "Kardo", artwork: art as MediaImage[] });
       ms.playbackState = s.running ? "playing" : "paused";
     } catch { /* facultatif */ }
   };
@@ -4670,7 +4671,7 @@ const Onboarding: React.FC<{ onDone: (s: AppState) => void }> = ({ onDone }) => 
     <div className="grid min-h-full place-items-center bg-bg px-4 py-10">
       <div className="w-full max-w-lg animate-pop">
         <div className="mb-6 flex items-center gap-3"><div className="sticker grid h-12 w-12 place-items-center rounded-2xl border-2 border-fg bg-pink text-white shadow-[3px_3px_0_0_rgb(var(--ink))]"><Sparkles size={22} /></div>
-          <div><h1 className="font-display text-3xl font-extrabold tracking-tight">Bienvenue dans <span className="marker">Étudiant OS<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h1><p className="text-sm text-muted">Trois réglages et votre espace est prêt. Tout reste dans ce navigateur.</p></div></div>
+          <div><h1 className="font-display text-3xl font-extrabold tracking-tight">Bienvenue dans <span className="marker">Kardo<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h1><p className="text-sm text-muted">Trois réglages et votre espace est prêt. Tout reste dans ce navigateur.</p></div></div>
         <form onSubmit={start} className="inked stagger grid grid-cols-2 gap-3 rounded-3xl bg-panel p-5">
           <Field label="Votre prénom" htmlFor="ob-name" className="col-span-2"><Input id="ob-name" autoFocus placeholder="Ex. Khaled" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
           <Field label="Budget mensuel (€)" htmlFor="ob-budget"><Input id="ob-budget" inputMode="decimal" value={f.budget} onChange={(e) => setF({ ...f, budget: e.target.value })} /></Field>
@@ -4869,7 +4870,7 @@ export default function StudentOS({ state: ownState, dispatch: ownDispatch, env,
   }, [now, state.timer]);
   useEffect(() => {
     const t = state.timer, left = timerLeft(t, now);
-    document.title = t.running ? `${pad(Math.floor(left / 60))}:${pad(left % 60)} · ${PHASE_LABEL[t.phase]}` : "Étudiant OS";
+    document.title = t.running ? `${pad(Math.floor(left / 60))}:${pad(left % 60)} · ${PHASE_LABEL[t.phase]}` : "Kardo";
   }, [now, state.timer]);
   // Thème automatique : sombre la nuit (plage horaire locale réglable), clair le jour ; la minute courante relance le calcul.
   const [, setMinuteTick] = useState(0);
@@ -4928,7 +4929,7 @@ export default function StudentOS({ state: ownState, dispatch: ownDispatch, env,
   const popOutMini = useCallback(() => {
     const w = window.open("about:blank", "etudiant-os-mini", "popup=yes,width=280,height=210");
     if (!w) { toast("Autorisez les fenêtres pop-up pour ce site afin d'ouvrir le mini minuteur à part.", "bad"); return; }
-    w.document.title = "Mini minuteur · Étudiant.OS";
+    w.document.title = "Mini minuteur · Kardo";
     adoptWindow(w);
   }, [toast, adoptWindow]);
   const ctx = useMemo(() => ({ state, dispatch, toast, undoable, go: setView, openTask: setEditTask, now, env, mini: !!mini, toggleMini }), [state, dispatch, toast, undoable, setView, now, env, mini, toggleMini]);
@@ -5000,7 +5001,7 @@ export default function StudentOS({ state: ownState, dispatch: ownDispatch, env,
       {mini && (mini.win || !mini.pip) && <MiniTimer win={mini.win} onClose={closeMini} onPopOut={popOutMini} />}
       <div className="flex min-h-full bg-bg text-fg">
         <aside className="sticky top-0 hidden h-screen w-[76px] shrink-0 flex-col overflow-y-auto p-3 md:flex lg:w-60 2xl:w-64" style={{ paddingTop: "calc(var(--safe-top) + 12px)" }}>
-          <div className="mb-6 flex items-center gap-2.5 px-1 pt-2 lg:px-2"><div className="sticker grid h-9 w-9 place-items-center rounded-xl border-2 border-fg bg-pink text-white shadow-[3px_3px_0_0_rgb(var(--ink))]"><ListChecks size={17} /></div><span translate="no" className="hidden font-display text-[19px] font-extrabold leading-none tracking-tight lg:inline">Étudiant<span className="text-accent">.</span>OS</span></div>
+          <div className="mb-6 flex items-center gap-2.5 px-1 pt-2 lg:px-2"><LogoMark size={38} className="shrink-0" /><span translate="no" className="hidden font-display text-[19px] font-extrabold leading-none tracking-tight lg:inline">Kardo</span></div>
           <nav className="relative flex flex-col gap-0.5">
             <span aria-hidden className="absolute inset-x-0 top-0 h-10 rounded-xl border-2 border-fg bg-hi shadow-[3px_3px_0_0_rgb(var(--ink))] transition-transform duration-500 [transition-timing-function:var(--spring)]"
               style={{ transform: `translateY(${Math.max(0, navItems.findIndex((n) => n.key === view)) * 42}px) rotate(-1deg)`, opacity: !override && navItems.some((n) => n.key === view) ? 1 : 0 }} />

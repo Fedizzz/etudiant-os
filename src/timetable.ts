@@ -1,4 +1,4 @@
-/* Étudiant.OS — lecture d'emplois du temps PDF en GRILLE (jours en colonnes, heures en lignes, cours dans des cases).
+/* Kardo — lecture d'emplois du temps PDF en GRILLE (jours en colonnes, heures en lignes, cours dans des cases).
  * Exemple : Cronos (UC3M), Hyperplanning, ADE… Logique pure (testée) : reçoit le texte et les rectangles de la page
  * en coordonnées « écran » (x vers la droite, y vers le bas), renvoie les créneaux détectés. */
 

@@ -1,4 +1,4 @@
-/* Étudiant.OS — générateur PDF minimal (rectangles + texte Helvetica), sans dépendance, utilisable hors ligne.
+/* Kardo — générateur PDF minimal (rectangles + texte Helvetica), sans dépendance, utilisable hors ligne.
  * Unités : millimètres, origine en haut à gauche (convertie vers le repère PDF). */
 
 const PT = 72 / 25.4;

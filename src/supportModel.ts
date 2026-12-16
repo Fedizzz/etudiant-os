@@ -1,4 +1,4 @@
-/* Étudiant.OS — support : libellés, validation des formulaires, informations techniques (logique pure, testée). */
+/* Kardo — support : libellés, validation des formulaires, informations techniques (logique pure, testée). */
 
 export type TicketKind = "bug" | "help";
 export type TicketStatus = "new" | "open" | "in_progress" | "waiting_user" | "resolved" | "closed";

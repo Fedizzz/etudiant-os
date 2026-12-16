@@ -1,4 +1,4 @@
-/* Étudiant.OS — dictionnaires de traduction (logique pure, testée). */
+/* Kardo — dictionnaires de traduction (logique pure, testée). */
 const norm = (s: string) => s.replace(/\s+/g, " ").trim();
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

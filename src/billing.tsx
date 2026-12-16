@@ -1,4 +1,4 @@
-/* Étudiant.OS — accès par abonnement (build publié chez Whop) : vérification du droit d'accès, écran d'abonnement. */
+/* Kardo — accès par abonnement (build publié chez Whop) : vérification du droit d'accès, écran d'abonnement. */
 import { Coin3D, Star3D } from "./decor.tsx";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
@@ -7,7 +7,7 @@ import { Logo } from "./auth.tsx";
 import { EntCtx, type Entitlement } from "./entitlement.tsx";
 import { BASE, ENTITLEMENT_URL, SB_KEY, supabase } from "./supabase.ts";
 
-/** Liens de paiement Whop (produit « Étudiant.OS Premium » : accès à vie en paiement unique ; essai gratuit de 5 jours géré par le site). */
+/** Liens de paiement Whop (produit « Kardo Premium » : accès à vie en paiement unique ; essai gratuit de 5 jours géré par le site). */
 export const PLANS = [
   { key: "lifetime", title: "Accès à vie", price: "39,99 €", per: "une seule fois", note: "paiement unique · sans abonnement", url: "https://whop.com/checkout/plan_f13aUBj7XcFY3", best: true },
 ] as const;
@@ -90,7 +90,7 @@ export function Paywall({ session, onSignOut, children }: { session: Session; on
 }
 
 function Shell({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
-  useEffect(() => { document.title = "Accès · Étudiant.OS"; }, []);
+  useEffect(() => { document.title = "Accès · Kardo"; }, []);
   return (
     <div className="min-h-full bg-bg px-4 py-6 sm:py-10" style={{ paddingLeft: "max(16px, env(safe-area-inset-left, 0px))", paddingRight: "max(16px, env(safe-area-inset-right, 0px))" }}>
       <div className="mx-auto flex max-w-4xl items-center justify-between"><Logo /></div>
@@ -107,7 +107,7 @@ function SubscribeScreen({ ent, token, paid, busy, onCheck, onSignOut }: { ent: 
     <Shell wide>
       {paid && <p role="status" className="mb-3 rounded-xl border-2 border-fg bg-hi px-3 py-2 text-[13px] font-semibold text-[rgb(24_22_46)]">Paiement reçu : vérification de ton accès en cours…</p>}
       <h1 className="font-display text-[28px] font-extrabold tracking-tight">{`Ton essai gratuit de ${TRIAL_DAYS} jours est terminé`}</h1>
-      <p className="mt-1 text-[14px] text-muted">Planning, révisions, budget, ménage, focus et sommeil. Un seul paiement, et tu gardes Étudiant.OS pour toute la vie : pas d'abonnement, pas de renouvellement.</p>
+      <p className="mt-1 text-[14px] text-muted">Planning, révisions, budget, ménage, focus et sommeil. Un seul paiement, et tu gardes Kardo pour toute la vie : pas d'abonnement, pas de renouvellement.</p>
       <div className="mt-6 grid gap-4">
         {PLANS.map((p) => (
           <div key={p.key} className="tint-4 mx-auto flex w-full max-w-md rotate-[1deg] flex-col rounded-2xl border-[3px] border-fg p-6 shadow-[7px_7px_0_0_rgb(var(--accent))]" data-testid={`plan-${p.key}`}>

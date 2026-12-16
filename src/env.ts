@@ -1,4 +1,4 @@
-/* Étudiant.OS — ce que l'interface reçoit de son environnement (mode local ou compte synchronisé). */
+/* Kardo — ce que l'interface reçoit de son environnement (mode local ou compte synchronisé). */
 import type { SyncStatus } from "./sync.ts";
 
 /** Fichiers de l'utilisateur (PDF d'emploi du temps) : IndexedDB en local, Supabase Storage avec un compte. */

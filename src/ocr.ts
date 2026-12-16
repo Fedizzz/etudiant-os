@@ -1,4 +1,4 @@
-/* Étudiant.OS — lecture d'un ticket par OCR dans le navigateur (tesseract.js 5.1.0, aucun envoi du ticket à un serveur).
+/* Kardo — lecture d'un ticket par OCR dans le navigateur (tesseract.js 5.1.0, aucun envoi du ticket à un serveur).
  * Le moteur, le cœur WASM et le modèle français sont hébergés avec l'application (public/ocr/) : une fois chargés,
  * la lecture fonctionne hors ligne. Si les fichiers locaux manquent (ex. version de développement), repli sur le CDN public.
  * Un seul « worker » est créé puis réutilisé ; il est libéré après 2 min d'inactivité. Une seule lecture à la fois. */
