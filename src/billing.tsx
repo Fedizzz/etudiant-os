@@ -7,12 +7,11 @@ import { Logo } from "./auth.tsx";
 import { EntCtx, type Entitlement } from "./entitlement.tsx";
 import { BASE, ENTITLEMENT_URL, SB_KEY, supabase } from "./supabase.ts";
 
-/** Liens de paiement Whop (formules du produit « Étudiant.OS Premium », essai gratuit de 14 jours). */
+/** Liens de paiement Whop (produit « Étudiant.OS Premium » : accès à vie en paiement unique ; essai gratuit de 5 jours géré par le site). */
 export const PLANS = [
-  { key: "yearly", title: "Annuel", price: "29,99 €", per: "par an", note: "soit 2,50 € par mois · 37 % moins cher", url: "https://whop.com/checkout/plan_nR69fE5P7nIFU", best: true },
-  { key: "monthly", title: "Mensuel", price: "3,99 €", per: "par mois", note: "sans engagement", url: "https://whop.com/checkout/plan_vBQoqJWbr1DHP", best: false },
+  { key: "lifetime", title: "Accès à vie", price: "39,99 €", per: "une seule fois", note: "paiement unique · sans abonnement", url: "https://whop.com/checkout/plan_f13aUBj7XcFY3", best: true },
 ] as const;
-export const TRIAL_DAYS = 14;
+export const TRIAL_DAYS = 5;
 
 /** Lien de paiement propre au compte (retour sur le site après l'achat) ; repli sur le lien générique si le serveur ne répond pas. */
 async function checkoutUrl(plan: (typeof PLANS)[number], token: string): Promise<string> {
@@ -61,7 +60,7 @@ export function Paywall({ session, onSignOut, children }: { session: Session; on
       // Serveur ou réseau indisponible : dernier état vérifié, valable une semaine ; sinon on demande de réessayer.
       const c = readCache(uid);
       if (c && c.ent.access !== "none" && Date.now() - c.ts < GRACE_MS) setSt({ phase: "ready", ent: c.ent, offline: true });
-      else setSt({ phase: "error", message: "Impossible de vérifier ton abonnement pour l'instant. Vérifie ta connexion puis réessaie.", detail: String((e as Error)?.message ?? e).slice(0, 220) });
+      else setSt({ phase: "error", message: "Impossible de vérifier ton accès pour l'instant. Vérifie ta connexion puis réessaie.", detail: String((e as Error)?.message ?? e).slice(0, 220) });
     } finally { last.current = Date.now(); setBusy(false); }
   }, [uid]);
 
@@ -80,7 +79,7 @@ export function Paywall({ session, onSignOut, children }: { session: Session; on
     return () => { document.removeEventListener("visibilitychange", vis); window.removeEventListener("focus", vis); window.clearInterval(id); };
   }, [check]);
 
-  if (st.phase === "loading") return <Shell><p className="text-center text-[14px] text-muted" role="status">Vérification de ton abonnement…</p></Shell>;
+  if (st.phase === "loading") return <Shell><p className="text-center text-[14px] text-muted" role="status">Vérification de ton accès…</p></Shell>;
   if (st.phase === "error") return (
     <Shell>
       <div role="alert" className="flex items-start gap-2 rounded-xl border-2 border-bad/40 bg-bad/8 px-3 py-2.5 text-[13px] text-bad"><AlertTriangle size={15} className="mt-0.5 shrink-0" /><div>{st.message}{st.detail && <p className="mt-1 break-all font-mono text-[11px] opacity-80" translate="no">{st.detail}</p>}</div></div>
@@ -91,7 +90,7 @@ export function Paywall({ session, onSignOut, children }: { session: Session; on
 }
 
 function Shell({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
-  useEffect(() => { document.title = "Abonnement · Étudiant.OS"; }, []);
+  useEffect(() => { document.title = "Accès · Étudiant.OS"; }, []);
   return (
     <div className="min-h-full bg-bg px-4 py-6 sm:py-10" style={{ paddingLeft: "max(16px, env(safe-area-inset-left, 0px))", paddingRight: "max(16px, env(safe-area-inset-right, 0px))" }}>
       <div className="mx-auto flex max-w-4xl items-center justify-between"><Logo /></div>
@@ -106,25 +105,24 @@ function SubscribeScreen({ ent, token, paid, busy, onCheck, onSignOut }: { ent: 
   const open = async (plan: (typeof PLANS)[number]) => { setGoing(true); setOpened(true); const url = await checkoutUrl(plan, token); window.location.assign(url.includes("/checkout/ch_") ? url : `${url}?email=${encodeURIComponent(ent.email)}`); };
   return (
     <Shell wide>
-      {paid && <p role="status" className="mb-3 rounded-xl border-2 border-fg bg-hi px-3 py-2 text-[13px] font-semibold text-[rgb(24_22_46)]">Paiement reçu : vérification de ton abonnement en cours…</p>}
-      <h1 className="font-display text-[28px] font-extrabold tracking-tight">{`Essaie Étudiant.OS gratuitement pendant ${TRIAL_DAYS} jours`}</h1>
-      <p className="mt-1 text-[14px] text-muted">Planning, révisions, budget, ménage, focus et sommeil. Tu n'es débité qu'à la fin de l'essai, et tu peux annuler à tout moment depuis ton espace.</p>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      {paid && <p role="status" className="mb-3 rounded-xl border-2 border-fg bg-hi px-3 py-2 text-[13px] font-semibold text-[rgb(24_22_46)]">Paiement reçu : vérification de ton accès en cours…</p>}
+      <h1 className="font-display text-[28px] font-extrabold tracking-tight">{`Ton essai gratuit de ${TRIAL_DAYS} jours est terminé`}</h1>
+      <p className="mt-1 text-[14px] text-muted">Planning, révisions, budget, ménage, focus et sommeil. Un seul paiement, et tu gardes Étudiant.OS pour toute la vie : pas d'abonnement, pas de renouvellement.</p>
+      <div className="mt-6 grid gap-4">
         {PLANS.map((p) => (
-          <div key={p.key} className={`flex flex-col rounded-2xl border-[3px] border-fg p-5 ${p.best ? "tint-4 rotate-[1deg] shadow-[7px_7px_0_0_rgb(var(--accent))]" : "tint-6 -rotate-[1deg] shadow-[7px_7px_0_0_rgb(var(--ink))]"}`} data-testid={`plan-${p.key}`}>
-            <div className="flex items-center justify-between"><h2 className="font-display text-[18px] font-extrabold">{p.title}</h2>{p.best && <span className="pulse3d rounded-full border-2 border-fg bg-hi px-2 py-0.5 text-[11px] font-bold text-[rgb(24_22_46)]">Le plus choisi</span>}</div>
-            <p className="mt-3 font-display text-[34px] font-extrabold leading-none">{p.price}<span className="ml-1.5 text-[14px] font-semibold text-muted">{p.per}</span></p>
+          <div key={p.key} className="tint-4 mx-auto flex w-full max-w-md rotate-[1deg] flex-col rounded-2xl border-[3px] border-fg p-6 shadow-[7px_7px_0_0_rgb(var(--accent))]" data-testid={`plan-${p.key}`}>
+            <div className="flex items-center justify-between"><h2 className="font-display text-[18px] font-extrabold">{p.title}</h2><span className="pulse3d rounded-full border-2 border-fg bg-hi px-2 py-0.5 text-[11px] font-bold text-[rgb(24_22_46)]">Paiement unique</span></div>
+            <p className="mt-3 font-display text-[44px] font-extrabold leading-none">{p.price}<span className="ml-1.5 text-[14px] font-semibold text-muted">{p.per}</span></p>
             <p className="mt-1 text-[12px] text-muted">{p.note}</p>
             <ul className="mt-3 flex flex-col gap-1.5 text-[13px]">
-              {[`${TRIAL_DAYS} jours d'essai gratuit`, "Toutes les fonctions, sans limite", "Synchronisé sur tous tes appareils"].map((t) => <li key={t} className="flex items-center gap-2"><Check size={13} strokeWidth={3} className="text-ok" />{t}</li>)}
+              {["Accès à vie, sans abonnement", "Toutes les fonctions, sans limite", "Synchronisé sur tous tes appareils", "Mises à jour incluses"].map((t) => <li key={t} className="flex items-center gap-2"><Check size={13} strokeWidth={3} className="text-ok" />{t}</li>)}
             </ul>
-            <Btn variant={p.best ? "primary" : "soft"} className="mt-4 w-full" onClick={() => void open(p)} disabled={going}>{going ? "Redirection…" : "Commencer l'essai gratuit"}</Btn>
+            <Btn variant="primary" className="mt-4 w-full" onClick={() => void open(p)} disabled={going}>{going ? "Redirection…" : "Débloquer à vie"}</Btn>
           </div>))}
       </div>
-      <p className="mt-4 text-[12px] text-muted"><b className="text-fg">Important :</b> au moment de payer chez Whop, utilise exactement la même adresse e-mail que ton compte : <b className="text-fg">{ent.email}</b>. Avec une autre adresse, ton abonnement ne sera pas reconnu. Le paiement est géré de façon sécurisée par Whop ; en cas de souci, écris-nous depuis la page Support.</p>
-      {ent.status && ent.status !== "none" && <p className="mt-2 text-[12px] text-warn" role="status">Ton dernier abonnement est terminé ({ent.status}). Tu peux en reprendre un ci-dessus{ent.manageUrl ? <> ou <a className="underline" href={ent.manageUrl} target="_blank" rel="noopener noreferrer">gérer l'ancien</a></> : null}.</p>}
+      <p className="mt-4 text-[12px] text-muted"><b className="text-fg">Important :</b> au moment de payer chez Whop, utilise exactement la même adresse e-mail que ton compte : <b className="text-fg">{ent.email}</b>. Avec une autre adresse, ton achat ne sera pas reconnu. Le paiement est géré de façon sécurisée par Whop ; en cas de souci, écris-nous depuis la page Support.</p>
       <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4">
-        <Btn variant="ghost" onClick={onCheck} disabled={busy} data-testid="paywall-check">{busy ? "Vérification…" : opened ? "J'ai terminé le paiement : vérifier" : "J'ai déjà un abonnement : vérifier"}</Btn>
+        <Btn variant="ghost" onClick={onCheck} disabled={busy} data-testid="paywall-check">{busy ? "Vérification…" : opened ? "J'ai terminé le paiement : vérifier" : "J'ai déjà payé : vérifier"}</Btn>
         <Btn variant="ghost" onClick={onSignOut}>Se déconnecter</Btn>
         <span className="ml-auto text-[11px] text-muted"><a className="underline" href={`${BASE}conditions`}>Conditions</a> · <a className="underline" href={`${BASE}confidentialite`}>Confidentialité</a></span>
       </div>

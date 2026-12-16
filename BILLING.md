@@ -1,9 +1,9 @@
 # Abonnement Étudiant.OS (Whop + Supabase)
 
-L'application reste sur GitHub Pages. Whop gère le paiement, l'essai de 14 jours et l'abonnement ; une fonction Supabase
+L'application reste sur GitHub Pages. Whop gère le paiement, le paiement unique (accès à vie, 39,99 €) ; une fonction Supabase
 (`supabase/functions/entitlement`) dit à l'application si l'utilisateur a le droit d'entrer.
 
-- Produit Whop : `prod_1IBBKK522AM87` (Mensuel 3,99 €, Annuel 29,99 €, essai 14 jours).
+- Produit Whop : `prod_1IBBKK522AM87` (plan à vie `plan_f13aUBj7XcFY3`, 39,99 € une seule fois ; anciens plans mensuel/annuel masqués). Essai gratuit de 5 jours sans carte géré par le site (variable `TRIAL_DAYS`, 5 par défaut).
 - Comptes créés avant `LEGACY_CUTOFF` : accès gratuit permanent. Les autres : essai/abonnement Whop requis (même e-mail).
 - Le contrôle est côté application (« souple ») ; un contrôle strict demanderait une table Supabase + RLS.
 

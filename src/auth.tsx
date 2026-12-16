@@ -120,7 +120,7 @@ export function SignupPage({ sb, go, next }: { sb: SupabaseClient; go: Go; next:
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
-  if (GOOGLE_ONLY) return <GoogleOnly sb={sb} go={go} next={next} title="Créer mon compte" subtitle={__WHOP__ ? "14 jours d'essai gratuit. Tes données restent les tiennes." : "Gratuit. Tes données restent les tiennes."} />;
+  if (GOOGLE_ONLY) return <GoogleOnly sb={sb} go={go} next={next} title="Créer mon compte" subtitle={__WHOP__ ? "5 jours d'essai gratuit, sans carte. Tes données restent les tiennes." : "Gratuit. Tes données restent les tiennes."} />;
   const problems = {
     name: !f.name.trim() ? "Indiquez un prénom ou un nom d'affichage." : f.name.trim().length > 80 ? "80 caractères maximum." : null,
     email: !EMAIL_RE.test(f.email.trim()) ? "Adresse e-mail invalide." : null,
@@ -154,7 +154,7 @@ export function SignupPage({ sb, go, next }: { sb: SupabaseClient; go: Go; next:
   );
   const err1 = (k: keyof typeof problems) => show(k) ? <p id={`su-${k}-err`} className="text-[12px] text-bad">{problems[k]}</p> : null;
   return (
-    <AuthLayout title="Créer mon compte" subtitle={__WHOP__ ? "14 jours d'essai gratuit. Tes données restent les tiennes." : "Gratuit. Tes données restent les tiennes."} go={go}>
+    <AuthLayout title="Créer mon compte" subtitle={__WHOP__ ? "5 jours d'essai gratuit, sans carte. Tes données restent les tiennes." : "Gratuit. Tes données restent les tiennes."} go={go}>
       <ErrorBox msg={err} />
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <Field label="Prénom ou nom d'affichage" htmlFor="su-name"><Input id="su-name" autoComplete="given-name" maxLength={80} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} aria-invalid={!!show("name") || undefined} aria-describedby="su-name-err" /></Field>{err1("name")}

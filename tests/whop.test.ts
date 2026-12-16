@@ -33,7 +33,7 @@ test("un ancien compte qui s'abonne garde les infos d'abonné", () => {
 import { handle } from "../supabase/functions/entitlement/handler.ts";
 type Handler = (r: Request) => Response | Promise<Response>;
 const g = globalThis as unknown as { fetch: typeof fetch };
-const ENV = { SUPABASE_URL: "https://sb.test", SUPABASE_ANON_KEY: "anon", WHOP_API_KEY: "k", WHOP_PRODUCT_ID: "prod_X", LEGACY_CUTOFF: CUT };
+const ENV = { TRIAL_DAYS: "0", SUPABASE_URL: "https://sb.test", SUPABASE_ANON_KEY: "anon", WHOP_API_KEY: "k", WHOP_PRODUCT_ID: "prod_X", LEGACY_CUTOFF: CUT };
 const realFetch = g.fetch;
 const withFetch = async (h: Handler, run: () => Promise<void>) => { g.fetch = (async (i: RequestInfo | URL, init?: RequestInit) => h(new Request(i as string, init))) as typeof fetch; try { await run(); } finally { g.fetch = realFetch; } };
 const call = (token?: string, env: Record<string, string | undefined> = ENV) => handle(new Request("https://sb.test/functions/v1/entitlement", { headers: token ? { authorization: `Bearer ${token}` } : {} }), env);
@@ -98,10 +98,21 @@ test("paiement : lien Whop lié au compte, retour sur le site, plan inconnu refu
     if (u.pathname === "/api/v1/checkout_configurations") { sent = await r.json() as Record<string, unknown>; return Response.json({ purchase_url: "https://whop.com/checkout/ch_1/" }); }
     return new Response("?", { status: 404 });
   }, async () => {
-    const ok = await post("yearly");
+    const ok = await post("lifetime");
     assert.deepEqual(await ok.json(), { url: "https://whop.com/checkout/ch_1/" });
-    assert.equal(sent.variant_id, "plan_nR69fE5P7nIFU"); assert.equal(sent.redirect_url, "https://site.test/app?paid=1");
+    assert.equal(sent.variant_id, "plan_f13aUBj7XcFY3"); assert.equal(sent.redirect_url, "https://site.test/app?paid=1");
     assert.deepEqual(sent.metadata, { uid: "u1", email: "eleve@mail.fr" });
     assert.equal((await post("gratuit")).status, 400);
   });
+});
+
+test("essai gratuit de 5 jours sans carte, puis achat unique à vie", () => {
+  const created = "2026-12-14T10:00:00Z", day = 86_400_000, t0 = Date.parse(created);
+  const during = decide("a@b.fr", created, CUT, [], 5, t0 + 4 * day);
+  assert.deepEqual([during.access, during.status, during.periodEnd], ["trial", "free_trial", "2026-12-19T10:00:00.000Z"]);
+  assert.equal(decide("a@b.fr", created, CUT, [], 5, t0 + 5 * day + 1).access, "none"); // essai terminé
+  assert.equal(decide("a@b.fr", created, CUT, [], 0, t0).access, "none"); // essai désactivé
+  const paid = decide("a@b.fr", created, CUT, [m("completed", { expires_at: null })], 5, t0 + 30 * day);
+  assert.deepEqual([paid.access, paid.status, paid.periodEnd ?? null], ["active", "completed", null]); // achat unique = accès à vie
+  assert.equal(decide("a@b.fr", created, CUT, [m("completed", { expires_at: "2020-01-01T00:00:00Z" })], 5, t0 + 30 * day).access, "none");
 });

@@ -49,9 +49,9 @@ async function membershipsOf(email: string, uid: string, env: Env): Promise<Whop
   return out;
 }
 
-const PLAN_IDS: Record<string, string> = { yearly: "plan_nR69fE5P7nIFU", monthly: "plan_vBQoqJWbr1DHP" };
+const PLAN_IDS: Record<string, string> = { lifetime: "plan_f13aUBj7XcFY3" }; // paiement unique, accès à vie
 
-/** POST { plan: "yearly" | "monthly" } avec le jeton de session → { url } : lien de paiement Whop lié à ce compte, qui ramène sur le site après l'achat. */
+/** POST { plan: "lifetime" } avec le jeton de session → { url } : lien de paiement Whop lié à ce compte, qui ramène sur le site après l'achat. */
 export async function handleCheckout(request: Request, env: Env, siteUrl: string): Promise<Response> {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...CORS, "access-control-allow-methods": "POST, OPTIONS" } });
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
@@ -88,13 +88,13 @@ export async function handle(request: Request, env: Env): Promise<Response> {
   const cutoff = env.LEGACY_CUTOFF ?? "2026-12-13T00:00:00Z";
   if (!env.WHOP_API_KEY && !env.WHOP_API_ORIGIN) return decide(user.email, user.created_at, cutoff, []).access === "legacy" ? json(decide(user.email, user.created_at, cutoff, [])) : json({ error: "billing_unavailable" }, 503);
   try {
-    const e: Entitlement = decide(user.email, user.created_at, cutoff, await membershipsOf(user.email, user.id, env));
+    const e: Entitlement = decide(user.email, user.created_at, cutoff, await membershipsOf(user.email, user.id, env), Number(env.TRIAL_DAYS ?? 5));
     console.error("entitlement ok", e.access, e.status ?? "-"); // journal (niveau erreur pour être visible dans whop apps logs)
     return json(e);
   } catch (err) {
     // Whop injoignable : on ne ferme pas l'accès d'un compte offert, les autres réessaieront.
     console.error("entitlement", String((err as Error)?.message ?? err));
-    const e: Entitlement = decide(user.email, user.created_at, cutoff, []);
-    return e.access === "legacy" ? json(e) : json({ error: "billing_unavailable", detail: String((err as Error)?.message ?? err).slice(0, 200) }, 503);
+    const e: Entitlement = decide(user.email, user.created_at, cutoff, [], Number(env.TRIAL_DAYS ?? 5));
+    return e.access === "legacy" || e.access === "trial" ? json(e) : json({ error: "billing_unavailable", detail: String((err as Error)?.message ?? err).slice(0, 200) }, 503);
   }
 }
