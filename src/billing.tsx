@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { Btn, Check, AlertTriangle } from "./StudentOS.tsx";
 import { Logo } from "./auth.tsx";
-import { EntCtx, type Entitlement } from "./entitlement.tsx";
+import { EntCtx, TrialBanner, type Entitlement } from "./entitlement.tsx";
 import { BASE, ENTITLEMENT_URL, SB_KEY, supabase } from "./supabase.ts";
 
 /** Liens de paiement Whop (produit « Kardo Premium » : accès à vie en paiement unique ; essai gratuit de 5 jours géré par le site). */
@@ -86,7 +86,8 @@ export function Paywall({ session, onSignOut, children }: { session: Session; on
       <div className="mt-4 flex flex-wrap gap-2"><Btn variant="primary" onClick={() => void check()} disabled={busy}>Réessayer</Btn><Btn variant="ghost" onClick={onSignOut}>Se déconnecter</Btn></div>
     </Shell>);
   if (st.ent.access === "none") return <SubscribeScreen ent={st.ent} token={session.access_token} paid={paid} busy={busy} onCheck={() => void check()} onSignOut={onSignOut} />;
-  return <EntCtx.Provider value={{ ent: st.ent, offline: st.offline, refresh: () => void check() }}>{children}</EntCtx.Provider>;
+  const checkout = () => { void checkoutUrl(PLANS[0], token.current).then((url) => window.location.assign(url.includes("/checkout/ch_") ? url : `${url}?email=${encodeURIComponent(st.ent.email)}`)); };
+  return <EntCtx.Provider value={{ ent: st.ent, offline: st.offline, refresh: () => void check(), checkout }}>{children}<TrialBanner /></EntCtx.Provider>;
 }
 
 function Shell({ children, wide }: { children: React.ReactNode; wide?: boolean }) {

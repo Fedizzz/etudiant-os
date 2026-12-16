@@ -49,7 +49,9 @@ async function membershipsOf(email: string, uid: string, env: Env): Promise<Whop
   return out;
 }
 
-const PLAN_IDS: Record<string, string> = { lifetime: "plan_f13aUBj7XcFY3" }; // paiement unique, accès à vie
+const PLAN_IDS: Record<string, string> = { lifetime: "plan_f13aUBj7XcFY3" }; // paiement unique, accès à vie (39,99 €)
+/** Même produit, prix réduit (29,99 €), masqué dans Whop : réservé à qui paie avant la fin de son essai gratuit. */
+const PROMO_PLAN = "plan_OBrTZ0yWfsg99";
 
 /** POST { plan: "lifetime" } avec le jeton de session → { url } : lien de paiement Whop lié à ce compte, qui ramène sur le site après l'achat. */
 export async function handleCheckout(request: Request, env: Env, siteUrl: string): Promise<Response> {
@@ -61,8 +63,11 @@ export async function handleCheckout(request: Request, env: Env, siteUrl: string
   try { user = await supabaseUser(token, env); } catch { return json({ error: "auth_unavailable" }, 503); }
   if (!user) return json({ error: "unauthenticated" }, 401);
   const plan = ((await request.json().catch(() => ({}))) as { plan?: string }).plan ?? "";
-  const planId = PLAN_IDS[plan];
-  if (!planId) return json({ error: "bad_plan" }, 400);
+  if (!PLAN_IDS[plan]) return json({ error: "bad_plan" }, 400);
+  // Offre « avant la fin de l'essai » : décidée ici d'après la date de création du compte (le client ne peut pas la réclamer).
+  const trialDays = Number(env.TRIAL_DAYS ?? 5), age = Date.now() - Date.parse(user.created_at);
+  const promo = trialDays > 0 && Number.isFinite(age) && age >= 0 && age < trialDays * 86_400_000;
+  const planId = promo ? PROMO_PLAN : PLAN_IDS[plan];
   try {
     const r = await fetch(`${env.WHOP_API_ORIGIN ?? "https://api.whop.com"}/api/v1/checkout_configurations`, {
       method: "POST", signal: AbortSignal.timeout(8000),
@@ -72,7 +77,7 @@ export async function handleCheckout(request: Request, env: Env, siteUrl: string
     if (!r.ok) throw new Error(`${r.status} ${(await r.text().catch(() => "")).slice(0, 300)}`);
     const c = await r.json() as { purchase_url?: string };
     if (!c.purchase_url) throw new Error("no url");
-    return json({ url: c.purchase_url });
+    return json({ url: c.purchase_url, promo });
   } catch (err) { console.error("checkout", String((err as Error)?.message ?? err)); return json({ error: "checkout_unavailable", detail: String((err as Error)?.message ?? err).slice(0, 300) }, 503); }
 }
 

@@ -21,8 +21,9 @@ export function InstallBanner() {
     window.addEventListener("beforeinstallprompt", onBip);
     const done = () => setShow(false);
     window.addEventListener("appinstalled", done);
-    const t = window.setTimeout(() => setShow(true), 4000);
-    return () => { window.clearTimeout(t); window.removeEventListener("beforeinstallprompt", onBip); window.removeEventListener("appinstalled", done); };
+    // Le compte à rebours de l'essai passe en premier : on attend qu'il soit fermé (ou absent).
+    const t = window.setInterval(() => { if (!document.querySelector("[data-trial-banner]")) { window.clearInterval(t); window.setTimeout(() => setShow(true), 1500); } }, 3000);
+    return () => { window.clearInterval(t); window.removeEventListener("beforeinstallprompt", onBip); window.removeEventListener("appinstalled", done); };
   }, []);
   if (!show) return null;
   const close = () => { try { localStorage.setItem(KEY, String(Date.now())); } catch { /* stockage indisponible */ } setShow(false); };
