@@ -29,12 +29,11 @@ export function ThemeToggle() {
 function Nav({ go, signedIn }: { go: Go; signedIn: boolean }) {
   const [open, setOpen] = useState(false);
   const [headerRef] = useFixedHeader();
-  const hidden = false; // en-tête fixe, sans masquage au défilement
   const links: [string, string][] = [["#fonctionnalites", "Fonctionnalités"], ["#comment", "Comment ça marche"], ["#nouveautes", "Nouveautés"], ["#avantages", "Avantages"], ...(__WHOP__ ? [["#tarifs", "Tarifs"] as [string, string]] : []), ["#faq", "FAQ"]];
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
   return (
     <>
-    <header ref={headerRef} className={cx("sticky inset-x-0 top-0 z-40 border-b-2 border-dashed border-line bg-bg transition-transform duration-300 [transition-timing-function:var(--ease)] md:!translate-y-0", hidden && "-translate-y-full")} style={{ paddingTop: "var(--safe-top)", backgroundColor: "rgb(var(--bg))" }}>
+    <header ref={headerRef} className="relative z-40 border-b-2 border-dashed border-line bg-bg lg:sticky lg:top-0" style={{ paddingTop: "var(--safe-top)", backgroundColor: "rgb(var(--bg))" }}>
       <nav className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-3 sm:gap-4 sm:px-6" aria-label="Navigation principale">
         <Logo onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} />
         <ul className="ml-6 hidden gap-1 lg:flex">{links.map(([h, l]) => <li key={h}><a href={h} className="rounded-lg px-3 py-2 text-[14px] font-semibold text-muted transition hover:bg-sunken hover:text-fg">{l}</a></li>)}</ul>
