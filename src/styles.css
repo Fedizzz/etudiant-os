@@ -28,7 +28,8 @@
 }
 html, body, #root { height: 100%; }
 /* Pas d'effet « élastique » qui fait bouger l'en-tête et laisse voir du vide en haut / en bas (iPhone). */
-html, body { overscroll-behavior: none; }
+html, body { overscroll-behavior: none; max-width: 100%; overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html { background: rgb(var(--bg)); }
 /* En-têtes : fond plein, jamais transparent, au-dessus du contenu qui défile. */
 header.fixed, header.sticky { background-color: rgb(var(--bg)); }

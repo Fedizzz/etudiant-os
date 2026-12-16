@@ -36,15 +36,14 @@ function Nav({ go, signedIn }: { go: Go; signedIn: boolean }) {
     <>
     <div aria-hidden style={{ height: headerH }} />
     <header ref={headerRef} className={cx("fixed inset-x-0 top-0 z-40 border-b-2 border-dashed border-line bg-bg transition-transform duration-300 [transition-timing-function:var(--ease)] md:!translate-y-0", hidden && "-translate-y-full")} style={{ paddingTop: "var(--safe-top)", backgroundColor: "rgb(var(--bg))" }}>
-      <nav className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 sm:px-6" aria-label="Navigation principale">
+      <nav className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-3 sm:gap-4 sm:px-6" aria-label="Navigation principale">
         <Logo onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} />
         <ul className="ml-6 hidden gap-1 lg:flex">{links.map(([h, l]) => <li key={h}><a href={h} className="rounded-lg px-3 py-2 text-[14px] font-semibold text-muted transition hover:bg-sunken hover:text-fg">{l}</a></li>)}</ul>
-        <div className="ml-auto flex items-center gap-2">
-          <LangSwitch />
-          <ThemeToggle />
-          {signedIn || !supabase ? <Btn variant="primary" onClick={() => go({ name: "app", view: "dashboard" })}>{signedIn ? "Ouvrir mon espace" : "Ouvrir l'application"}</Btn> : <>
+        <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
+          <span className="hidden items-center gap-2 sm:flex"><LangSwitch /><ThemeToggle /></span>
+          {signedIn || !supabase ? <Btn variant="primary" size="sm" className="whitespace-nowrap" onClick={() => go({ name: "app", view: "dashboard" })}><span className="hidden min-[400px]:inline">{signedIn ? "Ouvrir mon espace" : "Ouvrir l'application"}</span><span className="min-[400px]:hidden">Ouvrir</span></Btn> : <>
             <Btn variant="ghost" className="hidden sm:inline-flex" onClick={() => go({ name: "login" })}>Se connecter</Btn>
-            <Btn variant="primary" onClick={() => go({ name: "signup" })}><span className="hidden min-[400px]:inline">{__WHOP__ ? "Essai gratuit 5 jours" : "Commencer gratuitement"}</span><span className="min-[400px]:hidden">S'inscrire</span></Btn>
+            <Btn variant="primary" size="sm" className="whitespace-nowrap" onClick={() => go({ name: "signup" })}><span className="hidden min-[400px]:inline">{__WHOP__ ? "Essai gratuit 5 jours" : "Commencer gratuitement"}</span><span className="min-[400px]:hidden">S'inscrire</span></Btn>
           </>}
           <Btn variant="soft" size="sm" className="lg:hidden" aria-label="Menu" aria-expanded={open} aria-controls="land-menu" onClick={() => setOpen(!open)}>{open ? <X size={17} /> : <MoreVertical size={18} strokeWidth={3} />}</Btn>
         </div>
@@ -52,6 +51,7 @@ function Nav({ go, signedIn }: { go: Go; signedIn: boolean }) {
       {open && (
         <div id="land-menu" className="inked mx-4 mb-3 flex flex-col gap-1 rounded-[20px] bg-panel p-2 lg:hidden animate-pop">
           {links.map(([h, l]) => <a key={h} href={h} onClick={() => setOpen(false)} className="rounded-xl px-3 py-2.5 font-semibold hover:bg-sunken">{l}</a>)}
+          <div className="flex items-center gap-2 px-2 py-1 sm:hidden"><LangSwitch /><ThemeToggle /></div>
           {!signedIn && supabase && <button onClick={() => go({ name: "login" })} className="rounded-xl px-3 py-2.5 text-left font-semibold text-accent hover:bg-sunken">Se connecter</button>}
         </div>)}
     </header>
