@@ -11,6 +11,8 @@ import type { Route } from "./router.ts";
 
 type Go = (r: Route, opts?: { replace?: boolean; next?: string }) => void;
 const img = (name: string) => `${BASE}screens/${name}`;
+/** Fichier propre à la langue du visiteur (public/screens/<langue>/…) ; le français est à la racine. */
+const vid = (name: string) => { const L = getLang(); return L === "fr" ? name : `${L}/${name}`; };
 const REPO = "https://github.com/Fedizzz/etudiant-os";
 
 /** Bascule clair / sombre (mémorisée ; l'application reprend ensuite son propre réglage). */
@@ -147,10 +149,10 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
           <Kicker n="01">En action</Kicker>
           <h2 id="p-title" className="sec-h font-display font-extrabold">Un aperçu du <span className="marker">vrai produit<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h2>
           <figure className="inked tilt-l mt-6 overflow-hidden rounded-[22px] bg-panel">
-            <video controls loop playsInline preload="none" poster={img("demo-poster.jpg")} className="block h-auto w-full" aria-label="Visite en vidéo : tableau de bord, planning, académique, courses, budget, ménage et sommeil">
-              <source src={img("demo.mp4")} type="video/mp4" />
+            <video controls loop playsInline preload="none" poster={img(vid("promo-poster.jpg"))} className="block h-auto w-full" aria-label="Vidéo de présentation de Kardo : planning, focus, budget, ménage et sommeil">
+              <source src={img(vid("promo.mp4"))} type="video/mp4" />
             </video>
-            <figcaption className="border-t-2 border-fg/80 bg-sunken px-4 py-2 font-mono text-[12px] text-muted">Visite de l'application en vidéo (données d'exemple)</figcaption>
+            <figcaption className="border-t-2 border-fg/80 bg-sunken px-4 py-2 font-mono text-[12px] text-muted">Kardo en 24 secondes</figcaption>
           </figure>
           <div role="tablist" aria-label="Choisir un module" className="mt-10 flex flex-wrap gap-2">
             {tabs.map(([l], i) => <button key={l} role="tab" id={`tab-${i}`} aria-selected={tab === i} aria-controls="tab-panel" onClick={() => setTab(i)} className={cx("rounded-full border-2 px-4 py-1.5 text-[14px] font-semibold transition", tab === i ? "border-fg bg-hi text-[rgb(24_22_46)] shadow-[2px_2px_0_0_rgb(var(--ink))]" : "border-line text-muted hover:border-fg/60")}>{l}</button>)}
