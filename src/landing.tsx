@@ -72,6 +72,7 @@ const FEATURES: { icon: React.FC<{ size?: number }>; title: string; color: strin
 ];
 
 const NEWS: { icon: React.FC<{ size?: number }>; title: string; color: string; text: string }[] = [
+  ...(__WHOP__ ? [{ icon: Sparkles, title: "Assistant IA", color: "#ff488c", text: "Écris ou dicte : l'assistant ajoute tes tâches, corvées, événements, dépenses et courses, et tu peux tout annuler. En bêta." }] : []),
   { icon: Check, title: "Checklists", color: "#0f9d76", text: "Découpe une tâche ou une corvée en étapes à cocher. Quand toutes les étapes d'une corvée sont faites, elle est validée toute seule." },
   { icon: Moon, title: "À l'heure ?", color: "#4f46b8", text: "Coche si tu t'es couché·e et levé·e à l'heure. Le tableau de bord compte tes réussites, tes retards et ta série en cours, aussi pour les tâches et le ménage." },
   { icon: CalendarClock, title: "Calendrier synchronisé", color: "#3448f0", text: "Colle le lien .ics de Celcat, iCloud ou Google : tes cours apparaissent dans le planning et se mettent à jour automatiquement." },
@@ -84,6 +85,7 @@ const NEWS: { icon: React.FC<{ size?: number }>; title: string; color: string; t
 ];
 
 const FAQ: [string, React.ReactNode][] = [
+  ...(__WHOP__ ? [["Comment fonctionne l'assistant IA ?", "Touche le bouton ✨ dans l'application, puis écris ou dicte une demande (« ajoute un devoir de maths pour vendredi »). L'assistant crée ou modifie tes éléments et te montre ce qu'il a fait, avec un bouton Annuler. Il est en bêta, limité à 30 messages par jour, et ton message ainsi qu'un résumé de tes tâches sont envoyés à notre prestataire d'IA pour répondre."] as [string, React.ReactNode]] : []),
   ["Qu'est-ce que Kardo ?", "Une application web qui rassemble l'organisation d'un étudiant : planning, tâches, sessions de focus, budget, courses, ménage en colocation et sommeil, dans un seul tableau de bord."],
   ["À qui s'adresse l'application ?", "Aux étudiants qui jonglent entre cours, devoirs, job, budget serré et vie en colocation, et qui veulent un seul outil au lieu de cinq."],
   ["L'application est-elle gratuite ?", __WHOP__ ? "Tu profites de 5 jours d'essai gratuit, sans carte bancaire. Ensuite, un seul paiement de 39,99 € (TVA éventuelle en plus) te donne l'accès à vie : pas d'abonnement, pas de renouvellement. Le paiement est géré par Whop. Les comptes créés avant le lancement de l'offre gardent leur accès gratuit." : "Oui : l'inscription et l'utilisation sont gratuites aujourd'hui, et aucun moyen de paiement n'est demandé. Si une offre payante apparaissait un jour, elle serait annoncée à l'avance et ne concernerait pas l'accès à tes données."],
@@ -160,7 +162,7 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
           </div>
         </section>
 
-        <div className="marquee my-2" aria-hidden><div>{[0, 1].map((k) => <React.Fragment key={k}>{["Planning", "Focus", "Budget", "Courses", "Ménage", "Sommeil", "Tâches", "Examens", "Colocation"].map((w) => <span key={w + k}>{w}</span>)}</React.Fragment>)}</div></div>
+        <div className="marquee my-2" aria-hidden><div>{[0, 1].map((k) => <React.Fragment key={k}>{["Planning", "Focus", "Budget", "Courses", "Ménage", "Sommeil", "Tâches", "Examens", "Colocation", "Assistant IA"].map((w) => <span key={w + k}>{w}</span>)}</React.Fragment>)}</div></div>
 
         {/* ---------------------------------------------------------------- Aperçu */}
         <section id="apercu" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6" aria-labelledby="p-title">
@@ -179,6 +181,35 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
           <p className="mt-3 text-[12px] text-muted">Captures réelles avec des données d'exemple. Ton espace démarre vide et se remplit avec tes propres informations.</p>
         </section>
 
+
+        {/* ---------------------------------------------------------------- Assistant IA */}
+        {__WHOP__ && (
+        <section id="assistant" className="scroll-mt-20 mx-auto max-w-6xl px-4 py-16 sm:px-6" aria-labelledby="ai-title">
+          <div className="grid items-center gap-10 lg:grid-cols-2">
+            <div>
+              <span className="inline-block rotate-[-2deg] rounded-xl border-[3px] border-fg bg-pink px-3 py-1 font-mono text-[12px] font-bold uppercase tracking-wide text-white shadow-[3px_3px_0_0_rgb(var(--ink))]">Nouveau · bêta</span>
+              <h2 id="ai-title" className="sec-h mt-4 font-display font-extrabold">Parle à Kardo. <span className="marker">Il s'occupe du reste.<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h2>
+              <p className="mt-4 max-w-xl text-[17px] text-muted">Écris ou dicte un message : l'assistant IA ajoute tes tâches, corvées, événements, routines, dépenses et courses, coche ce qui est fait ou reporte une échéance. Plus besoin de remplir des formulaires.</p>
+              <ul className="mt-5 flex flex-col gap-2 text-[15px]">
+                {["Messages écrits ou vocaux, en français, anglais, espagnol ou arabe", "Tu vois ce qui a été fait et tu peux tout annuler d'un toucher", "Il ne supprime jamais rien sans que tu le demandes", "30 messages par jour inclus dans ton accès"].map((t) => <li key={t} className="flex items-center gap-2"><Check size={15} strokeWidth={3} className="text-ok" />{t}</li>)}
+              </ul>
+            </div>
+            <div className="inked tint-2 relative mx-auto w-full max-w-md rotate-[1.5deg] rounded-[28px] p-5" aria-hidden>
+              <div className="flex flex-col gap-3 text-[14px]">
+                <div className="ml-auto max-w-[85%] rounded-2xl border-2 border-fg bg-accent px-3 py-2 text-onaccent">Ajoute : appeler la banque demain à 14h, et le ménage de la salle de bain tous les samedis</div>
+                <div className="max-w-[92%] rounded-2xl border-2 border-line bg-panel px-3 py-2">
+                  <p>C'est noté !</p>
+                  <p className="mt-1 font-semibold">✓ Tâche ajoutée « Appeler la banque » · demain 14:00</p>
+                  <p className="font-semibold">✓ Corvée ajoutée « Salle de bain » · chaque samedi</p>
+                  <p className="mt-1 text-[12px] underline">Annuler</p>
+                </div>
+                <div className="ml-auto max-w-[85%] rounded-2xl border-2 border-fg bg-accent px-3 py-2 text-onaccent">🎙️ « J'ai dépensé 12 € au resto hier »</div>
+                <div className="max-w-[92%] rounded-2xl border-2 border-line bg-panel px-3 py-2"><p className="font-semibold">✓ Dépense ajoutée « Resto » · 12 €</p></div>
+              </div>
+              <span className="pulse3d absolute -right-3 -top-5 grid h-14 w-14 place-items-center rounded-2xl border-[3px] border-fg bg-pink text-[24px] text-white shadow-[3px_3px_0_0_rgb(var(--ink))]">✨</span>
+            </div>
+          </div>
+        </section>)}
 
         {/* ---------------------------------------------------------------- Fonctionnalités */}
         <section id="fonctionnalites" className="scroll-mt-20 border-y-2 border-dashed border-line bg-sunken/40 py-20" aria-labelledby="f-title">
