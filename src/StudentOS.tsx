@@ -12,7 +12,7 @@ import { DEFAULT_MEALS, fmtCountdown, liveStatus, debtRemaining, PET_KINDS, REST
 import type { Debt } from "./core.ts";
 import { DAY_WORDS, dayOf, pageGeometry, parseGrid } from "./timetable.ts";
 import { parseIcs, normalizeFeedUrl, isFeedUrl } from "./ical.ts";
-import { BACKUP_KEY, CORRUPT_KEY, DAYS, DAYS_LONG, OVERDUE_SPREAD, STORAGE_KEY, addDays, bedtimeOptions, blank, budgetStats, choreAssignee, choreHistory, choreScheduledOn, choreStepsDone, choreDoneLate, choreSlotEnd, freeStart, setOnTimeMode, todoDoneLate, taskDoneLate, habitDoneLate, habitTimePassed, nowMinutes, NO_DEADLINE, cx, daysBetween, fmtDate, fmtDur, focusStats, iso, isoWeek, lastNDays, loadState, money, monthKey, norm, onTimeGuess, onTimeStats, taskOnTimeStats, choreOnTimeStats, HABIT_CATS, habitOn, habitStats, habitStepsDone, habitStreak, todoOnTimeStats, TODO_KINDS, activeDays, withoutShared, xpOf, levelOf, globalStreak, LEVELS, applyReceiptToGroceries, pad, pantryItems, parseAmount, parseISO, parseReceipt, parseReceiptItems, receiptFingerprint, phaseSeconds, planFor, planRange, reducer, seed, sleepMinutes, sleepStats, timerLeft, toHHMM, toMin, todayISO, uid, validateState, weekday } from "./core.ts";
+import { courseResult, courseStats, BACKUP_KEY, CORRUPT_KEY, DAYS, DAYS_LONG, OVERDUE_SPREAD, STORAGE_KEY, addDays, bedtimeOptions, blank, budgetStats, choreAssignee, choreHistory, choreScheduledOn, choreStepsDone, choreDoneLate, choreSlotEnd, freeStart, setOnTimeMode, todoDoneLate, taskDoneLate, habitDoneLate, habitTimePassed, nowMinutes, NO_DEADLINE, cx, daysBetween, fmtDate, fmtDur, focusStats, iso, isoWeek, lastNDays, loadState, money, monthKey, norm, onTimeGuess, onTimeStats, taskOnTimeStats, choreOnTimeStats, HABIT_CATS, habitOn, habitStats, habitStepsDone, habitStreak, todoOnTimeStats, TODO_KINDS, activeDays, withoutShared, xpOf, levelOf, globalStreak, LEVELS, applyReceiptToGroceries, pad, pantryItems, parseAmount, parseISO, parseReceipt, parseReceiptItems, receiptFingerprint, phaseSeconds, planFor, planRange, reducer, seed, sleepMinutes, sleepStats, timerLeft, toHHMM, toMin, todayISO, uid, validateState, weekday } from "./core.ts";
 import type { Action, Aisle, PlanEvent, Chore, Habit, HabitCat, Todo, TodoKind, AppState, Block, Budget, Course, DayPlan, Expense, ExpenseCat, GroceryTemplate, ID, Phase, PomodoroCfg, Priority, ReceiptItem, ReceiptResult, Recurrence, EventRecurrence, CalFeed, FeedEvent, SettingsState, SleepLog, Step, Task, TaskKind, TaskStatus, TemplateItem, ViewKey } from "./core.ts";
 import type { AppEnv } from "./env.ts";
 import { LangSwitch } from "./i18n.tsx";
@@ -2499,15 +2499,25 @@ const Academic: React.FC<{ openNewTask: () => void }> = ({ openNewTask }) => {
       {!state.tasks.length && <Empty icon={<GraduationCap size={18} />} title="Aucune tâche pour l'instant" hint="Ajoutez vos devoirs, examens et projets : ils seront répartis automatiquement dans votre planning." action={<Btn variant="primary" onClick={openNewTask}><Plus size={14} />Première tâche</Btn>} />}
       <ExamsCard />
       <Card title="Modules" action={<span className="font-mono text-xs text-muted">{state.courses.length}</span>}>
+        {state.courses.some((c) => courseResult(c) === "failed") && <p className="mb-2 rounded-xl bg-sunken p-2.5 text-[12px] text-muted">Un module non validé reste dans ta liste. Appuie sur « Repasser » pour repartir sur une nouvelle tentative : tes tâches, tes créneaux et le résultat précédent sont conservés.</p>}
         {state.courses.length ? (
           <ul className="flex flex-col divide-y divide-line text-[13px]">
-            {state.courses.map((c) => { const open = state.tasks.filter((t) => t.courseId === c.id && t.status !== "done").length; const slots = state.classes.filter((x) => x.courseId === c.id).length; return (
+            {state.courses.map((c) => { const open = state.tasks.filter((t) => t.courseId === c.id && t.status !== "done").length; const slots = state.classes.filter((x) => x.courseId === c.id).length;
+              const avg = courseStats(c).avg, res = courseResult(c), f1 = (n: number | null) => (n === null ? "—" : n.toFixed(1).replace(".", ","));
+              const retake = () => { const prev = { grades: c.grades, attempt: c.attempt, history: c.history }; dispatch({ type: "course/retake", id: c.id, date: today });
+                toast(`« ${c.name} » : tentative ${(c.attempt ?? 1) + 1}. Tâches et créneaux conservés, ancien résultat gardé dans l'historique.`, "ok", { label: "Annuler", run: () => dispatch({ type: "course/update", id: c.id, patch: prev }) }); };
+              return (
               <li key={c.id} className="group flex flex-wrap items-center gap-2 py-2">
                 <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: c.color }} />
                 <span className="min-w-0 flex-1 truncate font-medium">{c.name}</span>
+                {(c.attempt ?? 1) > 1 && <Pill tone="warn">{`Tentative ${c.attempt}`}</Pill>}
+                {res === "validated" && <Pill tone="ok">{`Validé · ${f1(avg)}`}</Pill>}
+                {res === "failed" && <Pill tone="bad">{`Non validé · ${f1(avg)}`}</Pill>}
                 <span className="font-mono text-[11px] text-muted">{c.code}</span>
                 <span className="text-[11px] text-muted">{open} tâche{open > 1 ? "s" : ""} · {slots} créneau{slots > 1 ? "x" : ""}</span>
+                {c.grades.length > 0 && <Btn size="sm" variant={res === "failed" ? "primary" : "ghost"} aria-label={`Repasser ${c.name}`} onClick={retake}><RotateCcw size={12} />Repasser</Btn>}
                 <Btn size="sm" variant="danger" aria-label={`Supprimer ${c.name}`} onClick={() => undoable({ type: "course/remove", id: c.id }, `Module « ${c.name} » supprimé (créneaux inclus)`)}><Trash2 size={12} /></Btn>
+                {!!c.history?.length && <p className="basis-full pl-5 text-[11px] text-muted">{c.history.map((h) => `Tentative ${h.attempt} : ${f1(h.avg)}/20 (${fmtDate(h.date)})`).join(" · ")}</p>}
               </li>); })}
           </ul>
         ) : <p className="py-4 text-center text-xs text-muted">Ajoutez vos modules pour les relier à vos tâches et à votre emploi du temps.</p>}
