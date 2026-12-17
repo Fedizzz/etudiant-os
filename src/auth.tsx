@@ -1,5 +1,5 @@
 /* Kardo — pages d'authentification (Supabase Auth). */
-import { Cube3D, Star3D, LogoMark } from "./decor.tsx";
+import { Star3D, LogoMark, Mascot } from "./decor.tsx";
 import React, { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cx } from "./core.ts";
@@ -26,7 +26,7 @@ function AuthLayout({ title, subtitle, children, go }: { title: string; subtitle
   return (
     <div className="min-h-full bg-bg lg:grid lg:grid-cols-[1.05fr_1fr]">
       <section className="dark-dots relative hidden overflow-hidden p-12 lg:flex lg:flex-col lg:justify-center" style={{ colorScheme: "dark" }}>
-        <Cube3D size={110} className="absolute -top-2 right-16" /><Star3D size={56} className="absolute bottom-14 right-24" />
+        <Mascot className="fl3d pointer-events-none absolute -top-2 right-8 w-40 drop-shadow-[0_12px_18px_rgba(0,0,0,.45)]" /><Star3D size={56} className="absolute bottom-14 right-24" />
           <h2 className="font-display text-[52px] font-extrabold leading-[1.02] tracking-tight text-white">Tes études. Ton organisation. <span className="marker">Un seul espace.<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h2>
           <ul className="mt-8 flex max-w-md flex-col gap-3 text-[15px]">
             {["Planning qui répartit tes devoirs dans tes créneaux libres", "Minuteur de focus et temps par matière", "Budget, courses, ménage en coloc et sommeil", "Tes données sur tous tes appareils, isolées et protégées"].map((t) => (

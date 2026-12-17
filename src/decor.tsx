@@ -1,5 +1,6 @@
 /* Décor 3D animé : cube qui tourne, pièce, étoile. Uniquement décoratif (aria-hidden), arrêté si « réduire les animations ». */
 import React from "react";
+import { BASE } from "./supabase.ts";
 
 const FACES: [string, string, string][] = [["#3448F0", "É", "translateZ(var(--h))"], ["#FF488C", "O", "rotateY(180deg) translateZ(var(--h))"], ["#FFE240", "S", "rotateY(90deg) translateZ(var(--h))"], ["#C8F2E0", "€", "rotateY(-90deg) translateZ(var(--h))"], ["#FCFBFF", "+", "rotateX(90deg) translateZ(var(--h))"], ["#FFB35C", "%", "rotateX(-90deg) translateZ(var(--h))"]];
 
@@ -39,4 +40,9 @@ export function LogoMark({ size = 38, className }: { size?: number; className?: 
       <circle cx="323" cy="163" r="28" fill="#ffe240" stroke="#18162e" strokeWidth="12" />
     </svg>
   );
+}
+
+/** Mascotte Kardo (boîte en carton vivante, détourée) : symbole de la marque. */
+export function Mascot({ className, alt = "Kardo, la mascotte" }: { className?: string; alt?: string }) {
+  return <img src={`${BASE}brand/kardo-mascot.webp`} alt={alt} width={450} height={456} decoding="async" loading="lazy" draggable={false} className={className} />;
 }
