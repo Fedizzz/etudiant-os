@@ -1,7 +1,7 @@
 /* Kardo — page d'accueil publique, pages légales, 404. */
 import { Cube3D, Coin3D, Star3D, Mascot } from "./decor.tsx";
 import { LangSwitch, getLang } from "./i18n.tsx";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cx } from "./core.ts";
 import { ListChecks, useFixedHeader, useHideOnScroll, Btn, CalendarClock, GraduationCap, Timer, Wallet, ShoppingCart, Home, Moon, Sun, LayoutDashboard, Check, MoreVertical, X, Sparkles, Users, Zap, Database, Repeat, FileText } from "./StudentOS.tsx";
 import { Logo } from "./auth.tsx";
@@ -33,12 +33,20 @@ function Nav({ go, signedIn }: { go: Go; signedIn: boolean }) {
   const [headerRef] = useFixedHeader();
   const links: [string, string][] = [["#fonctionnalites", "Fonctionnalités"], ["#comment", "Comment ça marche"], ["#nouveautes", "Nouveautés"], ["#avantages", "Avantages"], ...(__WHOP__ ? [["#tarifs", "Tarifs"] as [string, string]] : []), ["#faq", "FAQ"]];
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
+  // Rubrique en cours : mise en évidence du lien correspondant pendant le défilement.
+  const [active, setActive] = useState("");
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+    const els = links.map(([h]) => document.getElementById(h.slice(1))).filter((e): e is HTMLElement => !!e);
+    const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) setActive(e.target.id); }, { rootMargin: "-35% 0px -55% 0px" });
+    els.forEach((e) => io.observe(e)); return () => io.disconnect();
+  }, []);
   return (
     <>
     <header ref={headerRef} className="relative z-40 border-b-2 border-dashed border-line bg-bg lg:sticky lg:top-0" style={{ paddingTop: "var(--safe-top)", backgroundColor: "rgb(var(--bg))" }}>
       <nav className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-3 sm:gap-4 sm:px-6" aria-label="Navigation principale">
         <Logo onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} />
-        <ul className="ml-6 hidden gap-1 lg:flex">{links.map(([h, l]) => <li key={h}><a href={h} className="rounded-lg px-3 py-2 text-[14px] font-semibold text-muted transition hover:bg-sunken hover:text-fg">{l}</a></li>)}</ul>
+        <ul className="ml-6 hidden gap-1 lg:flex">{links.map(([h, l]) => <li key={h}><a href={h} aria-current={active === h.slice(1) ? "true" : undefined} className={cx("rounded-lg px-3 py-2 text-[14px] font-semibold transition hover:bg-sunken hover:text-fg", active === h.slice(1) ? "bg-hi/70 text-[rgb(24_22_46)]" : "text-muted")}>{l}</a></li>)}</ul>
         <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
           <span className="hidden items-center gap-2 sm:flex"><LangSwitch /><ThemeToggle /></span>
           {signedIn || !supabase ? <Btn variant="primary" size="sm" className="whitespace-nowrap" onClick={() => go({ name: "app", view: "dashboard" })}><span className="hidden min-[400px]:inline">{signedIn ? "Ouvrir mon espace" : "Ouvrir l'application"}</span><span className="min-[400px]:hidden">Ouvrir</span></Btn> : <>
@@ -123,16 +131,34 @@ function AutoVideo({ src, poster, label }: { src: string; poster: string; label:
     io.observe(v);
     return () => io.disconnect();
   }, [src]);
-  return <video ref={ref} controls loop muted playsInline preload="metadata" poster={poster} className="block h-auto w-full" aria-label={label}><source src={src} type="video/mp4" /></video>;
+  return <video ref={ref} controls loop muted playsInline preload="metadata" poster={poster} width={1280} height={720} className="block aspect-video h-auto w-full bg-sunken" aria-label={label}><source src={src} type="video/mp4" /></video>;
 }
 
 export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
   const [tab, setTab] = useState(0);
   const tabs: [string, string, string][] = [["Tableau de bord", "dashboard-desktop.jpg", "Le tableau de bord avec les tâches du jour, le focus, le sommeil, la charge de la semaine et le ménage du jour"], ["Planning", "planning-desktop.jpg", "Le planning de la journée avec les cours et les blocs de travail placés automatiquement"], ["Focus", "focus-desktop.jpg", "Le minuteur de focus et le temps par matière"], ["Budget", "budget-desktop.jpg", "Le budget du mois avec dépenses par jour, récurrentes et plafonds"]];
   useEffect(() => { document.title = "Kardo — Tes études, ton organisation, un seul espace"; }, []);
+  const bar = useRef<HTMLDivElement>(null);
+  // Barre de progression du défilement (sans re-rendu : on écrit directement dans le style).
+  useEffect(() => {
+    let raf = 0;
+    const upd = () => { raf = 0; const el = bar.current; if (!el) return; const h = document.documentElement.scrollHeight - window.innerHeight; el.style.transform = `scaleX(${h > 0 ? Math.min(1, window.scrollY / h) : 0})`; };
+    const on = () => { if (!raf) raf = requestAnimationFrame(upd); };
+    window.addEventListener("scroll", on, { passive: true }); window.addEventListener("resize", on); upd();
+    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); if (raf) cancelAnimationFrame(raf); };
+  }, []);
+  // Apparition douce des blocs quand on arrive dessus (classe posée avant le premier affichage : pas de scintillement).
+  useLayoutEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    const els = [...document.querySelectorAll<HTMLElement>(".landing-root main > section > *, .landing-root [data-stagger] > *")];
+    els.forEach((el) => { el.classList.add("reveal"); const p = el.parentElement; if (p?.hasAttribute("data-stagger")) el.style.setProperty("--rd", `${Math.min([...p.children].indexOf(el), 8) * 70}ms`); });
+    const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
+    els.forEach((el) => io.observe(el)); return () => { io.disconnect(); els.forEach((el) => el.classList.remove("reveal", "in")); };
+  }, []);
   const start = () => go(signedIn || !supabase ? { name: "app", view: "dashboard" } : { name: "signup" });
   return (
-    <div className="min-h-full overflow-x-clip bg-bg text-fg">
+    <div className="landing-root min-h-full overflow-x-clip bg-bg text-fg">
+      <div ref={bar} className="scroll-progress" aria-hidden />
       <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-hi focus:px-3 focus:py-2 focus:text-[rgb(24_22_46)]">Aller au contenu</a>
       <Nav go={go} signedIn={signedIn} />
       <main id="contenu">
@@ -219,7 +245,7 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
             <Kicker n="02">Fonctionnalités</Kicker>
             <h2 id="f-title" className="sec-h font-display font-extrabold">Tout ce qu'il faut, <span className="marker">rien de plus<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h2>
             <p className="mt-3 max-w-2xl text-muted">Neuf modules qui partagent les mêmes données : une tâche planifiée apparaît dans ton planning, ton focus et ton tableau de bord.</p>
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div data-stagger className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {FEATURES.map((f, i) => (
                 <article key={f.title} className={cx("inked lift flex flex-col rounded-[22px] p-6", `tint-${(i % 6) + 1}`, i % 2 ? "tilt-r" : "tilt-l")}>
                   <div className="flex items-center gap-3"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border-2 border-fg text-white shadow-[3px_3px_0_0_rgb(var(--ink))]" style={{ background: f.color }}><f.icon size={22} /></span><h3 className="font-display text-xl font-extrabold leading-tight">{f.title}</h3></div>
@@ -239,11 +265,11 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
         </section>
 
         {/* ---------------------------------------------------------------- Comment ça marche */}
-        <section id="comment" className="dark-dots scroll-mt-20 px-4 py-20 sm:px-6" aria-labelledby="c-title" style={{ colorScheme: "dark" }}>
+        <section id="comment" className="dark-dots scallop-top scallop-bottom scroll-mt-20 px-4 py-20 sm:px-6" aria-labelledby="c-title" style={{ colorScheme: "dark" }}>
           <div className="mx-auto max-w-6xl">
           <Kicker n="03">Démarrer</Kicker>
           <h2 id="c-title" className="sec-h font-display font-extrabold text-white">Comment ça marche ?</h2>
-          <ol className="mt-12 grid gap-6 md:grid-cols-3">
+          <ol data-stagger className="mt-12 grid gap-6 md:grid-cols-3">
             {[[__WHOP__ ? "Crée ton compte avec Google" : "Crée ton compte gratuitement", __WHOP__ ? "Un clic avec ton compte Google, aucun mot de passe à retenir. Si tu utilisais déjà l'application sans compte, tu peux importer tes données." : "Un e-mail, un mot de passe, une confirmation. Si tu utilisais déjà l'application sans compte, tu peux importer tes données.", Users],
               ["Configure ton espace", "Tes horaires de sommeil, ton budget, tes colocataires, puis tes modules et ton emploi du temps (à la main ou depuis le PDF de ton école).", FileText],
               ["Organise tout depuis un seul tableau de bord", "Ajoute tes devoirs : ils sont répartis dans tes créneaux libres. Le reste suit : focus, budget, ménage, sommeil.", LayoutDashboard]].map(([t, d, I], i) => {
@@ -264,7 +290,7 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
             <Kicker n="04">Nouveautés</Kicker>
             <h2 id="n-title" className="sec-h font-display font-extrabold">Quoi de <span className="marker">neuf<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span> ?</h2>
             <p className="mt-3 max-w-2xl text-muted">Les dernières fonctionnalités, ajoutées à partir de vos retours.</p>
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div data-stagger className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {NEWS.map((f) => (
                 <article key={f.title} className={cx("inked lift flex flex-col rounded-[22px] bg-panel p-6")}>
                   <div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl border-2 border-fg text-white shadow-[2px_2px_0_0_rgb(var(--ink))]" style={{ background: f.color }}><f.icon size={20} /></span><h3 className="font-display text-xl font-bold">{f.title}</h3><span className="ml-auto rounded-full border-2 border-fg bg-hi px-2 py-0.5 text-[11px] font-bold text-[rgb(24_22_46)]">Nouveau</span></div>
