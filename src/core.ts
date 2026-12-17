@@ -18,7 +18,10 @@ export type ExpenseCat = "Courses" | "Logement" | "Transport" | "Études" | "Res
 
 export interface Grade { id: ID; label: string; score: number; weight: number }
 /** target : moyenne visée pour le module (facultatif). */
-export interface Course { id: ID; name: string; code: string; coef: number; color: string; grades: Grade[]; target?: number | null }
+export interface Course { id: ID; name: string; code: string; coef: number; color: string; grades: Grade[]; target?: number | null;
+  /** Numéro de la tentative en cours (absent = 1re). Un module non validé reste dans la liste : on le « repasse » sans rien perdre. */
+  attempt?: number; /** Résultats des tentatives précédentes (notes archivées). */ history?: CourseAttempt[] }
+export interface CourseAttempt { attempt: number; avg: number | null; date: string; grades: Grade[] }
 export interface ClassSession { id: ID; courseId: ID; day: number; start: string; end: string; room: string; /** Périodes où le cours a lieu (dates incluses) ; absent = toutes les semaines. */ dates?: [string, string][] }
 /** Le cours a-t-il lieu à cette date ? (même jour de semaine, dans une de ses périodes si elles sont précisées) */
 export const classOn = (c: ClassSession, date: string) => c.day === weekday(parseISO(date)) && (!c.dates?.length || c.dates.some(([a, b]) => date >= a && date <= b));
@@ -273,6 +276,7 @@ export type Action =
   | { type: "replace"; state: AppState }
   | { type: "task/add"; task: Task } | { type: "task/update"; id: ID; patch: Partial<Task> } | { type: "task/remove"; id: ID }
   | { type: "course/add"; course: Course } | { type: "course/update"; id: ID; patch: Partial<Course> } | { type: "course/remove"; id: ID }
+  | { type: "course/retake"; id: ID; date: string }
   | { type: "class/add"; session: ClassSession } | { type: "class/remove"; id: ID }
   | { type: "grocery/add"; item: GroceryItem } | { type: "grocery/update"; id: ID; patch: Partial<GroceryItem> } | { type: "grocery/checkout"; amount: number; date: string; ticket?: string; pending?: boolean } | { type: "grocery/fromReceipt"; lines: ReceiptLine[] } | { type: "pantry/use"; key: string } | { type: "pantry/restore"; key: string } | { type: "grocery/toggle"; id: ID } | { type: "grocery/remove"; id: ID } | { type: "grocery/clearChecked" }
   | { type: "chore/add"; chore: Chore } | { type: "chore/toggle"; id: ID; date: string; who?: string } | { type: "chore/remove"; id: ID }
@@ -351,6 +355,11 @@ export function reducer(s: AppState, a: Action): AppState {
     case "recipe/save": return { ...s, recipes: [...(s.recipes ?? []).filter((r) => r.id !== a.recipe.id), a.recipe] };
     case "recipe/remove": return { ...s, recipes: (s.recipes ?? []).filter((r) => r.id !== a.id) };
     case "course/add": return { ...s, courses: [...s.courses, a.course] };
+    case "course/retake": return { ...s, courses: s.courses.map((c) => {
+      if (c.id !== a.id) return c;
+      const n = c.attempt ?? 1;
+      return { ...c, attempt: n + 1, grades: [], history: [...(c.history ?? []), { attempt: n, avg: courseStats(c).avg, date: a.date, grades: c.grades }] };
+    }) };
     case "course/update": return { ...s, courses: s.courses.map((c) => (c.id === a.id ? { ...c, ...a.patch } : c)) };
     case "course/remove": return {
       ...s, courses: s.courses.filter((c) => c.id !== a.id), classes: s.classes.filter((c) => c.courseId !== a.id),
@@ -565,6 +574,8 @@ export function validateState(x: unknown): { ok: true; state: AppState; repaired
   const courses = keep<Course>("modules", p.courses, (c) => isStr(c.id) && isStr(c.name)).map((c) => ({
     ...c, coef: isNum(c.coef) && c.coef >= 0 ? c.coef : 1, code: isStr(c.code) ? c.code : "", color: isStr(c.color) ? c.color : "#2f6fed",
     grades: Array.isArray(c.grades) ? c.grades.filter((g) => g && isNum(g.score) && isNum(g.weight)) : [], target: isNum(c.target) ? c.target : null,
+    ...(isNum(c.attempt) && c.attempt >= 2 ? { attempt: Math.floor(c.attempt) } : { attempt: undefined }),
+    ...(Array.isArray(c.history) ? { history: c.history.filter((h) => h && isNum(h.attempt) && isStr(h.date)).map((h) => ({ attempt: h.attempt, avg: isNum(h.avg) ? h.avg : null, date: h.date, grades: Array.isArray(h.grades) ? h.grades.filter((g) => g && isNum(g.score) && isNum(g.weight)) : [] })) } : {}),
   }));
   const state: AppState = {
     version: 1, courses,
@@ -716,6 +727,10 @@ export function courseStats(c: Course): CourseStats {
   const w = ok.reduce((n, g) => n + g.weight, 0);
   return { avg: w ? ok.reduce((n, g) => n + g.score * g.weight, 0) / w : null, weightSum: w, count: ok.length, normalized: w > 0 && Math.abs(w - 100) > 0.01, invalid: c.grades.length - ok.length };
 }
+/** Note de validation d'un module (sur 20). */
+export const PASS_MARK = 10;
+/** « validated » : moyenne ≥ 10 ; « failed » : < 10 ; null : pas encore noté. */
+export function courseResult(c: Course): "validated" | "failed" | null { const a = courseStats(c).avg; return a === null ? null : a >= PASS_MARK ? "validated" : "failed"; }
 export interface OverallStats { avg: number | null; coefSum: number; included: Course[]; noGrades: Course[]; zeroCoef: Course[] }
 /** Moyenne générale = Σ(moyenne module × coef) / Σ coef, sur les modules notés de coefficient > 0. */
 export function overallStats(courses: Course[]): OverallStats {

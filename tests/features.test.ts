@@ -344,3 +344,20 @@ test("horaires de déjeuner et dîner réglables dans le planning", () => {
   const bad = { ...s, settings: { ...s.settings, meals: { lunch: { from: "14:00", to: "13:00" }, dinner: { from: "20:30", to: "21:15" } } } } as C.AppState;
   assert.equal(roundtrip(bad).settings.meals, undefined);
 });
+
+test("module non validé : on le repasse, les notes passent dans l'historique et tout le reste est conservé", async () => {
+  const { seed, reducer, courseResult, courseStats, validateState } = await import("../src/core.ts");
+  const s0 = seed(), c0 = s0.courses[0];
+  const low = reducer(s0, { type: "course/update", id: c0.id, patch: { grades: [{ id: "g1", label: "Partiel", score: 6, weight: 100 }] } });
+  assert.equal(courseResult(low.courses[0]), "failed");
+  const re = reducer(low, { type: "course/retake", id: c0.id, date: "2026-12-18" });
+  const c1 = re.courses[0];
+  assert.deepEqual([c1.attempt, c1.grades.length, c1.history?.length, c1.history?.[0].avg, c1.history?.[0].attempt], [2, 0, 1, 6, 1]);
+  assert.equal(courseStats(c1).avg, null);                                             // la nouvelle tentative repart sans note
+  assert.equal(re.classes.length, low.classes.length);                                  // créneaux conservés
+  assert.equal(re.tasks.filter((t) => t.courseId === c0.id).length, low.tasks.filter((t) => t.courseId === c0.id).length); // tâches conservées
+  const again = reducer(re, { type: "course/retake", id: c0.id, date: "2027-01-10" }); // une 3e tentative empile l'historique
+  assert.deepEqual([again.courses[0].attempt, again.courses[0].history?.length], [3, 2]);
+  const v = validateState(JSON.parse(JSON.stringify(again)));                           // la sauvegarde conserve tentative et historique
+  assert.ok(v.ok && v.state.courses[0].attempt === 3 && v.state.courses[0].history?.length === 2);
+});
