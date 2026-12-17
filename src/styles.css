@@ -20,12 +20,13 @@
 /* --- Mode sombre « carnet de nuit » : ardoise bleu nuit sous une lampe de bureau, écriture à la craie crème,
    ombres en encre riso rose, surligneur jaune pâle. [data-night] = thème système sombre (posé par index.html). --- */
 :root[data-theme="dark"], :root[data-night]:not([data-theme="light"]) {
-  --bg: 19 24 33; --panel: 27 33 46; --sunken: 35 42 57; --line: 64 74 96;
-  --fg: 243 236 220; --ink: 255 86 150; --muted: 160 164 182; --accent: 132 150 255; --onaccent: 12 14 30;
-  --pink: 255 102 160; --hi: 255 214 102;
-  --ok: 92 214 160; --warn: 255 190 90; --bad: 255 112 136; --grain-op: .22; color-scheme: dark;
-  --chalk: 243 236 220; --lamp: 255 196 120;
+  --bg: 12 13 27; --panel: 23 25 46; --sunken: 31 34 60; --line: 60 64 104;
+  --fg: 246 242 235; --ink: 255 90 156; --muted: 166 170 198; --accent: 126 142 255; --onaccent: 10 11 28;
+  --pink: 255 98 162; --hi: 255 216 92;
+  --ok: 98 222 168; --warn: 255 196 96; --bad: 255 118 142; --grain-op: .22; color-scheme: dark;
+  --chalk: 246 242 235; --lamp: 255 192 112; --band: 40 34 98;
 }
+:root { --band: 24 22 46; }
 html, body, #root { height: 100%; }
 /* Pas d'effet « élastique » qui fait bouger l'en-tête et laisse voir du vide en haut / en bas (iPhone). */
 html, body { overscroll-behavior: none; }
@@ -212,7 +213,7 @@ button:hover > .sketch-icon, button:hover .sketch-icon { transform: rotate(-6deg
 
 /* --- Habillage « maquette riso » : pastels encrés, cartes inclinées, bandeau défilant, apparition en ressort --- */
 :root { --t1: 200 242 224; --t2: 217 204 255; --t3: 255 208 160; --t4: 255 240 150; --t5: 255 200 224; --t6: 196 226 255; }
-:root[data-theme="dark"], :root[data-night]:not([data-theme="light"]) { --t1: 30 64 58; --t2: 46 40 82; --t3: 74 50 38; --t4: 74 66 28; --t5: 78 36 58; --t6: 30 52 80; }
+:root[data-theme="dark"], :root[data-night]:not([data-theme="light"]) { --t1: 22 84 74; --t2: 58 50 126; --t3: 122 68 40; --t4: 98 80 22; --t5: 126 40 88; --t6: 30 74 134; }
 .tint-1 { background-color: rgb(var(--t1)) !important } .tint-2 { background-color: rgb(var(--t2)) !important } .tint-3 { background-color: rgb(var(--t3)) !important }
 .tint-4 { background-color: rgb(var(--t4)) !important } .tint-5 { background-color: rgb(var(--t5)) !important } .tint-6 { background-color: rgb(var(--t6)) !important }
 .tilt-l { transform: rotate(-1.2deg) } .tilt-r { transform: rotate(1deg) }
@@ -229,7 +230,8 @@ button:hover > .sketch-icon, button:hover .sketch-icon { transform: rotate(-6deg
 .marquee span { padding: .7rem 1.4rem; font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; white-space: nowrap }
 .marquee span::after { content: "✦"; margin-left: 2.8rem; color: rgb(var(--pink)) }
 /* Panneau sombre pointillé (écran de connexion) */
-.dark-dots { background-color: rgb(24 22 46); background-image: radial-gradient(rgb(255 255 255 / .12) 1.2px, transparent 1.4px); background-size: 20px 20px; color: #fff }
+.dark-dots { background-color: rgb(var(--band)); background-image: radial-gradient(rgb(255 255 255 / .12) 1.2px, transparent 1.4px); background-size: 20px 20px; color: #fff }
+:is(:root[data-theme="dark"], :root[data-night]:not([data-theme="light"])) .dark-dots { background-image: radial-gradient(rgb(255 255 255 / .12) 1.2px, transparent 1.4px), radial-gradient(700px 420px at 15% 0%, rgb(126 142 255 / .35), transparent 70%), radial-gradient(600px 400px at 95% 100%, rgb(255 98 162 / .22), transparent 70%); background-size: 20px 20px, auto, auto }
 /* Entrée des blocs : arrivent en ressort, légèrement décalés */
 .hero-h { font-size: clamp(40px, 5.6vw, 72px); line-height: .98; letter-spacing: -.035em }
 .sec-h { font-size: clamp(34px, 5vw, 56px); line-height: 1; letter-spacing: -.03em }
@@ -246,7 +248,7 @@ html:has(.landing-root) { scroll-behavior: smooth; }
 .reveal { opacity: 0; transform: translateY(30px); transition: opacity .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1); transition-delay: var(--rd, 0ms); }
 .reveal.in { opacity: 1; transform: none; }
 .scallop-top, .scallop-bottom { position: relative; }
-.scallop-top::before, .scallop-bottom::after { content: ""; position: absolute; left: 0; right: 0; height: 20px; z-index: 1; pointer-events: none; background: radial-gradient(circle at 15px 100%, rgb(24 22 46) 15px, transparent 16px) 0 0 / 30px 20px repeat-x; }
+.scallop-top::before, .scallop-bottom::after { content: ""; position: absolute; left: 0; right: 0; height: 20px; z-index: 1; pointer-events: none; background: radial-gradient(circle at 15px 100%, rgb(var(--band)) 15px, transparent 16px) 0 0 / 30px 20px repeat-x; }
 .scallop-top::before { top: -19px; }
 .scallop-bottom::after { bottom: -19px; transform: scaleY(-1); }
 .scroll-progress { position: fixed; left: 0; top: 0; height: 4px; width: 100%; z-index: 60; transform: scaleX(0); transform-origin: left; background: rgb(var(--pink)); pointer-events: none; }
