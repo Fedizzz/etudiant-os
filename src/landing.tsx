@@ -1,5 +1,5 @@
 /* Kardo — page d'accueil publique, pages légales, 404. */
-import { Cube3D, Coin3D, Star3D } from "./decor.tsx";
+import { Cube3D, Coin3D, Star3D, Mascot } from "./decor.tsx";
 import { LangSwitch, getLang } from "./i18n.tsx";
 import React, { useEffect, useState } from "react";
 import { cx } from "./core.ts";
@@ -149,7 +149,7 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
             <p className="mt-4 text-[13px] text-muted">{__WHOP__ ? "5 jours d'essai gratuit sans carte · 39,99 € une seule fois, accès à vie" : "Gratuit"} · Sans installation · Fonctionne sur ordinateur, tablette et téléphone</p>
           </div>
           <div className="stage3d relative mx-auto w-full max-w-[640px] pb-10 lg:pb-0" aria-label="Aperçu de l'application">
-            <Cube3D size={60} className="absolute -top-6 right-2 z-10 hidden sm:block" /><Coin3D size={70} className="absolute bottom-16 -left-9 z-10 hidden sm:block" /><Star3D size={44} className="absolute -left-4 -top-4 z-10 hidden sm:block" />
+            <Cube3D size={60} className="absolute -top-6 right-2 z-10 hidden sm:block" /><Star3D size={44} className="absolute -left-4 -top-4 z-10 hidden sm:block" />
             <figure className="inked tilt3d overflow-hidden rounded-[22px] bg-panel">
               <div className="flex items-center gap-1.5 border-b-2 border-fg/80 bg-sunken px-3 py-2" aria-hidden><span className="h-2.5 w-2.5 rounded-full bg-bad" /><span className="h-2.5 w-2.5 rounded-full bg-warn" /><span className="h-2.5 w-2.5 rounded-full bg-ok" /><span className="ml-3 truncate font-mono text-[11px] text-muted">kardo / tableau de bord</span></div>
               <Shot src="dashboard-desktop.jpg" alt="Capture du tableau de bord de Kardo avec des données d'exemple" w={1280} h={800} eager />
@@ -157,8 +157,10 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
             <figure className="inked absolute -bottom-2 -right-2 w-[34%] max-w-[190px] rotate-[3deg] overflow-hidden rounded-[22px] bg-panel sm:-right-6">
               <Shot src="focus-mobile.jpg" alt="Capture du minuteur de focus sur téléphone" w={390} h={844} eager />
             </figure>
-            <span className="sticker absolute -left-3 top-8 hidden rounded-xl border-2 border-fg bg-pink px-3 py-1.5 text-xs font-bold text-white shadow-[3px_3px_0_0_rgb(var(--ink))] sm:block" aria-hidden>Synchronisé ✓</span>
-            <figcaption className="mt-3 max-w-[62%] text-left text-[12px] text-muted">Vraies captures de l'application, avec des données d'exemple.</figcaption>
+            <Mascot className="fl3d pointer-events-none absolute -bottom-10 -left-4 z-20 w-[36%] max-w-[250px] drop-shadow-[0_10px_14px_rgba(24,22,46,.25)] sm:-left-12" />
+            <span className="sticker absolute -left-6 bottom-[52%] z-30 hidden max-w-[150px] -rotate-6 rounded-2xl border-2 border-fg bg-hi px-3 py-1.5 text-[12px] font-bold leading-tight text-[rgb(24_22_46)] shadow-[3px_3px_0_0_rgb(var(--ink))] sm:block" aria-hidden>Salut, moi c'est Kardo !</span>
+            <span className="sticker absolute -right-3 top-8 hidden rounded-xl border-2 border-fg bg-pink px-3 py-1.5 text-xs font-bold text-white shadow-[3px_3px_0_0_rgb(var(--ink))] sm:block" aria-hidden>Synchronisé ✓</span>
+            <figcaption className="mt-3 max-w-[62%] pl-[34%] text-left text-[12px] text-muted">Vraies captures de l'application, avec des données d'exemple.</figcaption>
           </div>
         </section>
 
@@ -332,7 +334,8 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
 
         {/* ---------------------------------------------------------------- Appel final */}
         <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <div className="inked flex flex-col items-start gap-5 rounded-[26px] bg-accent p-8 text-onaccent sm:flex-row sm:items-center sm:justify-between sm:p-10">
+          <div className="inked relative flex flex-col items-start gap-5 rounded-[26px] bg-accent p-8 text-onaccent sm:flex-row sm:items-center sm:justify-between sm:p-10">
+            <Mascot className="pointer-events-none absolute -top-24 right-6 hidden w-36 drop-shadow-[0_8px_10px_rgba(24,22,46,.3)] sm:block lg:right-[26%]" />
             <div><h2 className="font-display text-[28px] font-extrabold tracking-tight sm:text-[34px]">Prêt à mettre de l'ordre dans ton semestre ?</h2><p className="mt-2 opacity-90">{__WHOP__ ? "Crée ton compte en une minute et profite de 5 jours d'essai gratuit, sans carte." : "Crée ton compte en une minute. C'est gratuit."}</p></div>
             <button onClick={start} className="press shrink-0 rounded-xl border-2 border-fg bg-hi px-6 py-3 text-[15px] font-bold text-[rgb(24_22_46)] shadow-[3px_3px_0_0_rgb(var(--ink))]">{signedIn ? "Ouvrir mon espace" : (__WHOP__ ? "Essayer 5 jours gratuitement" : "Commencer gratuitement")}</button>
           </div>
