@@ -15,9 +15,12 @@
     "test:e2e:features": "node tests/e2e-features.mjs",
     "test:e2e:support": "node --experimental-strip-types tests/e2e-support.ts"
   },
-  "engines": { "node": ">=22.6" },
+  "engines": {
+    "node": ">=22.6"
+  },
   "dependencies": {
     "@supabase/supabase-js": "2.57.4",
+    "framer-motion": "^15.0.3",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },
