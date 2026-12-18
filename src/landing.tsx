@@ -8,7 +8,8 @@ import { Logo } from "./auth.tsx";
 import { BorderBeam, ShimmerButton } from "./ui/index.ts";
 import { Illus, type IllusName } from "./illus.tsx";
 import { PlannerDemo } from "./landingDemo.tsx";
-import { REVIEWS } from "./reviews.ts";
+import { REVIEWS, type Review } from "./reviews.ts";
+import { publicReviews } from "./reviewsApi.ts";
 import { PLANS, TRIAL_DAYS } from "./billing.tsx";
 import { BASE, supabase } from "./supabase.ts";
 import type { Route } from "./router.ts";
@@ -141,6 +142,9 @@ function AutoVideo({ src, poster, label }: { src: string; poster: string; label:
 
 export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
   const [tab, setTab] = useState(0);
+  const [remoteReviews, setRemoteReviews] = useState<Review[]>([]);
+  useEffect(() => { if (supabase) publicReviews(supabase).then((l) => setRemoteReviews(l.map((r) => ({ name: r.name, school: r.school ?? "", text: r.text })))).catch(() => {}); }, []);
+  const allReviews = [...REVIEWS, ...remoteReviews];
   const tabs: [string, string, string][] = [["Tableau de bord", "dashboard-desktop.jpg", "Le tableau de bord avec les tâches du jour, le focus, le sommeil, la charge de la semaine et le ménage du jour"], ["Planning", "planning-desktop.jpg", "Le planning de la journée avec les cours et les blocs de travail placés automatiquement"], ["Focus", "focus-desktop.jpg", "Le minuteur de focus et le temps par matière"], ["Budget", "budget-desktop.jpg", "Le budget du mois avec dépenses par jour, récurrentes et plafonds"]];
   useEffect(() => { document.title = "Kardo — Tes études, ton organisation, un seul espace"; }, []);
   const bar = useRef<HTMLDivElement>(null);
@@ -317,10 +321,10 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
           </div>
         </section>
 
-        {REVIEWS.length > 0 && (
+        {allReviews.length > 0 && (
           <section id="avis" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6" aria-labelledby="av-title">
             <h2 id="av-title" className="sec-h font-display font-extrabold">Ce qu'en disent les étudiants</h2>
-            <ul className="mt-8 grid gap-6 md:grid-cols-3">{REVIEWS.map((r, i) => (<li key={r.name + i} className="inked rounded-[22px] bg-panel p-6" style={{ transform: `rotate(${[-1, .8, -.6][i % 3]}deg)` }}>
+            <ul className="mt-8 grid gap-6 md:grid-cols-3">{allReviews.map((r, i) => (<li key={r.name + i} className="inked rounded-[22px] bg-panel p-6" style={{ transform: `rotate(${[-1, .8, -.6][i % 3]}deg)` }}>
               <p className="text-[15px] leading-relaxed">« {r.text} »</p><p className="mt-4 font-display text-[15px] font-bold">{r.name}</p><p className="text-[12px] text-muted">{r.school}</p></li>))}</ul>
           </section>)}
 
