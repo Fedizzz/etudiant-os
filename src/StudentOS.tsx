@@ -1,4 +1,4 @@
-import { LogoMark } from "./decor.tsx";
+import { LogoMark, Mascot } from "./decor.tsx";
 import { createPortal } from "react-dom";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -12,7 +12,7 @@ import { DEFAULT_MEALS, fmtCountdown, liveStatus, debtRemaining, PET_KINDS, REST
 import type { Debt } from "./core.ts";
 import { DAY_WORDS, dayOf, pageGeometry, parseGrid } from "./timetable.ts";
 import { parseIcs, normalizeFeedUrl, isFeedUrl } from "./ical.ts";
-import { AnimatePresence, motion, useDragControls, useReducedMotion } from "framer-motion";
+import { AnimatePresence, animate, motion, useDragControls, useReducedMotion } from "framer-motion";
 import { GRADE_SCALES, LETTER_GRADES, courseResult, courseStats, fmtGrade, gradeScaleOf, parseGradeInput, passInternal, BACKUP_KEY, CORRUPT_KEY, DAYS, DAYS_LONG, OVERDUE_SPREAD, STORAGE_KEY, addDays, bedtimeOptions, blank, budgetStats, choreAssignee, choreHistory, choreScheduledOn, choreStepsDone, choreDoneLate, choreSlotEnd, freeStart, setOnTimeMode, todoDoneLate, taskDoneLate, habitDoneLate, habitTimePassed, nowMinutes, NO_DEADLINE, cx, daysBetween, fmtDate, fmtDur, focusStats, iso, isoWeek, lastNDays, loadState, money, monthKey, norm, onTimeGuess, onTimeStats, taskOnTimeStats, choreOnTimeStats, HABIT_CATS, habitOn, habitStats, habitStepsDone, habitStreak, todoOnTimeStats, TODO_KINDS, activeDays, withoutShared, xpOf, levelOf, globalStreak, LEVELS, applyReceiptToGroceries, pad, pantryItems, parseAmount, parseISO, parseReceipt, parseReceiptItems, receiptFingerprint, phaseSeconds, planFor, planRange, reducer, seed, sleepMinutes, sleepStats, timerLeft, toHHMM, toMin, todayISO, uid, validateState, weekday } from "./core.ts";
 import type { Action, Aisle, PlanEvent, Chore, Habit, HabitCat, Todo, TodoKind, AppState, Block, Budget, Course, DayPlan, Expense, ExpenseCat, GroceryTemplate, ID, Phase, PomodoroCfg, Priority, ReceiptItem, ReceiptResult, Recurrence, EventRecurrence, CalFeed, FeedEvent, SettingsState, SleepLog, Step, Task, TaskKind, TaskStatus, TemplateItem, ViewKey } from "./core.ts";
 import type { AppEnv } from "./env.ts";
@@ -356,7 +356,10 @@ export const Pill: React.FC<{ tone?: "ok" | "warn" | "bad" | "info" | "muted"; c
 );
 export const Empty: React.FC<{ icon: React.ReactNode; title: string; hint: string; action?: React.ReactNode }> = ({ icon, title, hint, action }) => (
   <div className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-line px-6 py-10 text-center">
-    <div className="sticker grid h-12 w-12 place-items-center rounded-2xl border-2 border-fg bg-hi text-[rgb(24_22_46)]">{icon}</div>
+    <div className="relative">
+      <Mascot className="fl3d-c w-[72px] drop-shadow-[0_6px_6px_rgba(24,22,46,.22)]" alt="" />
+      <div className="sticker absolute -bottom-1 -right-3 grid h-8 w-8 place-items-center rounded-xl border-2 border-fg bg-hi text-[rgb(24_22_46)] shadow-[2px_2px_0_0_rgb(var(--ink))]">{icon}</div>
+    </div>
     <p className="font-display text-base font-bold text-fg">{title}</p>
     <p className="max-w-xs text-xs text-muted">{hint}</p>{action}
   </div>
@@ -366,10 +369,26 @@ export const finePointer = (): boolean => { try { return window.matchMedia("(hov
 export const Kbd: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <kbd className="kbd-hint rounded border border-line bg-sunken px-1.5 py-px font-mono text-[10px] text-muted">{children}</kbd>
 );
+/** Chiffre qui monte jusqu'à sa valeur à l'apparition (seulement pour un nombre simple, avec « € » ou « % » éventuel) ; sinon texte tel quel. */
+const NUM_RE = /^(-?\d[\d\s\u00a0\u202f]*(?:,\d+)?)([\s\u00a0\u202f]*(?:€|%|\$|£|CHF|DT|MAD|FCFA))?$/;
+const CountText: React.FC<{ value: string }> = ({ value }) => {
+  const reduce = useReducedMotion(), m = NUM_RE.exec(value);
+  const [txt, setTxt] = useState(value);
+  useEffect(() => {
+    setTxt(value);
+    if (reduce || !m) return;
+    const target = parseFloat(m[1].replace(/[\s\u00a0\u202f]/g, "").replace(",", ".")), dec = m[1].includes(",") ? m[1].split(",")[1].length : 0;
+    if (!isFinite(target) || Math.abs(target) < 2) return;
+    const fmt = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    const c = animate(0, target, { duration: 0.8, ease: "easeOut", onUpdate: (v) => setTxt(fmt.format(v) + (m[2] ?? "")), onComplete: () => setTxt(value) });
+    return () => c.stop();
+  }, [value, reduce]);
+  return <>{txt}</>;
+};
 export const Stat: React.FC<{ label: string; value: string; sub?: string; tone?: "ok" | "warn" | "bad" }> = ({ label, value, sub, tone }) => (
   <div className={cx("inked lift h-full min-w-0 rounded-[20px] p-4", `tint-${(label.length % 6) + 1}`, label.length % 2 ? "tilt-l" : "tilt-r")}>
     <p className="font-mono text-[11px] font-semibold uppercase tracking-[.12em] text-muted">{label}</p>
-    <p key={value} className={cx("bump mt-1 font-display text-[22px] leading-tight min-[400px]:text-[26px] lg:text-[28px] font-extrabold tabular-nums tracking-tight", tone === "ok" ? "text-ok" : tone === "warn" ? "text-warn" : tone === "bad" ? "text-bad" : "text-fg")}>{value}</p>
+    <p key={value} className={cx("bump mt-1 font-display text-[22px] leading-tight min-[400px]:text-[26px] lg:text-[28px] font-extrabold tabular-nums tracking-tight", tone === "ok" ? "text-ok" : tone === "warn" ? "text-warn" : tone === "bad" ? "text-bad" : "text-fg")}><CountText value={value} /></p>
     {sub && <p className="mt-0.5 truncate text-xs text-muted">{sub}</p>}
   </div>
 );
