@@ -360,8 +360,10 @@ export const Empty: React.FC<{ icon: React.ReactNode; title: string; hint: strin
     <p className="max-w-xs text-xs text-muted">{hint}</p>{action}
   </div>
 );
+/** Vrai sur ordinateur (souris + clavier) ; faux sur téléphone et tablette tactile : on n'y montre aucun raccourci clavier. */
+export const finePointer = (): boolean => { try { return window.matchMedia("(hover: hover) and (pointer: fine)").matches; } catch { return true; } };
 export const Kbd: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <kbd className="rounded border border-line bg-sunken px-1.5 py-px font-mono text-[10px] text-muted">{children}</kbd>
+  <kbd className="kbd-hint rounded border border-line bg-sunken px-1.5 py-px font-mono text-[10px] text-muted">{children}</kbd>
 );
 export const Stat: React.FC<{ label: string; value: string; sub?: string; tone?: "ok" | "warn" | "bad" }> = ({ label, value, sub, tone }) => (
   <div className={cx("inked lift h-full min-w-0 rounded-[20px] p-4", `tint-${(label.length % 6) + 1}`, label.length % 2 ? "tilt-l" : "tilt-r")}>
@@ -2808,7 +2810,7 @@ const Focus: React.FC = () => {
             <Btn onClick={() => setZen(true)}><Maximize size={15} />Mode focus plein écran</Btn>
             <Btn onClick={toggleMini} aria-pressed={mini} data-testid="mini-detach" title="Garde le minuteur dans une petite fenêtre toujours visible, par-dessus vos autres applications">{mini ? "✕ Fermer le mini minuteur" : "⧉ Détacher en mini"}</Btn>
           </div>
-          <p className="text-xs text-muted"><Kbd>Espace</Kbd> démarrer / pause</p>
+          <p className="kbd-hint text-xs text-muted"><Kbd>Espace</Kbd> démarrer / pause</p>
           <Field label="Tâche en cours" htmlFor="pomo-task" className="w-full max-w-sm">
             <Select id="pomo-task" value={t.taskId ?? ""} onChange={(e) => dispatch({ type: "timer/task", taskId: e.target.value || null })}>
               <option value="">Sans tâche</option>{state.tasks.filter((x) => x.status !== "done").map((x) => <option key={x.id} value={x.id}>{x.title}{courseOf(x.courseId) ? ` · ${courseOf(x.courseId)!.code || courseOf(x.courseId)!.name}` : ""}</option>)}</Select>
@@ -4415,7 +4417,7 @@ const Personalize: React.FC = () => {
             return (<button key={n.key} onClick={() => set({ hiddenViews: on ? [...s.hiddenViews, n.key] : s.hiddenViews.filter((x) => x !== n.key) })}
               className={cx("inline-flex items-center gap-1.5 rounded-full border-2 px-2.5 py-1 text-xs font-semibold transition", on ? "border-fg bg-hi/60" : "border-line text-muted line-through")}><n.icon size={13} />{n.label}</button>);
           })}</div>
-          <p className="mt-2 text-[11px] text-muted">Les modules masqués restent accessibles avec la recherche (Ctrl K).</p>
+          <p className="mt-2 text-[11px] text-muted">Les modules masqués restent accessibles avec la recherche{finePointer() ? " (Ctrl K)" : ""}.</p>
         </div>
         <div className="min-w-0">
           <p className="mb-2 text-[11px] font-semibold uppercase tracking-[.12em] text-muted">Dépenses rapides</p>
@@ -4996,7 +4998,7 @@ export default function StudentOS({ state: ownState, dispatch: ownDispatch, env,
     { id: "sleep", group: "Actions", label: "Enregistrer une nuit", keywords: "sommeil", icon: <BedDouble size={14} />, run: () => focusField("sleep", "sl-bed") },
     { id: "export", group: "Actions", label: "Exporter mes données (JSON)", keywords: "sauvegarde backup", icon: <Download size={14} />, run: () => setView("settings") },
     { id: "theme", group: "Actions", label: "Basculer clair / sombre", hint: "T", icon: isDark ? <Sun size={14} /> : <Moon size={14} />, run: toggleTheme },
-    { id: "help", group: "Actions", label: "Raccourcis clavier", hint: "?", icon: <Keyboard size={14} />, run: () => setHelp(true) },
+    ...(finePointer() ? [{ id: "help", group: "Actions", label: "Raccourcis clavier", hint: "?", icon: <Keyboard size={14} />, run: () => setHelp(true) }] : []),
     ...NAV.map((n) => ({ id: `page-${n.key}`, group: "Pages", label: n.label, keywords: "aller page", hint: n.short, icon: <n.icon size={14} />, run: () => setView(n.key) })),
     ...state.tasks.map((t) => ({ id: `task-${t.id}`, group: "Tâches", label: t.title, keywords: `${state.courses.find((c) => c.id === t.courseId)?.name ?? ""} ${t.kind} ${t.status === "done" ? "terminé" : ""}`,
       icon: t.status === "done" ? <Check size={14} /> : <ListChecks size={14} />, hint: t.status === "done" || t.deadline === NO_DEADLINE ? undefined : fmtDate(t.deadline), run: () => setEditTask(t.id) })),
@@ -5040,7 +5042,7 @@ export default function StudentOS({ state: ownState, dispatch: ownDispatch, env,
           </nav>
           <div className="mt-auto flex flex-col gap-2">
             <div className="inked hidden rounded-2xl bg-panel p-3 lg:block"><p className="mb-1.5 text-[11px] uppercase tracking-wider text-muted">Charge du jour</p><LoadMeter load={plan.load} level={plan.level} /></div>
-            <button onClick={() => setPalette(true)} aria-label="Rechercher" className="flex items-center justify-center gap-2 lg:justify-start rounded-xl border border-line bg-panel px-2.5 py-1.5 text-xs text-muted hover:text-fg"><Search size={13} /><span className="hidden flex-1 text-left lg:inline">Rechercher</span><span className="hidden lg:inline"><Kbd>Ctrl K</Kbd></span></button>
+            <button onClick={() => setPalette(true)} aria-label="Rechercher" className="flex items-center justify-center gap-2 lg:justify-start rounded-xl border border-line bg-panel px-2.5 py-1.5 text-xs text-muted hover:text-fg"><Search size={13} /><span className="hidden flex-1 text-left lg:inline">Rechercher</span><span className="kbd-hint hidden lg:inline"><Kbd>Ctrl K</Kbd></span></button>
             {menuExtra && <div className="hidden lg:block">{menuExtra}</div>}
           </div>
         </aside>
@@ -5051,7 +5053,7 @@ export default function StudentOS({ state: ownState, dispatch: ownDispatch, env,
                 <h1 className="truncate pb-0.5 font-display text-[18px] min-[400px]:text-[20px] sm:text-[26px] font-extrabold leading-tight tracking-tight"><span key={override?.key ?? view} className="marker">{override?.title ?? current.label}<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h1></div>
               {headerExtra}
               <span className="hidden lg:inline-flex"><Pill tone={levelTone(plan.level)}>Journée {plan.level}</Pill></span>
-              <Btn variant="ghost" size="sm" className="hidden lg:inline-flex" onClick={() => setHelp(true)} aria-label="Raccourcis"><Keyboard size={15} /></Btn>
+              <Btn variant="ghost" size="sm" className="kbd-hint hidden lg:inline-flex" onClick={() => setHelp(true)} aria-label="Raccourcis"><Keyboard size={15} /></Btn>
               <span className="mr-auto flex items-center gap-1.5 sm:mr-0"><StreakChip /></span>
               <LangSwitch className="px-1.5 sm:px-2" />
               <Btn variant="ghost" size="sm" onClick={toggleTheme} aria-label="Changer de thème" className="hidden sm:inline-flex">{isDark ? <Sun size={15} /> : <Moon size={15} />}</Btn>
