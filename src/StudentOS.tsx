@@ -12,7 +12,7 @@ import { DEFAULT_MEALS, fmtCountdown, liveStatus, debtRemaining, PET_KINDS, REST
 import type { Debt } from "./core.ts";
 import { DAY_WORDS, dayOf, pageGeometry, parseGrid } from "./timetable.ts";
 import { parseIcs, normalizeFeedUrl, isFeedUrl } from "./ical.ts";
-import { courseResult, courseStats, BACKUP_KEY, CORRUPT_KEY, DAYS, DAYS_LONG, OVERDUE_SPREAD, STORAGE_KEY, addDays, bedtimeOptions, blank, budgetStats, choreAssignee, choreHistory, choreScheduledOn, choreStepsDone, choreDoneLate, choreSlotEnd, freeStart, setOnTimeMode, todoDoneLate, taskDoneLate, habitDoneLate, habitTimePassed, nowMinutes, NO_DEADLINE, cx, daysBetween, fmtDate, fmtDur, focusStats, iso, isoWeek, lastNDays, loadState, money, monthKey, norm, onTimeGuess, onTimeStats, taskOnTimeStats, choreOnTimeStats, HABIT_CATS, habitOn, habitStats, habitStepsDone, habitStreak, todoOnTimeStats, TODO_KINDS, activeDays, withoutShared, xpOf, levelOf, globalStreak, LEVELS, applyReceiptToGroceries, pad, pantryItems, parseAmount, parseISO, parseReceipt, parseReceiptItems, receiptFingerprint, phaseSeconds, planFor, planRange, reducer, seed, sleepMinutes, sleepStats, timerLeft, toHHMM, toMin, todayISO, uid, validateState, weekday } from "./core.ts";
+import { GRADE_SCALES, LETTER_GRADES, courseResult, courseStats, fmtGrade, gradeScaleOf, parseGradeInput, passInternal, BACKUP_KEY, CORRUPT_KEY, DAYS, DAYS_LONG, OVERDUE_SPREAD, STORAGE_KEY, addDays, bedtimeOptions, blank, budgetStats, choreAssignee, choreHistory, choreScheduledOn, choreStepsDone, choreDoneLate, choreSlotEnd, freeStart, setOnTimeMode, todoDoneLate, taskDoneLate, habitDoneLate, habitTimePassed, nowMinutes, NO_DEADLINE, cx, daysBetween, fmtDate, fmtDur, focusStats, iso, isoWeek, lastNDays, loadState, money, monthKey, norm, onTimeGuess, onTimeStats, taskOnTimeStats, choreOnTimeStats, HABIT_CATS, habitOn, habitStats, habitStepsDone, habitStreak, todoOnTimeStats, TODO_KINDS, activeDays, withoutShared, xpOf, levelOf, globalStreak, LEVELS, applyReceiptToGroceries, pad, pantryItems, parseAmount, parseISO, parseReceipt, parseReceiptItems, receiptFingerprint, phaseSeconds, planFor, planRange, reducer, seed, sleepMinutes, sleepStats, timerLeft, toHHMM, toMin, todayISO, uid, validateState, weekday } from "./core.ts";
 import type { Action, Aisle, PlanEvent, Chore, Habit, HabitCat, Todo, TodoKind, AppState, Block, Budget, Course, DayPlan, Expense, ExpenseCat, GroceryTemplate, ID, Phase, PomodoroCfg, Priority, ReceiptItem, ReceiptResult, Recurrence, EventRecurrence, CalFeed, FeedEvent, SettingsState, SleepLog, Step, Task, TaskKind, TaskStatus, TemplateItem, ViewKey } from "./core.ts";
 import type { AppEnv } from "./env.ts";
 import { LangSwitch } from "./i18n.tsx";
@@ -2430,6 +2430,7 @@ const Academic: React.FC<{ openNewTask: () => void }> = ({ openNewTask }) => {
   const [filter, setFilter] = useState<string>("");
   const [dragId, setDragId] = useState<ID | null>(null);
   const [courseForm, setCourseForm] = useState({ name: "", code: "", coef: 1 });
+  const gscale = gradeScaleOf(state.settings.gradeScale), passMark = passInternal(gscale);
   const [gradeOpen, setGradeOpen] = useState<string | null>(null);
   const [gForm, setGForm] = useState({ label: "", score: "", weight: "100" });
   const today = todayISO();
@@ -2501,11 +2502,11 @@ const Academic: React.FC<{ openNewTask: () => void }> = ({ openNewTask }) => {
       {!state.tasks.length && <Empty icon={<GraduationCap size={18} />} title="Aucune tâche pour l'instant" hint="Ajoutez vos devoirs, examens et projets : ils seront répartis automatiquement dans votre planning." action={<Btn variant="primary" onClick={openNewTask}><Plus size={14} />Première tâche</Btn>} />}
       <ExamsCard />
       <Card title="Modules" action={<span className="font-mono text-xs text-muted">{state.courses.length}</span>}>
-        {state.courses.some((c) => courseResult(c) === "failed") && <p className="mb-2 rounded-xl bg-sunken p-2.5 text-[12px] text-muted">Un module non validé reste dans ta liste. Appuie sur « Repasser » pour repartir sur une nouvelle tentative : tes tâches, tes créneaux et le résultat précédent sont conservés.</p>}
+        {state.courses.some((c) => courseResult(c, passMark) === "failed") && <p className="mb-2 rounded-xl bg-sunken p-2.5 text-[12px] text-muted">Un module non validé reste dans ta liste. Appuie sur « Repasser » pour repartir sur une nouvelle tentative : tes tâches, tes créneaux et le résultat précédent sont conservés.</p>}
         {state.courses.length ? (
           <ul className="flex flex-col divide-y divide-line text-[13px]">
             {state.courses.map((c) => { const open = state.tasks.filter((t) => t.courseId === c.id && t.status !== "done").length; const slots = state.classes.filter((x) => x.courseId === c.id).length;
-              const avg = courseStats(c).avg, res = courseResult(c), f1 = (n: number | null) => (n === null ? "—" : n.toFixed(1).replace(".", ","));
+              const avg = courseStats(c).avg, res = courseResult(c, passMark), f1 = (n: number | null) => fmtGrade(gscale, n);
               const retake = () => { const prev = { grades: c.grades, attempt: c.attempt, history: c.history }; dispatch({ type: "course/retake", id: c.id, date: today });
                 toast(`« ${c.name} » : tentative ${(c.attempt ?? 1) + 1}. Tâches et créneaux conservés, ancien résultat gardé dans l'historique.`, "ok", { label: "Annuler", run: () => dispatch({ type: "course/update", id: c.id, patch: prev }) }); };
               return (
@@ -2521,17 +2522,19 @@ const Academic: React.FC<{ openNewTask: () => void }> = ({ openNewTask }) => {
                 {c.grades.length > 0 && <Btn size="sm" variant={res === "failed" ? "primary" : "ghost"} aria-label={`Repasser ${c.name}`} onClick={retake}><RotateCcw size={12} />Repasser</Btn>}
                 <Btn size="sm" variant="danger" aria-label={`Supprimer ${c.name}`} onClick={() => undoable({ type: "course/remove", id: c.id }, `Module « ${c.name} » supprimé (créneaux inclus)`)}><Trash2 size={12} /></Btn>
                 {gradeOpen === c.id && <div className="basis-full rounded-xl bg-sunken p-3 pl-5">
-                  {c.grades.map((g) => <div key={g.id} className="flex items-center gap-2 py-1 text-[12px]"><span className="min-w-0 flex-1 truncate">{g.label || "Note"}</span><span className="font-mono">{f1(g.score)}/20</span><span className="text-muted">{`poids ${g.weight} %`}</span>
+                  {c.grades.map((g) => <div key={g.id} className="flex items-center gap-2 py-1 text-[12px]"><span className="min-w-0 flex-1 truncate">{g.label || "Note"}</span><span className="font-mono">{f1(g.score)}</span><span className="text-muted">{`poids ${g.weight} %`}</span>
                     <Btn size="sm" variant="danger" aria-label={`Supprimer la note ${g.label}`} onClick={() => dispatch({ type: "course/update", id: c.id, patch: { grades: c.grades.filter((x) => x.id !== g.id) } })}><Trash2 size={11} /></Btn></div>)}
-                  <form className="mt-2 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); const sc = parseFloat(gForm.score.replace(",", ".")), w = parseFloat(gForm.weight.replace(",", "."));
-                    if (!isFinite(sc) || sc < 0 || sc > 20) { toast("La note doit être entre 0 et 20.", "bad"); return; } if (!isFinite(w) || w <= 0) { toast("Le poids doit être supérieur à 0.", "bad"); return; }
+                  <form className="mt-2 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); const sc = parseGradeInput(gscale, gForm.score), w = parseFloat(gForm.weight.replace(",", "."));
+                    if (sc === null) { toast(gscale.letters ? "Choisis une lettre." : `La note doit être entre ${gscale.min} et ${gscale.max}.`, "bad"); return; } if (!isFinite(w) || w <= 0) { toast("Le poids doit être supérieur à 0.", "bad"); return; }
                     dispatch({ type: "course/update", id: c.id, patch: { grades: [...c.grades, { id: uid(), label: gForm.label.trim() || "Note", score: sc, weight: w }] } }); setGForm({ label: "", score: "", weight: "100" }); }}>
                     <Input aria-label="Intitulé de la note" placeholder="Partiel, TP…" className="min-w-[7rem] flex-1" value={gForm.label} onChange={(e) => setGForm({ ...gForm, label: e.target.value })} />
-                    <Input aria-label="Note sur 20" placeholder="Note /20" inputMode="decimal" className="w-24" value={gForm.score} onChange={(e) => setGForm({ ...gForm, score: e.target.value })} />
+                    {gscale.letters
+                      ? <Select aria-label="Note (lettre)" className="w-24" value={gForm.score} onChange={(e) => setGForm({ ...gForm, score: e.target.value })}><option value="">Lettre</option>{LETTER_GRADES.map((x) => <option key={x.l} value={x.l}>{x.l}</option>)}</Select>
+                      : <Input aria-label="Note" placeholder={gscale.inverted ? "Note (1 = meilleure)" : `Note /${gscale.max}`} inputMode="decimal" className="w-28" value={gForm.score} onChange={(e) => setGForm({ ...gForm, score: e.target.value })} />}
                     <Input aria-label="Poids en pourcentage" placeholder="Poids %" inputMode="decimal" className="w-24" value={gForm.weight} onChange={(e) => setGForm({ ...gForm, weight: e.target.value })} />
                     <Btn type="submit" size="sm"><Plus size={12} />Ajouter</Btn>
                   </form></div>}
-                {!!c.history?.length && <p className="basis-full pl-5 text-[11px] text-muted">{c.history.map((h) => `Tentative ${h.attempt} : ${f1(h.avg)}/20 (${fmtDate(h.date)})`).join(" · ")}</p>}
+                {!!c.history?.length && <p className="basis-full pl-5 text-[11px] text-muted">{c.history.map((h) => `Tentative ${h.attempt} : ${f1(h.avg)} (${fmtDate(h.date)})`).join(" · ")}</p>}
               </li>); })}
           </ul>
         ) : <p className="py-4 text-center text-xs text-muted">Ajoutez vos modules pour les relier à vos tâches et à votre emploi du temps.</p>}
@@ -4590,6 +4593,7 @@ const SettingsView: React.FC = () => {
             ? <>Ancienne liste de colocataires : {s.roommates.join(", ")}. <button type="button" className="font-semibold underline" onClick={() => set({ roommates: [] })}>La retirer</button> · Le ménage partagé se fait maintenant dans Colocation.</>
             : "Colocataires : le ménage, les courses et les dépenses se partagent dans l'onglet Colocation."}</div>
           <Field label="Devise" htmlFor="st-cur"><Select id="st-cur" value={s.currency} onChange={(e) => set({ currency: e.target.value })}>{["€", "$", "£", "CHF", "DT", "MAD", "FCFA"].map((c) => <option key={c} value={c}>{c}</option>)}</Select></Field>
+          <Field label="Système de notation" htmlFor="st-gscale" className="col-span-2"><Select id="st-gscale" value={s.gradeScale ?? "20"} onChange={(e) => set({ gradeScale: e.target.value === "20" ? undefined : e.target.value })}>{GRADE_SCALES.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}</Select><span className="text-[11px] text-muted">Tes notes déjà saisies sont converties automatiquement.</span></Field>
           <Field label="« À l'heure » compté selon" htmlFor="st-ontime" className="col-span-2">
             <Select id="st-ontime" value={s.onTimeMode ?? "time"} onChange={(e) => dispatch({ type: "settings", patch: { onTimeMode: e.target.value === "day" ? "day" : undefined } })}>
               <option value="time">L'heure du créneau (en retard dès que l'heure est passée)</option>
@@ -4688,8 +4692,8 @@ function useReminders(state: AppState, toast: (t: string, tone?: "ok" | "info" |
 // ---------------------------------------------------------------- Premier lancement
 const Onboarding: React.FC<{ onDone: (s: AppState) => void }> = ({ onDone }) => {
   const { env } = useStore();
-  const [f, setF] = useState({ name: env.account?.displayName ?? "", budget: "600", wake: "07:30", bed: "23:30", sleepGoal: 8 });
-  const settings = (): Partial<SettingsState> => ({ name: f.name.trim() || "Moi", roommates: [], wakeDefault: f.wake, bedDefault: f.bed, sleepGoal: f.sleepGoal });
+  const [f, setF] = useState({ name: env.account?.displayName ?? "", budget: "600", wake: "07:30", bed: "23:30", sleepGoal: 8, scale: "20" });
+  const settings = (): Partial<SettingsState> => ({ name: f.name.trim() || "Moi", roommates: [], wakeDefault: f.wake, bedDefault: f.bed, sleepGoal: f.sleepGoal, ...(f.scale !== "20" ? { gradeScale: f.scale } : {}) });
   const start = (e: React.FormEvent) => { e.preventDefault(); onDone(blank({ ...settings(), tutorialDone: false }, parseAmount(f.budget) || 600)); };
   const demo = () => { const s = seed(); onDone({ ...s, settings: { ...s.settings, onboarded: true, tutorialDone: false } }); };
   return (
@@ -4703,6 +4707,7 @@ const Onboarding: React.FC<{ onDone: (s: AppState) => void }> = ({ onDone }) => 
           <Field label="Sommeil visé (h)" htmlFor="ob-sleep"><Input id="ob-sleep" type="number" min={5} max={11} step={0.5} value={f.sleepGoal} onChange={(e) => setF({ ...f, sleepGoal: Number(e.target.value) })} /></Field>
           <Field label="Réveil habituel" htmlFor="ob-wake"><Input id="ob-wake" type="time" value={f.wake} onChange={(e) => setF({ ...f, wake: e.target.value })} /></Field>
           <Field label="Coucher habituel" htmlFor="ob-bed"><Input id="ob-bed" type="time" value={f.bed} onChange={(e) => setF({ ...f, bed: e.target.value })} /></Field>
+          <Field label="Système de notation de ton école" htmlFor="ob-scale" className="col-span-2"><Select id="ob-scale" value={f.scale} onChange={(e) => setF({ ...f, scale: e.target.value })}>{GRADE_SCALES.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}</Select></Field>
           <Btn type="submit" variant="primary" className="col-span-2 h-11 text-sm">Créer mon espace</Btn>
           <p className="col-span-2 text-center text-xs text-muted">Envie de voir l'application remplie d'abord ? <button type="button" onClick={demo} className="font-medium text-accent hover:underline">Explorer avec des données d'exemple</button></p>
         </form>

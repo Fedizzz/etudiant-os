@@ -361,3 +361,31 @@ test("module non validé : on le repasse, les notes passent dans l'historique et
   const v = validateState(JSON.parse(JSON.stringify(again)));                           // la sauvegarde conserve tentative et historique
   assert.ok(v.ok && v.state.courses[0].attempt === 3 && v.state.courses[0].history?.length === 2);
 });
+
+test("systèmes de notation : conversion, seuil, lettres et sauvegarde du réglage", () => {
+  const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ≠ ${b}`);
+  for (const sc of C.GRADE_SCALES) { near(C.fromInternal(sc, C.toInternal(sc, sc.pass)), sc.pass); }
+  near(C.toInternal(C.gradeScaleOf("10"), 7.5), 15);
+  near(C.toInternal(C.gradeScaleOf("100"), 80), 16);
+  near(C.passInternal(C.gradeScaleOf("10")), 10);
+  near(C.passInternal(C.gradeScaleOf("uk")), 8);        // 40 % = 8/20
+  near(C.passInternal(C.gradeScaleOf("30")), 12);       // 18/30
+  near(C.toInternal(C.gradeScaleOf("de"), 1), 20);      // 1,0 = meilleure note
+  near(C.toInternal(C.gradeScaleOf("de"), 4), 5);
+  near(C.passInternal(C.gradeScaleOf("de")), 5);
+  near(C.passInternal(C.gradeScaleOf("4")), 10);
+  assert.equal(C.parseGradeInput(C.gradeScaleOf("10"), "11"), null);
+  assert.equal(C.parseGradeInput(C.gradeScaleOf("10"), "7,5"), 15);
+  assert.equal(C.parseGradeInput(C.gradeScaleOf("letters"), "b"), 17);
+  assert.equal(C.parseGradeInput(C.gradeScaleOf("letters"), "Z"), null);
+  assert.equal(C.fmtGrade(C.gradeScaleOf("10"), 15), "7,5/10");
+  assert.equal(C.fmtGrade(C.gradeScaleOf("100"), 15), "75 %");
+  assert.equal(C.fmtGrade(C.gradeScaleOf("letters"), 17), "B");
+  assert.equal(C.fmtGrade(C.gradeScaleOf("20"), null), "—");
+  assert.equal(C.gradeScaleOf("inconnu").id, "20");
+  const c = { id: "c", name: "M", code: "M", coef: 1, color: "#000", grades: [{ id: "g", label: "x", score: 9, weight: 100 }] } as C.Course;
+  assert.equal(C.courseResult(c), "failed");
+  assert.equal(C.courseResult(c, C.passInternal(C.gradeScaleOf("uk"))), "validated"); // 9/20 = 45 % ≥ 40 %
+  const st = C.blank({ gradeScale: "100" }, 600); const r = C.validateState(JSON.parse(JSON.stringify(st)));
+  assert.ok(r.ok && r.state.settings.gradeScale === "100");
+});
