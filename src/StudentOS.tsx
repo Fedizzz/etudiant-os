@@ -12,6 +12,7 @@ import { DEFAULT_MEALS, fmtCountdown, liveStatus, debtRemaining, PET_KINDS, REST
 import type { Debt } from "./core.ts";
 import { DAY_WORDS, dayOf, pageGeometry, parseGrid } from "./timetable.ts";
 import { parseIcs, normalizeFeedUrl, isFeedUrl } from "./ical.ts";
+import { motion } from "framer-motion";
 import { GRADE_SCALES, LETTER_GRADES, courseResult, courseStats, fmtGrade, gradeScaleOf, parseGradeInput, passInternal, BACKUP_KEY, CORRUPT_KEY, DAYS, DAYS_LONG, OVERDUE_SPREAD, STORAGE_KEY, addDays, bedtimeOptions, blank, budgetStats, choreAssignee, choreHistory, choreScheduledOn, choreStepsDone, choreDoneLate, choreSlotEnd, freeStart, setOnTimeMode, todoDoneLate, taskDoneLate, habitDoneLate, habitTimePassed, nowMinutes, NO_DEADLINE, cx, daysBetween, fmtDate, fmtDur, focusStats, iso, isoWeek, lastNDays, loadState, money, monthKey, norm, onTimeGuess, onTimeStats, taskOnTimeStats, choreOnTimeStats, HABIT_CATS, habitOn, habitStats, habitStepsDone, habitStreak, todoOnTimeStats, TODO_KINDS, activeDays, withoutShared, xpOf, levelOf, globalStreak, LEVELS, applyReceiptToGroceries, pad, pantryItems, parseAmount, parseISO, parseReceipt, parseReceiptItems, receiptFingerprint, phaseSeconds, planFor, planRange, reducer, seed, sleepMinutes, sleepStats, timerLeft, toHHMM, toMin, todayISO, uid, validateState, weekday } from "./core.ts";
 import type { Action, Aisle, PlanEvent, Chore, Habit, HabitCat, Todo, TodoKind, AppState, Block, Budget, Course, DayPlan, Expense, ExpenseCat, GroceryTemplate, ID, Phase, PomodoroCfg, Priority, ReceiptItem, ReceiptResult, Recurrence, EventRecurrence, CalFeed, FeedEvent, SettingsState, SleepLog, Step, Task, TaskKind, TaskStatus, TemplateItem, ViewKey } from "./core.ts";
 import type { AppEnv } from "./env.ts";
@@ -1107,7 +1108,7 @@ const DashGrid: React.FC<{ blocks: DashBlock[] }> = ({ blocks }) => {
         {edit && <Btn size="sm" variant="ghost" onClick={() => { dispatch({ type: "settings", patch: { dashLayout: undefined } }); toast("Disposition par défaut rétablie", "info"); }}>Réinitialiser</Btn>}
         <Btn size="sm" variant={edit ? "primary" : "ghost"} onClick={() => setEdit(!edit)} aria-pressed={edit}>{edit ? <><Check size={13} />Terminé</> : <><Pencil size={13} />Personnaliser</>}</Btn>
       </div>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" data-testid="dash-grid">
+      <div className="grid grid-flow-dense grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" data-testid="dash-grid">
         {shown.map((b, i) => { const hidden = layout.hidden.includes(b.id); return (
           <section key={b.id} data-dash={b.id} className={cx("relative min-w-0", b.span, edit && "rounded-[24px] outline-dashed outline-2 outline-offset-4 outline-accent/50", hidden && "opacity-40")}>
             {edit && <div className="absolute -top-3 right-3 z-10 flex items-center gap-1 rounded-full border-2 border-fg bg-panel px-1.5 py-0.5 shadow-[2px_2px_0_0_rgb(var(--ink))]">
@@ -4816,8 +4817,28 @@ const MobileMenu: React.FC<{ items: typeof NAV; view: ViewKey; plan: DayPlan; on
     </div>
   );
 };
+// Barre d'onglets du téléphone (< 768 px) : les 5 écrans les plus utilisés, indicateur qui glisse d'un onglet à l'autre.
+const TAB_ITEMS: { key: ViewKey; label: string }[] = [{ key: "dashboard", label: "Accueil" }, { key: "planning", label: "Planning" }, { key: "academic", label: "Cours" }, { key: "focus", label: "Focus" }, { key: "budget", label: "Budget" }];
+const TabBar: React.FC<{ view: ViewKey | ""; hidden: ViewKey[]; onPick: (k: ViewKey) => void }> = ({ view, hidden, onPick }) => {
+  const items = TAB_ITEMS.filter((t) => !hidden.includes(t.key));
+  return (
+    <nav aria-label="Navigation principale" className="tabbar fixed inset-x-0 bottom-0 z-40 border-t-2 border-fg bg-panel px-2 pt-1.5 md:hidden" style={{ paddingBottom: "calc(6px + env(safe-area-inset-bottom, 0px))" }}>
+      <ul className="mx-auto flex max-w-md items-stretch justify-around gap-1">
+        {items.map((t) => { const on = view === t.key, Icon = NAV.find((n) => n.key === t.key)!.icon; return (
+          <li key={t.key} className="min-w-0 flex-1">
+            <button type="button" onClick={() => onPick(t.key)} aria-label={t.label} aria-current={on ? "page" : undefined} className="press relative flex h-[52px] w-full flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-semibold">
+              {on && <motion.span layoutId="tab-pill" aria-hidden className="absolute inset-0.5 rounded-xl border-2 border-fg bg-hi shadow-[2px_2px_0_0_rgb(var(--ink))]" transition={{ type: "spring", stiffness: 520, damping: 34 }} />}
+              <span className={cx("relative grid place-items-center transition-colors", on ? "text-[rgb(24_22_46)]" : "text-muted")}><Icon size={19} /></span>
+              <span className={cx("relative transition-colors", on ? "text-[rgb(24_22_46)]" : "text-muted")}>{t.label}</span>
+            </button>
+          </li>); })}
+      </ul>
+    </nav>
+  );
+};
+
 export const ToastStack: React.FC<{ toasts: Toast[] }> = ({ toasts }) => (
-  <div className="pointer-events-none fixed z-[60] flex flex-col items-end gap-2" style={{ bottom: "calc(16px + env(safe-area-inset-bottom, 0px))", right: "calc(16px + env(safe-area-inset-right, 0px))", left: "calc(16px + env(safe-area-inset-left, 0px))" }}>
+  <div className="pointer-events-none fixed z-[60] flex flex-col items-end gap-2" style={{ bottom: "calc(16px + var(--tabbar-h, 0px) + env(safe-area-inset-bottom, 0px))", right: "calc(16px + env(safe-area-inset-right, 0px))", left: "calc(16px + env(safe-area-inset-left, 0px))" }}>
     {toasts.map((t) => (
       <div key={t.id} role="status" className={cx("inked pointer-events-auto flex max-w-sm items-center gap-2 rounded-2xl px-3.5 py-2.5 text-[13px] font-semibold animate-slide", t.tone === "bad" ? "bg-pink text-white" : "bg-hi text-[rgb(24_22_46)]")}>
         <span className="tick grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 border-current">{t.tone === "bad" ? <X size={11} strokeWidth={3} /> : <Check size={11} strokeWidth={3} />}</span><span className="min-w-0 flex-1">{t.text}</span>
@@ -5017,6 +5038,7 @@ export default function StudentOS({ state: ownState, dispatch: ownDispatch, env,
     await Promise.all(jobs);
     toast(navigator.onLine ? "À jour" : "Hors ligne : affichage des données de l'appareil", navigator.onLine ? "ok" : "info");
   }, [env, dispatch]);
+  useEffect(() => { document.documentElement.classList.add("has-tabbar"); return () => document.documentElement.classList.remove("has-tabbar"); }, []);
   const navItems = NAV.filter((n) => !state.settings.hiddenViews.includes(n.key));
 
   if (!state.settings.onboarded && !override) return (
@@ -5064,7 +5086,7 @@ export default function StudentOS({ state: ownState, dispatch: ownDispatch, env,
               </div>
             </div>
           </header>
-          <main key={override?.key ?? view} className="page stagger mx-auto w-full max-w-6xl 2xl:max-w-[1560px] min-[2200px]:max-w-[1880px] flex-1 px-4 pb-10 pt-5 sm:px-6 md:pb-8">
+          <main key={override?.key ?? view} className="page stagger mx-auto w-full max-w-6xl 2xl:max-w-[1560px] min-[2200px]:max-w-[1880px] flex-1 px-4 pb-10 pt-5 max-md:pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] sm:px-6 md:pb-8">
             {override ? override.node : <>
             {view === "dashboard" && <Dashboard go={setView} openNewTask={() => setNewTask(true)} />}
             {view === "planning" && <Planning />}
@@ -5083,6 +5105,7 @@ export default function StudentOS({ state: ownState, dispatch: ownDispatch, env,
         </div>
       </div>
 
+      <TabBar view={override ? "" : view} hidden={state.settings.hiddenViews} onPick={setView} />
       {tourOn && <Tutorial i={tour} onGo={(v) => setView(v)} onStep={setTour} onClose={endTour} />}
       <PullToRefresh onRefresh={pullRefresh} top={headerH} />
       {palette && <CommandPalette commands={commands} onClose={() => setPalette(false)} />}
