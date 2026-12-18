@@ -187,6 +187,10 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
             <Mascot className="fl3d pointer-events-none absolute -bottom-10 -left-4 z-20 w-[36%] max-w-[250px] drop-shadow-[0_10px_14px_rgba(24,22,46,.25)] sm:-left-12" />
             <span className="sticker absolute -left-6 bottom-[52%] z-30 hidden max-w-[150px] -rotate-6 rounded-2xl border-2 border-fg bg-hi px-3 py-1.5 text-[12px] font-bold leading-tight text-[rgb(24_22_46)] shadow-[3px_3px_0_0_rgb(var(--ink))] sm:block" aria-hidden>Salut, moi c'est Kardo !</span>
             <span className="sticker absolute -right-3 top-8 hidden rounded-xl border-2 border-fg bg-pink px-3 py-1.5 text-xs font-bold text-white shadow-[3px_3px_0_0_rgb(var(--ink))] sm:block" aria-hidden>Synchronisé ✓</span>
+            <span className="burst burst-wobble absolute -bottom-8 -right-6 z-30 hidden lg:inline-grid" aria-hidden>
+              <svg viewBox="0 0 100 100"><polygon points="50,2 60,18 78,8 80,28 98,30 88,46 100,60 82,66 86,86 66,82 58,98 46,84 30,96 28,76 8,74 18,56 2,44 20,36 14,16 34,20" fill="rgb(var(--hi))" stroke="rgb(var(--fg))" strokeWidth="3" strokeLinejoin="round" /></svg>
+              <span className="text-[13px] leading-tight">{__WHOP__ ? <>5 jours<br />gratuits</> : <>100 %<br />gratuit</>}</span>
+            </span>
             <figcaption className="mt-3 max-w-[62%] pl-[34%] text-left text-[12px] text-muted">Vraies captures de l'application, avec des données d'exemple.</figcaption>
           </div>
         </section>

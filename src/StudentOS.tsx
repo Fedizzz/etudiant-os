@@ -1181,6 +1181,20 @@ const LiveNow: React.FC<{ className?: string }> = ({ className }) => {
   );
 };
 
+/** Kardo commente la journée dans une bulle de BD (message selon la charge du jour). */
+const KardoSays: React.FC<{ level: DayPlan["level"]; name: string }> = ({ level, name }) => {
+  const n = name.trim() && name.trim() !== "Moi" ? `, ${name.trim()}` : "";
+  const msg = level === "surcharge" ? `Grosse journée${n} ! Découpe une tâche ou repousse une échéance, je garde le reste au chaud.`
+    : level === "chargé" ? `Journée bien remplie${n}. Une étape à la fois, et ça passe.`
+    : `Journée tranquille${n} : le bon moment pour avancer sur une révision.`;
+  return (
+    <div className="flex items-end gap-3" data-testid="kardo-says">
+      <Mascot alt="" className="fl3d-c w-[64px] shrink-0 drop-shadow-[0_6px_6px_rgba(24,22,46,.22)] sm:w-[76px]" />
+      <p className="inked relative mb-3 min-w-0 flex-1 rounded-2xl rounded-bl-md bg-panel px-4 py-2.5 text-[13px] font-semibold leading-snug sm:text-sm">
+        <span aria-hidden className="absolute -left-[10px] bottom-3 h-3.5 w-3.5 rotate-45 border-b-[3px] border-l-[3px] border-fg bg-panel" />{msg}</p>
+    </div>
+  );
+};
 const Dashboard: React.FC<{ go: (v: ViewKey) => void; openNewTask: () => void }> = ({ go, openNewTask }) => {
   const { state, dispatch, toast, openTask } = useStore();
   const today = todayISO();
@@ -1388,6 +1402,7 @@ const Dashboard: React.FC<{ go: (v: ViewKey) => void; openNewTask: () => void }>
           <Btn size="sm" className="ml-auto shrink-0" onClick={() => go("planning")}>Voir le planning</Btn>
         </div>
       )}
+      <KardoSays level={plan.level} name={state.settings.name} />
       <DashGrid blocks={blocks} />
     </div>
   );
@@ -4867,7 +4882,7 @@ export const ToastStack: React.FC<{ toasts: Toast[] }> = ({ toasts }) => (
     <AnimatePresence initial={false}>
       {toasts.map((t) => (
         <motion.div key={t.id} layout role="status" initial={{ opacity: 0, y: 24, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: 0.95, transition: { duration: 0.18 } }} transition={{ type: "spring", stiffness: 480, damping: 32 }}
-          className={cx("inked pointer-events-auto flex max-w-sm items-center gap-2 rounded-2xl px-3.5 py-2.5 text-[13px] font-semibold", t.tone === "bad" ? "bg-pink text-white" : "bg-hi text-[rgb(24_22_46)]")}>
+          className={cx("inked toast-bubble pointer-events-auto mb-2 flex max-w-sm items-center gap-2 rounded-2xl px-3.5 py-2.5 text-[13px] font-semibold", t.tone === "bad" ? "bg-pink text-white" : "bg-hi text-[rgb(24_22_46)]")}>
           <span className="tick grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 border-current">{t.tone === "bad" ? <X size={11} strokeWidth={3} /> : <Check size={11} strokeWidth={3} />}</span><span className="min-w-0 flex-1">{t.text}</span>
           {t.action && <button onClick={t.action.run} className="ml-1 shrink-0 rounded-lg border-2 border-current px-2 py-0.5 text-xs font-bold underline-offset-2 hover:underline">{t.action.label}</button>}
         </motion.div>))}

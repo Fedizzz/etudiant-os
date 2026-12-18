@@ -4,7 +4,7 @@ module.exports = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: { extend: {
     colors: { bg: c("bg"), panel: c("panel"), sunken: c("sunken"), line: c("line"), fg: c("fg"), ink: c("ink"), muted: c("muted"), accent: c("accent"), onaccent: c("onaccent"), pink: c("pink"), hi: c("hi"), ok: c("ok"), warn: c("warn"), bad: c("bad") },
-    fontFamily: { sans: ["Instrument Sans", "ui-sans-serif", "system-ui", "sans-serif"], display: ["Bricolage Grotesque", "Instrument Sans", "sans-serif"], mono: ["JetBrains Mono", "ui-monospace", "monospace"] },
+    fontFamily: { sans: ["Instrument Sans", "ui-sans-serif", "system-ui", "sans-serif"], display: ["Fredoka", "Bricolage Grotesque", "Instrument Sans", "sans-serif"], mono: ["JetBrains Mono", "ui-monospace", "monospace"] },
     keyframes: {
       marquee: { from: { transform: "translateX(0)" }, to: { transform: "translateX(calc(-100% - var(--gap)))" } },
       "marquee-vertical": { from: { transform: "translateY(0)" }, to: { transform: "translateY(calc(-100% - var(--gap)))" } },
