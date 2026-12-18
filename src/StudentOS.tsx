@@ -12,7 +12,7 @@ import { DEFAULT_MEALS, fmtCountdown, liveStatus, debtRemaining, PET_KINDS, REST
 import type { Debt } from "./core.ts";
 import { DAY_WORDS, dayOf, pageGeometry, parseGrid } from "./timetable.ts";
 import { parseIcs, normalizeFeedUrl, isFeedUrl } from "./ical.ts";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion, useDragControls, useReducedMotion } from "framer-motion";
 import { GRADE_SCALES, LETTER_GRADES, courseResult, courseStats, fmtGrade, gradeScaleOf, parseGradeInput, passInternal, BACKUP_KEY, CORRUPT_KEY, DAYS, DAYS_LONG, OVERDUE_SPREAD, STORAGE_KEY, addDays, bedtimeOptions, blank, budgetStats, choreAssignee, choreHistory, choreScheduledOn, choreStepsDone, choreDoneLate, choreSlotEnd, freeStart, setOnTimeMode, todoDoneLate, taskDoneLate, habitDoneLate, habitTimePassed, nowMinutes, NO_DEADLINE, cx, daysBetween, fmtDate, fmtDur, focusStats, iso, isoWeek, lastNDays, loadState, money, monthKey, norm, onTimeGuess, onTimeStats, taskOnTimeStats, choreOnTimeStats, HABIT_CATS, habitOn, habitStats, habitStepsDone, habitStreak, todoOnTimeStats, TODO_KINDS, activeDays, withoutShared, xpOf, levelOf, globalStreak, LEVELS, applyReceiptToGroceries, pad, pantryItems, parseAmount, parseISO, parseReceipt, parseReceiptItems, receiptFingerprint, phaseSeconds, planFor, planRange, reducer, seed, sleepMinutes, sleepStats, timerLeft, toHHMM, toMin, todayISO, uid, validateState, weekday } from "./core.ts";
 import type { Action, Aisle, PlanEvent, Chore, Habit, HabitCat, Todo, TodoKind, AppState, Block, Budget, Course, DayPlan, Expense, ExpenseCat, GroceryTemplate, ID, Phase, PomodoroCfg, Priority, ReceiptItem, ReceiptResult, Recurrence, EventRecurrence, CalFeed, FeedEvent, SettingsState, SleepLog, Step, Task, TaskKind, TaskStatus, TemplateItem, ViewKey } from "./core.ts";
 import type { AppEnv } from "./env.ts";
@@ -673,13 +673,19 @@ const TaskForm: React.FC<{ onDone: () => void; task?: Task }> = ({ onDone, task 
 
 export const Modal: React.FC<{ title: string; onClose: () => void; children: React.ReactNode }> = ({ title, onClose, children }) => {
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
+  const drag = useDragControls(), reduce = useReducedMotion();
   // Affichée à la racine de la page (portail) : couvre aussi l'en-tête et le menu, quel que soit l'endroit d'où elle est ouverte.
+  // Sur téléphone : feuille qui monte en ressort, qu'on referme en la tirant vers le bas par la poignée.
   return createPortal(
     <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/40 backdrop-blur-[2px] animate-fade sm:items-start sm:px-4 sm:pt-[12vh]" onMouseDown={onClose}>
-      <div className="inked sheet max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-t-[22px] bg-panel animate-pop sm:max-h-[80vh] sm:rounded-[22px]" onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={title}>
+      <motion.div className="inked sheet max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-t-[22px] bg-panel sm:max-h-[80vh] sm:rounded-[22px]" onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={title}
+        initial={reduce ? false : { y: 48, opacity: 0, scale: 0.97 }} animate={{ y: 0, opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 34 }}
+        drag="y" dragControls={drag} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.7 }}
+        onDragEnd={(_, i) => { if (i.offset.y > 110 || i.velocity.y > 600) onClose(); }}>
+        <div className="flex touch-none justify-center pt-2 sm:hidden" onPointerDown={(e) => drag.start(e)} aria-hidden><span className="h-1.5 w-10 rounded-full bg-fg/25" /></div>
         <header className="flex items-center justify-between border-b border-line px-5 py-3"><h2 className="font-display text-lg font-bold">{title}</h2><Btn variant="ghost" size="sm" onClick={onClose} aria-label="Fermer"><X size={14} /></Btn></header>
         <div className="p-5">{children}</div>
-      </div>
+      </motion.div>
     </div>,
     document.body
   );
@@ -4839,11 +4845,14 @@ const TabBar: React.FC<{ view: ViewKey | ""; hidden: ViewKey[]; onPick: (k: View
 
 export const ToastStack: React.FC<{ toasts: Toast[] }> = ({ toasts }) => (
   <div className="pointer-events-none fixed z-[60] flex flex-col items-end gap-2" style={{ bottom: "calc(16px + var(--tabbar-h, 0px) + env(safe-area-inset-bottom, 0px))", right: "calc(16px + env(safe-area-inset-right, 0px))", left: "calc(16px + env(safe-area-inset-left, 0px))" }}>
-    {toasts.map((t) => (
-      <div key={t.id} role="status" className={cx("inked pointer-events-auto flex max-w-sm items-center gap-2 rounded-2xl px-3.5 py-2.5 text-[13px] font-semibold animate-slide", t.tone === "bad" ? "bg-pink text-white" : "bg-hi text-[rgb(24_22_46)]")}>
-        <span className="tick grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 border-current">{t.tone === "bad" ? <X size={11} strokeWidth={3} /> : <Check size={11} strokeWidth={3} />}</span><span className="min-w-0 flex-1">{t.text}</span>
-        {t.action && <button onClick={t.action.run} className="ml-1 shrink-0 rounded-lg border-2 border-current px-2 py-0.5 text-xs font-bold underline-offset-2 hover:underline">{t.action.label}</button>}
-      </div>))}
+    <AnimatePresence initial={false}>
+      {toasts.map((t) => (
+        <motion.div key={t.id} layout role="status" initial={{ opacity: 0, y: 24, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: 0.95, transition: { duration: 0.18 } }} transition={{ type: "spring", stiffness: 480, damping: 32 }}
+          className={cx("inked pointer-events-auto flex max-w-sm items-center gap-2 rounded-2xl px-3.5 py-2.5 text-[13px] font-semibold", t.tone === "bad" ? "bg-pink text-white" : "bg-hi text-[rgb(24_22_46)]")}>
+          <span className="tick grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 border-current">{t.tone === "bad" ? <X size={11} strokeWidth={3} /> : <Check size={11} strokeWidth={3} />}</span><span className="min-w-0 flex-1">{t.text}</span>
+          {t.action && <button onClick={t.action.run} className="ml-1 shrink-0 rounded-lg border-2 border-current px-2 py-0.5 text-xs font-bold underline-offset-2 hover:underline">{t.action.label}</button>}
+        </motion.div>))}
+    </AnimatePresence>
   </div>
 );
 

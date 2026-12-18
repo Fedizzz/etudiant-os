@@ -5,7 +5,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cx } from "./core.ts";
 import { ListChecks, useFixedHeader, useHideOnScroll, Btn, CalendarClock, GraduationCap, Timer, Wallet, ShoppingCart, Home, Moon, Sun, LayoutDashboard, Check, MoreVertical, X, Sparkles, Users, Zap, Database, Repeat, FileText } from "./StudentOS.tsx";
 import { Logo } from "./auth.tsx";
-import { BorderBeam } from "./ui/index.ts";
+import { BorderBeam, ShimmerButton } from "./ui/index.ts";
 import { PLANS, TRIAL_DAYS } from "./billing.tsx";
 import { BASE, supabase } from "./supabase.ts";
 import type { Route } from "./router.ts";
@@ -170,7 +170,7 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
             <h1 className="mt-5 hero-h font-display font-extrabold">Tes études.<br />Ton organisation.<br /><span className="marker">Un seul espace.<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h1>
             <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-muted">Planifie tes cours, organise tes révisions, lance des sessions de focus, maîtrise ton budget et tes courses, partage le ménage avec ta coloc et prends soin de ton sommeil. Tout au même endroit, sur tous tes appareils.</p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Btn variant="primary" className="h-12 px-5 text-[15px]" onClick={start}>{signedIn ? "Ouvrir mon espace" : (__WHOP__ ? "Essayer 5 jours gratuitement" : "Commencer gratuitement")}</Btn>
+              <ShimmerButton onClick={start} background="rgb(var(--accent))" shimmerColor="#ffffff" borderRadius="12px" shimmerDuration="3.5s" className="press btn-ink h-12 !border-2 !border-fg px-5 text-[15px] font-semibold text-onaccent">{signedIn ? "Ouvrir mon espace" : (__WHOP__ ? "Essayer 5 jours gratuitement" : "Commencer gratuitement")}</ShimmerButton>
               <a href="#fonctionnalites" className="press inline-flex h-12 items-center justify-center gap-1.5 rounded-xl border-2 border-fg/80 bg-panel px-5 text-[15px] font-semibold hover:bg-hi/40">Découvrir les fonctionnalités</a>
             </div>
             <p className="mt-4 text-[13px] text-muted">{__WHOP__ ? "5 jours d'essai gratuit sans carte · 39,99 € une seule fois, accès à vie" : "Gratuit"} · Sans installation · Fonctionne sur ordinateur, tablette et téléphone</p>
