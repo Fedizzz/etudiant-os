@@ -2,7 +2,7 @@
 import { Coin3D, Star3D } from "./decor.tsx";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { Btn, Check, AlertTriangle } from "./StudentOS.tsx";
+import { Btn, Check, AlertTriangle } from "./base.tsx";
 import { Logo } from "./auth.tsx";
 import { EntCtx, TrialBanner, type Entitlement } from "./entitlement.tsx";
 import { BASE, ENTITLEMENT_URL, SB_KEY, supabase } from "./supabase.ts";

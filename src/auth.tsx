@@ -3,7 +3,7 @@ import { Star3D, LogoMark, Mascot } from "./decor.tsx";
 import React, { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cx } from "./core.ts";
-import { Btn, Field, Input, Check, ListChecks, Sparkles, AlertTriangle } from "./StudentOS.tsx";
+import { Btn, Field, Input, Check, ListChecks, Sparkles, AlertTriangle } from "./base.tsx";
 import { frError, appUrl } from "./supabase.ts";
 import type { Route } from "./router.ts";
 
