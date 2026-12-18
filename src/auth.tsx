@@ -64,7 +64,7 @@ function GoogleButton({ sb, next }: { sb: SupabaseClient; next: string }) {
   if (!__GOOGLE_AUTH__) return null;
   return (<>
     <div className="my-4 flex items-center gap-3 text-xs text-muted"><span className="h-px flex-1 bg-line" />ou<span className="h-px flex-1 bg-line" /></div>
-    <Btn type="button" className="w-full" onClick={() => void sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: new URL(next, window.location.origin).toString() } })}>Continuer avec Google</Btn>
+    <Btn type="button" className="w-full" onClick={() => void sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: new URL(next, window.location.origin).toString(), queryParams: { prompt: "select_account" } } })}>Continuer avec Google</Btn>
   </>);
 }
 
@@ -73,7 +73,7 @@ const GOOGLE_ONLY = __GOOGLE_ONLY__ && __GOOGLE_AUTH__;
 function GoogleOnly({ sb, go, next, title, subtitle }: { sb: SupabaseClient; go: Go; next: string; title: string; subtitle: string }) {
   return (
     <AuthLayout title={title} subtitle={subtitle} go={go}>
-      <Btn type="button" variant="primary" className="h-12 w-full text-sm" onClick={() => void sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: new URL(next, window.location.origin).toString() } })}>Continuer avec Google</Btn>
+      <Btn type="button" variant="primary" className="h-12 w-full text-sm" onClick={() => void sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: new URL(next, window.location.origin).toString(), queryParams: { prompt: "select_account" } } })}>Continuer avec Google</Btn>
       <p className="mt-4 text-center text-[13px] text-muted">Ton compte Google sert uniquement à t'identifier : pas de mot de passe à retenir. En continuant, tu acceptes les <a href="conditions" target="_blank" rel="noopener" className="font-semibold text-accent underline">conditions d'utilisation</a> et la <a href="confidentialite" target="_blank" rel="noopener" className="font-semibold text-accent underline">politique de confidentialité</a>.</p>
     </AuthLayout>
   );
