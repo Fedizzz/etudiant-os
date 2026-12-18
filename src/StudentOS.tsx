@@ -4695,7 +4695,7 @@ function useReminders(state: AppState, toast: (t: string, tone?: "ok" | "info" |
 const Onboarding: React.FC<{ onDone: (s: AppState) => void }> = ({ onDone }) => {
   const { env } = useStore();
   const [f, setF] = useState({ name: env.account?.displayName ?? "", budget: "600", wake: "07:30", bed: "23:30", sleepGoal: 8, scale: "20" });
-  const settings = (): Partial<SettingsState> => ({ name: f.name.trim() || "Moi", roommates: [], wakeDefault: f.wake, bedDefault: f.bed, sleepGoal: f.sleepGoal, ...(f.scale !== "20" ? { gradeScale: f.scale } : {}) });
+  const settings = (): Partial<SettingsState> => ({ name: f.name.trim() || "Moi", theme: "auto", roommates: [], wakeDefault: f.wake, bedDefault: f.bed, sleepGoal: f.sleepGoal, ...(f.scale !== "20" ? { gradeScale: f.scale } : {}) });
   const start = (e: React.FormEvent) => { e.preventDefault(); onDone(blank({ ...settings(), tutorialDone: false }, parseAmount(f.budget) || 600)); };
   const demo = () => { const s = seed(); onDone({ ...s, settings: { ...s.settings, onboarded: true, tutorialDone: false } }); };
   return (
