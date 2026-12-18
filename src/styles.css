@@ -6,9 +6,9 @@
    ombres d'encre décalées, surligneur tracé à la main. Couleurs en triplets RGB pour Tailwind. */
 :root {
   --bg: 238 236 244; --panel: 252 251 255; --sunken: 228 226 238; --line: 206 203 222;
-  --fg: 24 22 46; --ink: 24 22 46; --muted: 102 98 130; --accent: 52 72 240; --onaccent: 255 255 255;
-  --pink: 255 72 140; --hi: 255 226 64;
-  --ok: 0 150 105; --warn: 205 120 0; --bad: 226 40 80;
+  --fg: 24 22 46; --ink: 24 22 46; --muted: 88 84 116; --accent: 52 72 240; --onaccent: 255 255 255;
+  --pink: 216 32 104; --hi: 255 226 64;
+  --ok: 0 118 84; --warn: 148 82 0; --bad: 200 30 68;
   --font-ui: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Fredoka", "Bricolage Grotesque", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;

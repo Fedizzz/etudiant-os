@@ -110,6 +110,8 @@ export interface SettingsState {
   onTimeMode?: "time" | "day";
   /** Système de notation choisi (id de GRADE_SCALES) ; absent = sur 20. Les notes restent stockées sur 20. */
   gradeScale?: string;
+  /** Rappels : activés ou non, heure du rappel du soir (échéances et examens), et rappel du coucher. */
+  reminders?: { on: boolean; time: string; bed: boolean };
   /** Tableau de bord personnalisé : ordre des cartes et cartes masquées (identifiants). */
   dashLayout?: { order: string[]; hidden: string[] };
   /** Objectif de moyenne générale, objectif de focus quotidien (min), indisponibilités hebdomadaires. */
@@ -1457,3 +1459,26 @@ export function liveStatus(blocks: Block[], nowSec: number): { current: LiveItem
 }
 /** 3725 → « 1:02:05 », 125 → « 2:05 ». */
 export const fmtCountdown = (sec: number) => { const s = Math.max(0, Math.round(sec)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? `${h}:${pad(m)}:${pad(s % 60)}` : `${m}:${pad(s % 60)}`; };
+
+// ---------------------------------------------------------------- Rappels
+export interface Reminder { id: string; at: number; title: string; body: string }
+/** Rappels à envoyer (heure locale) : veille d'une échéance, J-3 et J-1 d'un examen, coucher dans 30 min. Pur, testable : l'envoi est fait par l'interface. */
+export function reminderCandidates(s: AppState, now: Date): Reminder[] {
+  const cfg = s.settings.reminders; if (!cfg?.on) return [];
+  const out: Reminder[] = [];
+  const at = (date: string, hhmm: string) => { const [y, m, d] = date.split("-").map(Number); const [h, mi] = hhmm.split(":").map(Number); return new Date(y, m - 1, d, h, mi, 0, 0).getTime(); };
+  const today = iso(now), time = /^\d{2}:\d{2}$/.test(cfg.time) ? cfg.time : "18:00";
+  for (const t of s.tasks) {
+    if (t.status === "done" || !t.deadline || t.deadline === NO_DEADLINE) continue;
+    const left = daysBetween(today, t.deadline);
+    const exam = t.kind === "examen";
+    const when = exam ? (left === 3 || left === 1 ? iso(addDays(parseISO(t.deadline), -left)) : null) : (left === 1 ? today : null);
+    if (!when) continue;
+    out.push({ id: `${exam ? "ex" : "dl"}-${t.id}-${left}`, at: at(when, time), title: exam ? `Examen ${left === 1 ? "demain" : "dans 3 jours"}` : "À rendre demain", body: t.title });
+  }
+  if (cfg.bed) {
+    const bed = s.settings.bedDefault, m = toMin(bed) - 30, mm = m < 0 ? m + 1440 : m;
+    out.push({ id: `bed-${today}`, at: at(today, `${pad(Math.floor(mm / 60))}:${pad(mm % 60)}`), title: "Bientôt l'heure de dormir", body: `Coucher prévu à ${bed} : pense à lâcher l'écran.` });
+  }
+  return out.sort((a, b) => a.at - b.at);
+}

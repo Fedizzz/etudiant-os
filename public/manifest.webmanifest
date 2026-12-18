@@ -38,5 +38,46 @@
   "categories": [
     "education",
     "productivity"
+  ],
+  "shortcuts": [
+    {
+      "name": "Nouvelle tâche",
+      "short_name": "Tâche",
+      "description": "Ajouter un devoir, un examen ou un projet",
+      "url": "./app?new=task",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Lancer le focus",
+      "short_name": "Focus",
+      "description": "Démarrer une session de travail",
+      "url": "./app/focus",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Planning du jour",
+      "short_name": "Planning",
+      "description": "Voir ta journée",
+      "url": "./app/planning",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

@@ -7,6 +7,8 @@ import { ListChecks, useFixedHeader, useHideOnScroll, Btn, CalendarClock, Gradua
 import { Logo } from "./auth.tsx";
 import { BorderBeam, ShimmerButton } from "./ui/index.ts";
 import { Illus, type IllusName } from "./illus.tsx";
+import { PlannerDemo } from "./landingDemo.tsx";
+import { REVIEWS } from "./reviews.ts";
 import { PLANS, TRIAL_DAYS } from "./billing.tsx";
 import { BASE, supabase } from "./supabase.ts";
 import type { Route } from "./router.ts";
@@ -246,6 +248,13 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
           </div>
         </section>)}
 
+        {/* ---------------------------------------------------------------- Démo interactive */}
+        <section id="essai" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6" aria-labelledby="d-title">
+          <h2 id="d-title" className="sec-h font-display font-extrabold">Essaie le planning, <span className="marker">sans compte.<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h2>
+          <p className="mt-3 max-w-2xl text-[17px] text-muted">Coche des tâches, change ton temps libre : Kardo répartit le travail avant chaque échéance, comme dans l'appli.</p>
+          <div className="mt-8"><PlannerDemo /></div>
+        </section>
+
         {/* ---------------------------------------------------------------- Fonctionnalités */}
         <section id="fonctionnalites" className="scroll-mt-20 border-y-2 border-dashed border-line bg-sunken/40 py-20" aria-labelledby="f-title">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -307,6 +316,13 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
             </div>
           </div>
         </section>
+
+        {REVIEWS.length > 0 && (
+          <section id="avis" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6" aria-labelledby="av-title">
+            <h2 id="av-title" className="sec-h font-display font-extrabold">Ce qu'en disent les étudiants</h2>
+            <ul className="mt-8 grid gap-6 md:grid-cols-3">{REVIEWS.map((r, i) => (<li key={r.name + i} className="inked rounded-[22px] bg-panel p-6" style={{ transform: `rotate(${[-1, .8, -.6][i % 3]}deg)` }}>
+              <p className="text-[15px] leading-relaxed">« {r.text} »</p><p className="mt-4 font-display text-[15px] font-bold">{r.name}</p><p className="text-[12px] text-muted">{r.school}</p></li>))}</ul>
+          </section>)}
 
         {/* ---------------------------------------------------------------- Avantages */}
         <section id="avantages" className="scroll-mt-20 border-y-2 border-dashed border-line bg-sunken/40 py-20" aria-labelledby="a-title">
