@@ -57,7 +57,7 @@ export function TrialBanner() {
   const close = () => { try { sessionStorage.setItem(BANNER_KEY, "1"); } catch { /* facultatif */ } setHidden(true); };
   return (
     <div data-trial-banner role="status" className="inked fixed z-[65] rounded-[18px] bg-panel p-3.5 text-fg animate-pop sm:left-auto sm:max-w-sm"
-      style={{ left: "max(12px, env(safe-area-inset-left, 0px))", right: "max(12px, env(safe-area-inset-right, 0px))", bottom: "calc(12px + env(safe-area-inset-bottom, 0px))" }}>
+      style={{ left: "max(12px, env(safe-area-inset-left, 0px))", right: "max(12px, env(safe-area-inset-right, 0px))", bottom: "calc(12px + var(--tabbar-h, 0px) + env(safe-area-inset-bottom, 0px))" }}>
       <div className="flex items-start gap-2.5">
         <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl border-2 border-fg text-[18px] ${urgent ? "bg-pink" : "bg-hi"}`} aria-hidden>{urgent ? "⏰" : "🎁"}</span>
         <div className="min-w-0 flex-1">

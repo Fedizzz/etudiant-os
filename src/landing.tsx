@@ -5,6 +5,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cx } from "./core.ts";
 import { ListChecks, useFixedHeader, useHideOnScroll, Btn, CalendarClock, GraduationCap, Timer, Wallet, ShoppingCart, Home, Moon, Sun, LayoutDashboard, Check, MoreVertical, X, Sparkles, Users, Zap, Database, Repeat, FileText } from "./StudentOS.tsx";
 import { Logo } from "./auth.tsx";
+import { BorderBeam } from "./ui/index.ts";
 import { PLANS, TRIAL_DAYS } from "./billing.tsx";
 import { BASE, supabase } from "./supabase.ts";
 import type { Route } from "./router.ts";
@@ -331,6 +332,7 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
             <div className="mx-auto mt-12 grid max-w-md gap-8 text-left">
               {PLANS.map((p) => (
                 <div key={p.key} className={cx("relative flex flex-col rounded-[28px] border-[3px] border-fg bg-panel p-8", p.best ? "-rotate-[.8deg] shadow-[10px_10px_0_0_rgb(var(--accent))]" : "rotate-[.8deg] shadow-[10px_10px_0_0_rgb(var(--ink))]")}>
+                  {p.best && <BorderBeam size={180} duration={8} borderWidth={3} colorFrom="#ff4f9a" colorTo="#ffd25a" />}
                   {p.best && <span className="pulse3d absolute -right-3 -top-5 rounded-2xl border-[3px] border-fg bg-pink px-3 py-1.5 font-mono text-sm font-bold text-white shadow-[3px_3px_0_0_rgb(var(--ink))]">À vie</span>}
                   <h3 className="font-display text-2xl font-extrabold">{p.title}</h3>
                   <p className="mt-5 font-display text-[56px] font-extrabold leading-none tracking-tight">{p.price}<span className="ml-2 text-base font-semibold text-muted">{p.per}</span></p>
@@ -361,6 +363,7 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
         {/* ---------------------------------------------------------------- Appel final */}
         <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <div className="inked relative flex flex-col items-start gap-5 rounded-[26px] bg-accent p-8 text-onaccent sm:flex-row sm:items-center sm:justify-between sm:p-10">
+            <BorderBeam size={200} duration={9} borderWidth={3} colorFrom="#ffd25a" colorTo="#ffffff" />
             <Mascot className="pointer-events-none absolute -top-24 right-6 hidden w-36 drop-shadow-[0_8px_10px_rgba(24,22,46,.3)] sm:block lg:right-[26%]" />
             <div><h2 className="font-display text-[28px] font-extrabold tracking-tight sm:text-[34px]">Prêt à mettre de l'ordre dans ton semestre ?</h2><p className="mt-2 opacity-90">{__WHOP__ ? "Crée ton compte en une minute et profite de 5 jours d'essai gratuit, sans carte." : "Crée ton compte en une minute. C'est gratuit."}</p></div>
             <button onClick={start} className="press shrink-0 rounded-xl border-2 border-fg bg-hi px-6 py-3 text-[15px] font-bold text-[rgb(24_22_46)] shadow-[3px_3px_0_0_rgb(var(--ink))]">{signedIn ? "Ouvrir mon espace" : (__WHOP__ ? "Essayer 5 jours gratuitement" : "Commencer gratuitement")}</button>

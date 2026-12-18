@@ -259,3 +259,7 @@ html:has(.landing-root) { scroll-behavior: smooth; }
 
 /* Raccourcis clavier : visibles seulement avec une souris (pas sur téléphone ni tablette tactile). */
 @media not all and (hover: hover) and (pointer: fine) { .kbd-hint { display: none !important; } }
+
+/* Barre d'onglets du téléphone : réserve sa hauteur aux éléments fixes du bas (toasts, assistant, bannières). */
+.has-tabbar { --tabbar-h: 0px; }
+@media (max-width: 767.98px) { .has-tabbar { --tabbar-h: 64px; } }

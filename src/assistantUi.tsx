@@ -89,7 +89,7 @@ export function Assistant({ state, dispatch }: { state: AppState; dispatch: Reac
     <>
       {open && (
         <div role="dialog" aria-label="Assistant" className="inked fixed z-[68] flex max-h-[80dvh] flex-col rounded-[22px] bg-panel text-fg animate-pop sm:w-[390px]"
-          style={{ left: "max(12px, env(safe-area-inset-left, 0px))", right: "max(12px, env(safe-area-inset-right, 0px))", bottom: "calc(84px + env(safe-area-inset-bottom, 0px))" }}>
+          style={{ left: "max(12px, env(safe-area-inset-left, 0px))", right: "max(12px, env(safe-area-inset-right, 0px))", bottom: "calc(84px + var(--tabbar-h, 0px) + env(safe-area-inset-bottom, 0px))" }}>
           <header className="flex items-center justify-between gap-2 border-b-2 border-dashed border-line px-4 py-3">
             <div className="min-w-0"><p className="font-display text-[16px] font-extrabold leading-tight">Assistant Kardo <span className="ml-1 rounded-full border border-line bg-hi/60 px-2 py-0.5 align-middle font-sans text-[10px] font-bold uppercase tracking-wide text-[#18162e]">bêta</span></p>
               <p className="text-[12px] text-muted">Dis-moi quoi ajouter, cocher ou reporter.</p></div>
@@ -118,7 +118,7 @@ export function Assistant({ state, dispatch }: { state: AppState; dispatch: Reac
         </div>)}
       <button type="button" onClick={() => setOpen(!open)} aria-label="Assistant" aria-expanded={open}
         className="press fixed z-[69] grid h-14 w-14 place-items-center rounded-2xl border-[3px] border-fg bg-pink text-[24px] text-white shadow-[4px_4px_0_0_rgb(var(--ink))]"
-        style={{ right: "max(16px, env(safe-area-inset-right, 0px))", bottom: "calc(16px + env(safe-area-inset-bottom, 0px))" }}>{open ? "×" : "✨"}</button>
+        style={{ right: "max(16px, env(safe-area-inset-right, 0px))", bottom: "calc(16px + var(--tabbar-h, 0px) + env(safe-area-inset-bottom, 0px))" }}>{open ? "×" : "✨"}</button>
     </>
   );
 }

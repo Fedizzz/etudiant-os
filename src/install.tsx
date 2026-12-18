@@ -31,7 +31,7 @@ export function InstallBanner() {
   const ios = isIOS();
   return (
     <div role="dialog" aria-label="Ajouter à l'écran d'accueil" className="inked fixed z-[70] max-h-[88dvh] overflow-y-auto rounded-[20px] bg-panel p-4 text-fg animate-pop"
-      style={{ left: "max(12px, env(safe-area-inset-left, 0px))", right: "max(12px, env(safe-area-inset-right, 0px))", bottom: "calc(12px + env(safe-area-inset-bottom, 0px))" }}>
+      style={{ left: "max(12px, env(safe-area-inset-left, 0px))", right: "max(12px, env(safe-area-inset-right, 0px))", bottom: "calc(12px + var(--tabbar-h, 0px) + env(safe-area-inset-bottom, 0px))" }}>
       <div className="flex items-start gap-3">
         <img src="icon-192.png" alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-xl border-2 border-fg" />
         <div className="min-w-0 flex-1">
