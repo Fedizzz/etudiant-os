@@ -3,7 +3,7 @@ import { Cube3D, Coin3D, Star3D, Mascot } from "./decor.tsx";
 import { LangSwitch, getLang } from "./i18n.tsx";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cx } from "./core.ts";
-import { ListChecks, useFixedHeader, useHideOnScroll, Btn, CalendarClock, GraduationCap, Timer, Wallet, ShoppingCart, Home, Moon, Sun, LayoutDashboard, Check, MoreVertical, X, Sparkles, Users, Zap, Database, Repeat, FileText } from "./StudentOS.tsx";
+import { ListChecks, useFixedHeader, useHideOnScroll, Btn, CalendarClock, GraduationCap, Timer, Wallet, ShoppingCart, Home, Moon, Sun, LayoutDashboard, Check, MoreVertical, X, Sparkles, Users, Zap, Database, Repeat, FileText } from "./base.tsx";
 import { Logo } from "./auth.tsx";
 import { BorderBeam, ShimmerButton } from "./ui/index.ts";
 import { Illus, type IllusName } from "./illus.tsx";

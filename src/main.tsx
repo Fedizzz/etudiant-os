@@ -1,16 +1,19 @@
 /* Kardo — point d'entrée : routes, session, protection des pages privées. */
-import React, { useCallback, useEffect, useState } from "react";
+import React, { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { Session } from "@supabase/supabase-js";
 import type { ViewKey } from "./core.ts";
 import { parseRoute, routePath, isPrivate, safeNext, type Route } from "./router.ts";
 import { supabase, BASE, frError } from "./supabase.ts";
-import { LocalHost, CloudHost, Splash } from "./hosts.tsx";
+import { Splash } from "./splash.tsx";
+// Application, comptes cloud et administration : chargés à la demande, pour que la landing et la connexion restent légères.
+const LocalHost = lazy(() => import("./hosts.tsx").then((m) => ({ default: m.LocalHost })));
+const CloudHost = lazy(() => import("./hosts.tsx").then((m) => ({ default: m.CloudHost })));
 import { LoginPage, SignupPage, ForgotPage, ResetPage } from "./auth.tsx";
 import { Landing, PrivacyPage, TermsPage, NotFound } from "./landing.tsx";
-import { AdminApp } from "./admin.tsx";
+const AdminApp = lazy(() => import("./admin.tsx").then((m) => ({ default: m.AdminApp })));
 import { Paywall } from "./billing.tsx";
-import { PencilDefs } from "./StudentOS.tsx";
+import { PencilDefs } from "./base.tsx";
 import { initI18n } from "./i18n.tsx";
 import { InstallBanner } from "./install.tsx";
 
@@ -106,7 +109,7 @@ function NotConfigured({ go }: { go: Go }) {
 
 // Filtre « crayon » des icônes monté une fois pour toutes les pages (landing, connexion, app, admin).
 // La langue est appliquée avant le premier rendu (pas de flash en français).
-initI18n(BASE).finally(() => createRoot(document.getElementById("root")!).render(<><PencilDefs /><div className="status-cover" aria-hidden /><App /><InstallBanner /></>));
+initI18n(BASE).finally(() => createRoot(document.getElementById("root")!).render(<><PencilDefs /><div className="status-cover" aria-hidden /><Suspense fallback={<Splash text="Chargement…" />}><App /></Suspense><InstallBanner /></>));
 // Mode hors ligne + mises à jour : on vérifie s'il existe une nouvelle version au démarrage et au retour sur l'app ;
 // quand elle est prête, un bandeau propose de recharger (rien n'est rechargé sans l'accord de l'utilisateur).
 if ("serviceWorker" in navigator && location.protocol === "https:") window.addEventListener("load", () => {
