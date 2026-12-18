@@ -1,4 +1,5 @@
 import { LogoMark, Mascot } from "./decor.tsx";
+import { Illus, type IllusName } from "./illus.tsx";
 import { createPortal } from "react-dom";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -4857,6 +4858,31 @@ const MobileMenu: React.FC<{ items: typeof NAV; view: ViewKey; plan: DayPlan; on
     </div>
   );
 };
+// Bandeau illustré en tête de chaque écran (sauf le tableau de bord, où Kardo parle) : même univers cartoon partout.
+const BANNERS: Partial<Record<ViewKey, { art: IllusName; title: string; sub: string }>> = {
+  planning: { art: "calendar", title: "Chaque heure a sa place.", sub: "Glisse, dépose : c'est planifié." },
+  academic: { art: "books", title: "Devoirs, exams, projets.", sub: "Tout au même endroit, étape par étape." },
+  focus: { art: "stopwatch", title: "Une session, un objectif.", sub: "Lance le minuteur, Kardo garde le temps." },
+  groceries: { art: "cart", title: "La liste qui se range toute seule.", sub: "Coche en magasin, Kardo fait les comptes." },
+  budget: { art: "wallet", title: "Ton argent, sous contrôle.", sub: "Chaque euro a son petit coin." },
+  chores: { art: "broom", title: "Un foyer qui brille.", sub: "Qui fait quoi, et quand : fini les disputes." },
+  flat: { art: "house", title: "Colocs, mode équipe.", sub: "Ménage, courses et dépenses partagés." },
+  todos: { art: "checklist", title: "Tes petites tâches perso.", sub: "Rien de trop gros, tout se coche." },
+  routines: { art: "checklist", title: "Les bonnes habitudes.", sub: "Une routine à la fois, une série à la fois." },
+  sleep: { art: "moon", title: "Dors bien, étudie mieux.", sub: "Trouve ton heure de coucher idéale." },
+  settings: { art: "gear", title: "Ton espace, tes règles.", sub: "Thème, notes, sauvegarde : tout se règle ici." },
+};
+const ViewBanner: React.FC<{ view: ViewKey }> = ({ view }) => {
+  const b = BANNERS[view]; if (!b) return null;
+  const i = Object.keys(BANNERS).indexOf(view);
+  return (
+    <div className={cx("inked relative mb-4 flex items-center gap-3 overflow-hidden rounded-[22px] px-4 py-2 sm:gap-5 sm:px-6", `tint-${(i % 6) + 1}`)} data-testid="view-banner">
+      <Illus name={b.art} className="fl3d-c h-[62px] w-[74px] shrink-0 sm:h-[84px] sm:w-[100px]" />
+      <div className="min-w-0"><p className="font-display text-[17px] font-bold leading-tight sm:text-[22px]">{b.title}</p><p className="mt-0.5 hidden text-[13px] text-muted min-[420px]:block">{b.sub}</p></div>
+    </div>
+  );
+};
+
 // Barre d'onglets du téléphone (< 768 px) : les 5 écrans les plus utilisés, indicateur qui glisse d'un onglet à l'autre.
 const TAB_ITEMS: { key: ViewKey; label: string }[] = [{ key: "dashboard", label: "Accueil" }, { key: "planning", label: "Planning" }, { key: "academic", label: "Cours" }, { key: "focus", label: "Focus" }, { key: "budget", label: "Budget" }];
 const TabBar: React.FC<{ view: ViewKey | ""; hidden: ViewKey[]; onPick: (k: ViewKey) => void }> = ({ view, hidden, onPick }) => {
@@ -5130,6 +5156,7 @@ export default function StudentOS({ state: ownState, dispatch: ownDispatch, env,
             </div>
           </header>
           <main key={override?.key ?? view} className="page stagger mx-auto w-full max-w-6xl 2xl:max-w-[1560px] min-[2200px]:max-w-[1880px] flex-1 px-4 pb-10 pt-5 max-md:pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] sm:px-6 md:pb-8">
+            {!override && <ViewBanner view={view} />}
             {override ? override.node : <>
             {view === "dashboard" && <Dashboard go={setView} openNewTask={() => setNewTask(true)} />}
             {view === "planning" && <Planning />}
