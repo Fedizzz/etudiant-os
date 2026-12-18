@@ -6,6 +6,7 @@ import { cx } from "./core.ts";
 import { ListChecks, useFixedHeader, useHideOnScroll, Btn, CalendarClock, GraduationCap, Timer, Wallet, ShoppingCart, Home, Moon, Sun, LayoutDashboard, Check, MoreVertical, X, Sparkles, Users, Zap, Database, Repeat, FileText } from "./StudentOS.tsx";
 import { Logo } from "./auth.tsx";
 import { BorderBeam, ShimmerButton } from "./ui/index.ts";
+import { Illus, type IllusName } from "./illus.tsx";
 import { PLANS, TRIAL_DAYS } from "./billing.tsx";
 import { BASE, supabase } from "./supabase.ts";
 import type { Route } from "./router.ts";
@@ -68,6 +69,7 @@ function Nav({ go, signedIn }: { go: Go; signedIn: boolean }) {
   );
 }
 
+const FEATURE_ART: Record<string, IllusName> = { "Tableau de bord": "checklist", Planning: "calendar", "Académique": "books", Focus: "stopwatch", "Budget & courses": "wallet", "Ménage": "broom", Sommeil: "moon", Colocation: "house", "Tâches perso & routines": "checklist" };
 const FEATURES: { icon: React.FC<{ size?: number }>; title: string; color: string; points: string[] }[] = [
   { icon: LayoutDashboard, title: "Tableau de bord", color: "#3448f0", points: ["Tes tâches prévues aujourd'hui, avec un bouton pour lancer le focus", "Retards, échéances et charge des 7 prochains jours", "Sommeil, budget restant et ménage du jour en un coup d'œil", "Compteurs « à l'heure » : tâches, ménage, coucher et réveil", "« En ce moment » : compte à rebours du cours ou de l'événement en cours", "Cartes réorganisables et masquables avec « Personnaliser »"] },
   { icon: CalendarClock, title: "Planning", color: "#0f9d76", points: ["Emploi du temps fixe et indisponibilités (job, sport…)", "Tes devoirs répartis automatiquement dans tes créneaux libres", "Alerte de surcharge et chevauchements signalés, rien n'est déplacé sans toi", "Événements récurrents, vue semaine et export PDF", "Synchronisation de ton calendrier Celcat, iCloud ou Google (.ics)", "Sélection multiple à la souris pour déplacer plusieurs créneaux d'un coup"] },
@@ -252,7 +254,8 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
             <p className="mt-3 max-w-2xl text-muted">Neuf modules qui partagent les mêmes données : une tâche planifiée apparaît dans ton planning, ton focus et ton tableau de bord.</p>
             <div data-stagger className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {FEATURES.map((f, i) => (
-                <article key={f.title} className={cx("inked lift flex flex-col rounded-[22px] p-6", `tint-${(i % 6) + 1}`, i % 2 ? "tilt-r" : "tilt-l")}>
+                <article key={f.title} className={cx("inked lift relative flex flex-col rounded-[22px] p-6", `tint-${(i % 6) + 1}`, i % 2 ? "tilt-r" : "tilt-l")}>
+                  {FEATURE_ART[f.title] && <Illus name={FEATURE_ART[f.title]} className="pointer-events-none absolute -right-3 -top-8 w-[92px] rotate-6 drop-shadow-[3px_3px_0_rgb(var(--ink))]" />}
                   <div className="flex items-center gap-3"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border-2 border-fg text-white shadow-[3px_3px_0_0_rgb(var(--ink))]" style={{ background: f.color }}><f.icon size={22} /></span><h3 className="font-display text-xl font-extrabold leading-tight">{f.title}</h3></div>
                   <ul className="mt-4 flex flex-col gap-2 text-[14px]">{f.points.slice(0, 3).map((p) => <li key={p} className="flex gap-2"><Check size={15} strokeWidth={3} className="mt-0.5 shrink-0 text-ok" />{p}</li>)}</ul>
                   {f.points.length > 3 && (
