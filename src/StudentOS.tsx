@@ -1,4 +1,5 @@
 import { LogoMark, Mascot } from "./decor.tsx";
+import { planFromState, shareUrl } from "./share.tsx";
 import { Illus, KardoPose, type IllusName, type PoseName } from "./illus.tsx";
 import { createPortal } from "react-dom";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
@@ -14,7 +15,7 @@ import type { Debt } from "./core.ts";
 import { DAY_WORDS, dayOf, pageGeometry, parseGrid } from "./timetable.ts";
 import { parseIcs, normalizeFeedUrl, isFeedUrl } from "./ical.ts";
 import { AnimatePresence, animate, motion, useDragControls, useReducedMotion } from "framer-motion";
-import { GRADE_SCALES, LETTER_GRADES, courseResult, courseStats, fmtGrade, gradeScaleOf, parseGradeInput, passInternal, BACKUP_KEY, CORRUPT_KEY, DAYS, DAYS_LONG, OVERDUE_SPREAD, STORAGE_KEY, addDays, bedtimeOptions, blank, budgetStats, choreAssignee, choreHistory, choreScheduledOn, choreStepsDone, choreDoneLate, choreSlotEnd, freeStart, setOnTimeMode, todoDoneLate, taskDoneLate, habitDoneLate, habitTimePassed, nowMinutes, NO_DEADLINE, cx, daysBetween, fmtDate, fmtDur, focusStats, iso, isoWeek, lastNDays, loadState, money, monthKey, norm, onTimeGuess, onTimeStats, taskOnTimeStats, choreOnTimeStats, HABIT_CATS, habitOn, habitStats, habitStepsDone, habitStreak, todoOnTimeStats, TODO_KINDS, activeDays, withoutShared, xpOf, levelOf, globalStreak, LEVELS, applyReceiptToGroceries, pad, pantryItems, parseAmount, parseISO, parseReceipt, parseReceiptItems, receiptFingerprint, phaseSeconds, planFor, planRange, reducer, seed, sleepMinutes, sleepStats, timerLeft, toHHMM, toMin, todayISO, uid, validateState, weekday } from "./core.ts";
+import { neededGrade, toInternal, GRADE_SCALES, LETTER_GRADES, courseResult, courseStats, fmtGrade, gradeScaleOf, parseGradeInput, passInternal, BACKUP_KEY, CORRUPT_KEY, DAYS, DAYS_LONG, OVERDUE_SPREAD, STORAGE_KEY, addDays, bedtimeOptions, blank, budgetStats, choreAssignee, choreHistory, choreScheduledOn, choreStepsDone, choreDoneLate, choreSlotEnd, freeStart, setOnTimeMode, todoDoneLate, taskDoneLate, habitDoneLate, habitTimePassed, nowMinutes, NO_DEADLINE, cx, daysBetween, fmtDate, fmtDur, focusStats, iso, isoWeek, lastNDays, loadState, money, monthKey, norm, onTimeGuess, onTimeStats, taskOnTimeStats, choreOnTimeStats, HABIT_CATS, habitOn, habitStats, habitStepsDone, habitStreak, todoOnTimeStats, TODO_KINDS, activeDays, withoutShared, xpOf, levelOf, globalStreak, LEVELS, applyReceiptToGroceries, pad, pantryItems, parseAmount, parseISO, parseReceipt, parseReceiptItems, receiptFingerprint, phaseSeconds, planFor, planRange, reducer, seed, sleepMinutes, sleepStats, timerLeft, toHHMM, toMin, todayISO, uid, validateState, weekday } from "./core.ts";
 import type { Action, Aisle, PlanEvent, Chore, Habit, HabitCat, Todo, TodoKind, AppState, Block, Budget, Course, DayPlan, Expense, ExpenseCat, GroceryTemplate, ID, Phase, PomodoroCfg, Priority, ReceiptItem, ReceiptResult, Recurrence, EventRecurrence, CalFeed, FeedEvent, SettingsState, SleepLog, Step, Task, TaskKind, TaskStatus, TemplateItem, ViewKey } from "./core.ts";
 import type { AppEnv } from "./env.ts";
 import { LangSwitch } from "./i18n.tsx";
@@ -963,6 +964,33 @@ const LiveNow: React.FC<{ className?: string }> = ({ className }) => {
   );
 };
 
+/** Bilan des 7 derniers jours : focus, tâches terminées, sommeil, avec un mot de Kardo et un bouton de partage. */
+const WeeklyReview: React.FC<{ focusWeek: number; focusPrev: number; done: number; sleepAvg: number | null; nights: number; late: number; name: string }> = ({ focusWeek, focusPrev, done, sleepAvg, nights, late, name }) => {
+  const { toast } = useStore();
+  const n = name.trim() && name.trim() !== "Moi" ? `, ${name.trim()}` : "";
+  const diff = focusPrev > 0 ? Math.round(((focusWeek - focusPrev) / focusPrev) * 100) : null;
+  const pose: PoseName = focusWeek === 0 && done === 0 ? "wave" : (diff === null || diff >= 0) && done >= 2 ? "cheer" : "think";
+  const msg = pose === "cheer" ? `Belle semaine${n} ! ${done} tâche${done > 1 ? "s" : ""} terminée${done > 1 ? "s" : ""}${diff !== null && diff > 0 ? `, et ${diff} % de focus en plus que la précédente` : ""}.`
+    : pose === "wave" ? `Nouvelle semaine${n} : une première session de focus et c'est lancé.`
+    : `Semaine plus calme${n}. ${late ? `Commence par les ${late} tâche${late > 1 ? "s" : ""} en retard, une à la fois.` : "Une session de 25 minutes suffit pour relancer la machine."}`;
+  const summary = `Ma semaine sur Kardo : ${fmtDur(focusWeek)} de focus, ${done} tâche${done > 1 ? "s" : ""} terminée${done > 1 ? "s" : ""}${sleepAvg !== null ? `, ${fmtDur(sleepAvg)} de sommeil en moyenne` : ""}.`;
+  const share = async () => {
+    try { if (navigator.share) await navigator.share({ text: summary }); else { await navigator.clipboard.writeText(summary); toast("Bilan copié"); } } catch { /* partage annulé */ }
+  };
+  return (
+    <Card title="Bilan de la semaine" action={<Btn size="sm" variant="ghost" onClick={() => void share()}>Partager</Btn>}>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <KardoPose pose={pose} className="fl3d-c h-[78px] w-[86px] shrink-0" />
+        <div className="grid min-w-0 flex-1 grid-cols-3 gap-3 text-center sm:max-w-md">
+          <div><p className="font-display text-2xl font-bold tabular-nums">{fmtDur(focusWeek)}</p><p className="text-[11px] text-muted">de focus{diff !== null ? ` (${diff > 0 ? "+" : ""}${diff} %)` : ""}</p></div>
+          <div><p className="font-display text-2xl font-bold tabular-nums">{done}</p><p className="text-[11px] text-muted">tâche{done > 1 ? "s" : ""} finie{done > 1 ? "s" : ""}</p></div>
+          <div><p className="font-display text-2xl font-bold tabular-nums">{sleepAvg === null ? "—" : fmtDur(sleepAvg)}</p><p className="text-[11px] text-muted">de sommeil{nights ? ` · ${nights} nuits` : ""}</p></div>
+        </div>
+        <p className="min-w-[200px] flex-1 text-[13px] font-semibold leading-snug">{msg}</p>
+      </div>
+    </Card>
+  );
+};
 /** Kardo commente la journée dans une bulle de BD (message selon la charge du jour). */
 const KardoSays: React.FC<{ level: DayPlan["level"]; name: string }> = ({ level, name }) => {
   const n = name.trim() && name.trim() !== "Moi" ? `, ${name.trim()}` : "";
@@ -1048,6 +1076,7 @@ const Dashboard: React.FC<{ go: (v: ViewKey) => void; openNewTask: () => void }>
         <button onClick={() => go("budget")} className="text-left min-[360px]:col-span-2"><Stat label="Budget restant" value={money(bs.remaining, cur)} sub={`${money(bs.spent, cur)} dépensés ce mois${bs.overCats.length ? ` · ${bs.overCats.length} plafond${bs.overCats.length > 1 ? "s" : ""} dépassé${bs.overCats.length > 1 ? "s" : ""}` : ""}`} tone={bs.remaining < 0 || bs.overCats.length ? "bad" : bs.remaining < state.budget.monthly * 0.15 ? "warn" : "ok"} /></button>
       </div>
     </>) },
+    { id: "review", label: "Bilan de la semaine", span: "md:col-span-2 xl:col-span-3", show: true, el: <WeeklyReview focusWeek={fs.week} focusPrev={fs.prevWeek} done={doneWeek} sleepAvg={ss.avg7} nights={ss.nights7} late={late.length} name={state.settings.name} /> },
     { id: "today", label: "Aujourd'hui", span: "md:col-span-2", show: true, el: (<>
         <Card title="Aujourd'hui" className="md:col-span-2" action={<Btn size="sm" variant="ghost" onClick={() => go("planning")}>Planning</Btn>}>
           {late.length > 0 && (
@@ -2250,6 +2279,27 @@ const ExamsCard: React.FC = () => {
   );
 };
 
+/** Simulateur : « combien me faut-il au prochain contrôle pour atteindre mon objectif ? » */
+const GradeSim: React.FC<{ c: Course; scale: ReturnType<typeof gradeScaleOf> }> = ({ c, scale }) => {
+  const ws = courseStats(c).weightSum;
+  const [target, setTarget] = useState(String(scale.pass)), [weight, setWeight] = useState(String(Math.max(10, Math.round(100 - ws))));
+  const w = parseFloat(weight.replace(",", ".")), tgt = scale.letters ? 12 : parseGradeInput(scale, target);
+  const r = tgt !== null && isFinite(w) && w > 0 ? neededGrade(c, tgt, w) : null;
+  const msg = !r ? "Renseigne un objectif et un poids pour voir le calcul."
+    : r.status === "acquis" ? "Objectif déjà acquis : même un 0 au prochain contrôle ne le remet pas en cause."
+    : r.status === "impossible" ? `Même la note maximale (${fmtGrade(scale, 20)}) ne suffirait pas à atteindre cet objectif.`
+    : `Il te faut ${fmtGrade(scale, r.grade)} au prochain contrôle pour atteindre ton objectif.`;
+  return (
+    <div className="mt-3 rounded-xl border-2 border-dashed border-line p-3" data-testid="grade-sim">
+      <p className="mb-2 font-display text-[13px] font-bold">Combien viser au prochain contrôle ?</p>
+      <div className="flex flex-wrap items-end gap-2">
+        {!scale.letters && <Field label="Objectif" htmlFor={`sim-t-${c.id}`} className="w-24"><Input id={`sim-t-${c.id}`} inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} /></Field>}
+        <Field label="Poids %" htmlFor={`sim-w-${c.id}`} className="w-24"><Input id={`sim-w-${c.id}`} inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} /></Field>
+      </div>
+      <p className={cx("mt-2 text-[13px] font-semibold", r?.status === "impossible" ? "text-bad" : r?.status === "ok" ? "text-fg" : "text-muted")} aria-live="polite">{msg}</p>
+    </div>
+  );
+};
 const Academic: React.FC<{ openNewTask: () => void }> = ({ openNewTask }) => {
   const { state, dispatch, toast, undoable, openTask } = useStore();
   const [filter, setFilter] = useState<string>("");
@@ -2326,7 +2376,7 @@ const Academic: React.FC<{ openNewTask: () => void }> = ({ openNewTask }) => {
 
       {!state.tasks.length && <Empty icon={<GraduationCap size={18} />} title="Aucune tâche pour l'instant" hint="Ajoutez vos devoirs, examens et projets : ils seront répartis automatiquement dans votre planning." action={<Btn variant="primary" onClick={openNewTask}><Plus size={14} />Première tâche</Btn>} />}
       <ExamsCard />
-      <Card title="Modules" action={<span className="font-mono text-xs text-muted">{state.courses.length}</span>}>
+      <Card title="Modules" action={<span className="flex items-center gap-2">{state.classes.length > 0 && <Btn size="sm" variant="ghost" onClick={() => { const url = shareUrl(planFromState(state)); void (navigator.share ? navigator.share({ title: "Mon emploi du temps", url }) : navigator.clipboard.writeText(url).then(() => toast("Lien copié : colle-le à un ami"))).catch(() => {}); }}>Partager mon emploi du temps</Btn>}<span className="font-mono text-xs text-muted">{state.courses.length}</span></span>}>
         {state.courses.some((c) => courseResult(c, passMark) === "failed") && <p className="mb-2 rounded-xl bg-sunken p-2.5 text-[12px] text-muted">Un module non validé reste dans ta liste. Appuie sur « Repasser » pour repartir sur une nouvelle tentative : tes tâches, tes créneaux et le résultat précédent sont conservés.</p>}
         {state.courses.length ? (
           <ul className="flex flex-col divide-y divide-line text-[13px]">
@@ -2358,7 +2408,8 @@ const Academic: React.FC<{ openNewTask: () => void }> = ({ openNewTask }) => {
                       : <Input aria-label="Note" placeholder={gscale.inverted ? "Note (1 = meilleure)" : `Note /${gscale.max}`} inputMode="decimal" className="w-28" value={gForm.score} onChange={(e) => setGForm({ ...gForm, score: e.target.value })} />}
                     <Input aria-label="Poids en pourcentage" placeholder="Poids %" inputMode="decimal" className="w-24" value={gForm.weight} onChange={(e) => setGForm({ ...gForm, weight: e.target.value })} />
                     <Btn type="submit" size="sm"><Plus size={12} />Ajouter</Btn>
-                  </form></div>}
+                  </form>
+                  {c.grades.length > 0 && <GradeSim c={c} scale={gscale} />}</div>}
                 {!!c.history?.length && <p className="basis-full pl-5 text-[11px] text-muted">{c.history.map((h) => `Tentative ${h.attempt} : ${f1(h.avg)} (${fmtDate(h.date)})`).join(" · ")}</p>}
               </li>); })}
           </ul>
@@ -4746,6 +4797,8 @@ export default function StudentOS({ state: ownState, dispatch: ownDispatch, env,
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   }, [onView]);
   const [newTask, setNewTask] = useState(false);
+  // Raccourci de l'icône de l'appli (« Nouvelle tâche ») : /app?new=task ouvre directement le formulaire.
+  useEffect(() => { try { const u = new URL(window.location.href); if (u.searchParams.get("new") === "task") { setNewTask(true); u.searchParams.delete("new"); window.history.replaceState(null, "", u.pathname + u.search + u.hash); } } catch { /* URL non lisible */ } }, []);
   const [menu, setMenu] = useState(false);
   const [help, setHelp] = useState(false);
 

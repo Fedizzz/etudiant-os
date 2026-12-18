@@ -13,6 +13,7 @@ import { LoginPage, SignupPage, ForgotPage, ResetPage } from "./auth.tsx";
 import { Landing, PrivacyPage, TermsPage, NotFound } from "./landing.tsx";
 const AdminApp = lazy(() => import("./admin.tsx").then((m) => ({ default: m.AdminApp })));
 import { Paywall } from "./billing.tsx";
+import { SharePage } from "./share.tsx";
 import { PencilDefs } from "./base.tsx";
 import { initI18n } from "./i18n.tsx";
 import { InstallBanner } from "./install.tsx";
@@ -66,6 +67,7 @@ function App() {
     case "landing": return <Landing go={go} signedIn={!!session} />;
     case "privacy": return <PrivacyPage go={go} />;
     case "terms": return <TermsPage go={go} />;
+    case "share": return <SharePage go={go} />;
     case "notfound": return <NotFound go={go} />;
     case "app":
     case "support":
@@ -112,6 +114,12 @@ function NotConfigured({ go }: { go: Go }) {
 initI18n(BASE).finally(() => createRoot(document.getElementById("root")!).render(<><PencilDefs /><div className="status-cover" aria-hidden /><Suspense fallback={<Splash text="Chargement…" />}><App /></Suspense><InstallBanner /></>));
 // Mode hors ligne + mises à jour : on vérifie s'il existe une nouvelle version au démarrage et au retour sur l'app ;
 // quand elle est prête, un bandeau propose de recharger (rien n'est rechargé sans l'accord de l'utilisateur).
+// Utilisateur déjà venu : on précharge l'application en arrière-plan (elle s'ouvre alors instantanément, même sans réseau).
+try {
+  const known = !!localStorage.getItem("kardo/v1") || Object.keys(localStorage).some((k) => k.startsWith("sb-"));
+  const idle = (window as unknown as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 2500));
+  if (known && navigator.onLine) idle(() => { void import("./hosts.tsx"); });
+} catch { /* stockage indisponible */ }
 if ("serviceWorker" in navigator && location.protocol === "https:") window.addEventListener("load", () => {
   const hadController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register(BASE + "sw.js", { updateViaCache: "none" }).then((reg) => {

@@ -7,6 +7,7 @@ import { ListChecks, useFixedHeader, useHideOnScroll, Btn, CalendarClock, Gradua
 import { Logo } from "./auth.tsx";
 import { BorderBeam, ShimmerButton } from "./ui/index.ts";
 import { Illus, type IllusName } from "./illus.tsx";
+import { PlannerDemo } from "./landingDemo.tsx";
 import { PLANS, TRIAL_DAYS } from "./billing.tsx";
 import { BASE, supabase } from "./supabase.ts";
 import type { Route } from "./router.ts";
@@ -245,6 +246,13 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
             </div>
           </div>
         </section>)}
+
+        {/* ---------------------------------------------------------------- Démo interactive */}
+        <section id="essai" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6" aria-labelledby="d-title">
+          <h2 id="d-title" className="sec-h font-display font-extrabold">Essaie le planning, <span className="marker">sans compte.<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden><path d="M2 12 C 40 6, 80 16, 120 9 S 180 6, 198 11" /></svg></span></h2>
+          <p className="mt-3 max-w-2xl text-[17px] text-muted">Coche des tâches, change ton temps libre : Kardo répartit le travail avant chaque échéance, comme dans l'appli.</p>
+          <div className="mt-8"><PlannerDemo /></div>
+        </section>
 
         {/* ---------------------------------------------------------------- Fonctionnalités */}
         <section id="fonctionnalites" className="scroll-mt-20 border-y-2 border-dashed border-line bg-sunken/40 py-20" aria-labelledby="f-title">

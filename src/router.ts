@@ -3,7 +3,7 @@ import type { ViewKey } from "./core.ts";
 
 export type Route =
   | { name: "landing" } | { name: "login" } | { name: "signup" } | { name: "forgot" } | { name: "reset" }
-  | { name: "privacy" } | { name: "terms" } | { name: "app"; view: ViewKey } | { name: "notfound" }
+  | { name: "privacy" } | { name: "terms" } | { name: "share" } | { name: "app"; view: ViewKey } | { name: "notfound" }
   | { name: "support"; page: SupportPage; id?: string }
   | { name: "admin"; section: AdminSection; id?: string };
 export type SupportPage = "report" | "help" | "requests";
@@ -19,7 +19,7 @@ export const VIEW_SLUGS: Record<ViewKey, string> = {
 };
 const SLUG_VIEW = Object.fromEntries(Object.entries(VIEW_SLUGS).map(([v, s]) => [s, v])) as Record<string, ViewKey>;
 export const PUBLIC_PATHS: Record<string, Route["name"]> = {
-  "": "landing", login: "login", signup: "signup", "forgot-password": "forgot", "reset-password": "reset", confidentialite: "privacy", conditions: "terms",
+  "": "landing", login: "login", signup: "signup", "forgot-password": "forgot", "reset-password": "reset", confidentialite: "privacy", conditions: "terms", partage: "share",
 };
 
 export function parseRoute(pathname: string, base: string): Route {
