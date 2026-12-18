@@ -5,7 +5,8 @@ import { LogoMark } from "./decor.tsx";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { cx } from "./core.ts";
-import { useFixedHeader, useHideOnScroll, Card, Btn, Select, Pill, Empty, Modal, Stat, inputCls, LayoutDashboard, Users, FileText, Database, ChevronLeft, ChevronRight, AlertTriangle, Search, Sun, Moon } from "./StudentOS.tsx";
+import { useFixedHeader, useHideOnScroll, Card, Btn, Sparkles, Select, Pill, Empty, Modal, Stat, inputCls, LayoutDashboard, Users, FileText, Database, ChevronLeft, ChevronRight, AlertTriangle, Search, Sun, Moon } from "./StudentOS.tsx";
+import { ReviewsAdmin } from "./adminReviews.tsx";
 import { Thread, TextArea, AttachPicker, Banner, StatusPill, Labeled, useNotifications } from "./support.tsx";
 import {
   admin, myRole, logAdminDenied, isMine, getMessages, postMessage, uploadAttachment, markTicketRead, watchNotifications, unreadNotifications, supportError,
@@ -57,9 +58,9 @@ function AdminShell({ sb, session, section, id, nav }: { sb: SupabaseClient; ses
   const toggleTheme = () => { const d = !dark; setDark(d); document.documentElement.dataset.theme = d ? "dark" : "light"; };
   const items: { key: AdminSection; label: string; icon: React.FC<{ size?: number }>; badge?: number }[] = [
     { key: "dashboard", label: "Tableau de bord", icon: LayoutDashboard }, { key: "users", label: "Utilisateurs", icon: Users },
-    { key: "tickets", label: "Support", icon: FileText, badge: notif.items.filter((n) => !isMine(n, session.user.id)).length }, { key: "audit", label: "Journal d'audit", icon: Database },
+    { key: "tickets", label: "Support", icon: FileText, badge: notif.items.filter((n) => !isMine(n, session.user.id)).length }, { key: "reviews", label: "Avis", icon: Sparkles }, { key: "audit", label: "Journal d'audit", icon: Database },
   ];
-  const title = { dashboard: "Administration", users: id ? "Fiche utilisateur" : "Utilisateurs", tickets: id ? "Ticket" : "Support", audit: "Journal d'audit" }[section];
+  const title = { dashboard: "Administration", users: id ? "Fiche utilisateur" : "Utilisateurs", tickets: id ? "Ticket" : "Support", reviews: "Avis des étudiants", audit: "Journal d'audit" }[section];
   return (
     <div className="flex min-h-full bg-bg text-fg" data-testid="admin-shell">
       <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col gap-1 p-3 md:flex" style={{ paddingTop: "calc(var(--safe-top) + 12px)" }}>
@@ -95,6 +96,7 @@ function AdminShell({ sb, session, section, id, nav }: { sb: SupabaseClient; ses
           {section === "dashboard" && <Dashboard sb={sb} nav={nav} tick={notif.tick} />}
           {section === "users" && (id ? <UserDetail sb={sb} id={id} nav={nav} me={session.user.id} /> : <UsersList sb={sb} nav={nav} />)}
           {section === "tickets" && (id ? <TicketDetail sb={sb} id={id} nav={nav} tick={notif.tick} me={session.user.id} /> : <TicketsList sb={sb} nav={nav} tick={notif.tick} />)}
+          {section === "reviews" && <ReviewsAdmin sb={sb} />}
           {section === "audit" && <AuditLog sb={sb} nav={nav} />}
         </main>
       </div>

@@ -1,5 +1,6 @@
 import { LogoMark, Mascot } from "./decor.tsx";
 import { planFromState, shareUrl } from "./share.tsx";
+import { ReviewCard } from "./reviewForm.tsx";
 import { Illus, KardoPose, type IllusName, type PoseName } from "./illus.tsx";
 import { createPortal } from "react-dom";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
@@ -998,7 +999,21 @@ const WeeklyReview: React.FC<{ focusWeek: number; focusPrev: number; done: numbe
     </Card>
   );
 };
-/** Kardo commente la journée dans une bulle de BD (message selon la charge du jour). */
+/** Invitation unique à laisser un avis, après 5 jours d'utilisation réelle. Ne revient plus une fois fermée ou utilisée. */
+const ReviewNudge: React.FC<{ go: (v: ViewKey) => void }> = ({ go }) => {
+  const { state, env } = useStore();
+  const [hidden, setHidden] = useState(() => { try { return !!localStorage.getItem("kardo/review-nudge"); } catch { return true; } });
+  const used = useMemo(() => activeDays(state).size, [state.tasks, state.todos, state.chores, state.habits]);
+  if (hidden || used < 5 || env.mode !== "cloud") return null;
+  const close = () => { try { localStorage.setItem("kardo/review-nudge", "1"); } catch { /* ignoré */ } setHidden(true); };
+  return (
+    <div className="inked flex flex-wrap items-center gap-3 rounded-2xl bg-panel px-4 py-3" data-testid="review-nudge">
+      <p className="min-w-0 flex-1 text-[13px] font-semibold">Kardo te plaît ? Ton avis aide d'autres étudiants à nous trouver.</p>
+      <Btn size="sm" variant="primary" onClick={() => { close(); go("settings"); }}>Laisser un avis</Btn><Btn size="sm" variant="ghost" onClick={close}>Plus tard</Btn>
+    </div>
+  );
+};
+/** Kardo commente dans une bulle de BD (message selon la charge du jour). */
 const KardoSays: React.FC<{ level: DayPlan["level"]; name: string }> = ({ level, name }) => {
   const n = name.trim() && name.trim() !== "Moi" ? `, ${name.trim()}` : "";
   const msg = level === "surcharge" ? `Grosse journée${n} ! Découpe une tâche ou repousse une échéance, je garde le reste au chaud.`
@@ -1221,6 +1236,7 @@ const Dashboard: React.FC<{ go: (v: ViewKey) => void; openNewTask: () => void }>
         </div>
       )}
       <KardoSays level={plan.level} name={state.settings.name} />
+      <ReviewNudge go={go} />
       <DashGrid blocks={blocks} />
     </div>
   );
@@ -4572,7 +4588,7 @@ const SettingsView: React.FC = () => {
           <div className="col-span-1 flex items-end sm:col-span-2"><Btn onClick={() => { set({ tutorialDone: false }); go("dashboard"); }} data-testid="restart-tour"><Sparkles size={14} />Revoir le tutoriel</Btn></div>
         </div>
       </Card>
-      <RemindersCard /><Personalize />
+      <RemindersCard /><ReviewCard name={state.settings.name} /><Personalize />
       <Card title="Sauvegarde">
         <div className="flex flex-wrap gap-2">
           <Btn onClick={exportJson}><Download size={14} />Exporter en JSON</Btn>

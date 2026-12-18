@@ -7,9 +7,9 @@ export type Route =
   | { name: "support"; page: SupportPage; id?: string }
   | { name: "admin"; section: AdminSection; id?: string };
 export type SupportPage = "report" | "help" | "requests";
-export type AdminSection = "dashboard" | "users" | "tickets" | "audit";
+export type AdminSection = "dashboard" | "users" | "tickets" | "reviews" | "audit";
 const SUPPORT_SLUGS: Record<SupportPage, string> = { report: "report-problem", help: "help", requests: "requests" };
-const ADMIN_SLUGS: Record<AdminSection, string> = { dashboard: "", users: "users", tickets: "tickets", audit: "audit" };
+const ADMIN_SLUGS: Record<AdminSection, string> = { dashboard: "", users: "users", tickets: "tickets", reviews: "reviews", audit: "audit" };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Segment d'URL ↔ module de l'application. */
