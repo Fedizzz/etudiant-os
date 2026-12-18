@@ -2430,6 +2430,8 @@ const Academic: React.FC<{ openNewTask: () => void }> = ({ openNewTask }) => {
   const [filter, setFilter] = useState<string>("");
   const [dragId, setDragId] = useState<ID | null>(null);
   const [courseForm, setCourseForm] = useState({ name: "", code: "", coef: 1 });
+  const [gradeOpen, setGradeOpen] = useState<string | null>(null);
+  const [gForm, setGForm] = useState({ label: "", score: "", weight: "100" });
   const today = todayISO();
   const [when, setWhen] = useState<"" | "today" | "tomorrow" | "week">("");
   // Jours concernés par chaque tâche : échéance, do dates, créneau précis et travail planifié (7 jours).
@@ -2515,8 +2517,20 @@ const Academic: React.FC<{ openNewTask: () => void }> = ({ openNewTask }) => {
                 {res === "failed" && <Pill tone="bad">{`Non validé · ${f1(avg)}`}</Pill>}
                 <span className="font-mono text-[11px] text-muted">{c.code}</span>
                 <span className="text-[11px] text-muted">{open} tâche{open > 1 ? "s" : ""} · {slots} créneau{slots > 1 ? "x" : ""}</span>
+                <Btn size="sm" variant="ghost" aria-label={`Notes ${c.name}`} onClick={() => setGradeOpen(gradeOpen === c.id ? null : c.id)}><Pencil size={12} />Notes</Btn>
                 {c.grades.length > 0 && <Btn size="sm" variant={res === "failed" ? "primary" : "ghost"} aria-label={`Repasser ${c.name}`} onClick={retake}><RotateCcw size={12} />Repasser</Btn>}
                 <Btn size="sm" variant="danger" aria-label={`Supprimer ${c.name}`} onClick={() => undoable({ type: "course/remove", id: c.id }, `Module « ${c.name} » supprimé (créneaux inclus)`)}><Trash2 size={12} /></Btn>
+                {gradeOpen === c.id && <div className="basis-full rounded-xl bg-sunken p-3 pl-5">
+                  {c.grades.map((g) => <div key={g.id} className="flex items-center gap-2 py-1 text-[12px]"><span className="min-w-0 flex-1 truncate">{g.label || "Note"}</span><span className="font-mono">{f1(g.score)}/20</span><span className="text-muted">{`poids ${g.weight} %`}</span>
+                    <Btn size="sm" variant="danger" aria-label={`Supprimer la note ${g.label}`} onClick={() => dispatch({ type: "course/update", id: c.id, patch: { grades: c.grades.filter((x) => x.id !== g.id) } })}><Trash2 size={11} /></Btn></div>)}
+                  <form className="mt-2 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); const sc = parseFloat(gForm.score.replace(",", ".")), w = parseFloat(gForm.weight.replace(",", "."));
+                    if (!isFinite(sc) || sc < 0 || sc > 20) { toast("La note doit être entre 0 et 20.", "bad"); return; } if (!isFinite(w) || w <= 0) { toast("Le poids doit être supérieur à 0.", "bad"); return; }
+                    dispatch({ type: "course/update", id: c.id, patch: { grades: [...c.grades, { id: uid(), label: gForm.label.trim() || "Note", score: sc, weight: w }] } }); setGForm({ label: "", score: "", weight: "100" }); }}>
+                    <Input aria-label="Intitulé de la note" placeholder="Partiel, TP…" className="min-w-[7rem] flex-1" value={gForm.label} onChange={(e) => setGForm({ ...gForm, label: e.target.value })} />
+                    <Input aria-label="Note sur 20" placeholder="Note /20" inputMode="decimal" className="w-24" value={gForm.score} onChange={(e) => setGForm({ ...gForm, score: e.target.value })} />
+                    <Input aria-label="Poids en pourcentage" placeholder="Poids %" inputMode="decimal" className="w-24" value={gForm.weight} onChange={(e) => setGForm({ ...gForm, weight: e.target.value })} />
+                    <Btn type="submit" size="sm"><Plus size={12} />Ajouter</Btn>
+                  </form></div>}
                 {!!c.history?.length && <p className="basis-full pl-5 text-[11px] text-muted">{c.history.map((h) => `Tentative ${h.attempt} : ${f1(h.avg)}/20 (${fmtDate(h.date)})`).join(" · ")}</p>}
               </li>); })}
           </ul>
