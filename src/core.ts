@@ -108,6 +108,8 @@ export interface SettingsState {
   accent: string; hiddenViews: ViewKey[]; quickExpenses: QuickExpense[];
   /** « À l'heure » : jugé sur l'heure du créneau (« time », défaut) ou seulement sur le jour prévu (« day »). */
   onTimeMode?: "time" | "day";
+  /** Système de notation choisi (id de GRADE_SCALES) ; absent = sur 20. Les notes restent stockées sur 20. */
+  gradeScale?: string;
   /** Tableau de bord personnalisé : ordre des cartes et cartes masquées (identifiants). */
   dashLayout?: { order: string[]; hidden: string[] };
   /** Objectif de moyenne générale, objectif de focus quotidien (min), indisponibilités hebdomadaires. */
@@ -730,7 +732,44 @@ export function courseStats(c: Course): CourseStats {
 /** Note de validation d'un module (sur 20). */
 export const PASS_MARK = 10;
 /** « validated » : moyenne ≥ 10 ; « failed » : < 10 ; null : pas encore noté. */
-export function courseResult(c: Course): "validated" | "failed" | null { const a = courseStats(c).avg; return a === null ? null : a >= PASS_MARK ? "validated" : "failed"; }
+export function courseResult(c: Course, pass = PASS_MARK): "validated" | "failed" | null { const a = courseStats(c).avg; return a === null ? null : a >= pass - 1e-9 ? "validated" : "failed"; }
+
+// ---------------------------------------------------------------- Systèmes de notation
+/** Un système éducatif : plage de notes, seuil de validation, éventuellement inversé (1 = meilleure) ou en lettres. Les notes sont toujours stockées sur 20. */
+export interface GradeScale { id: string; label: string; min: number; max: number; pass: number; inverted?: boolean; letters?: boolean; unit?: string; decimals?: number }
+export const GRADE_SCALES: GradeScale[] = [
+  { id: "20", label: "Sur 20 — France, Belgique, Maroc, Algérie, Tunisie…", min: 0, max: 20, pass: 10, decimals: 1 },
+  { id: "10", label: "Sur 10 — Espagne, Turquie, Pologne…", min: 0, max: 10, pass: 5, decimals: 1 },
+  { id: "100", label: "Sur 100 / pourcentage — États-Unis, Moyen-Orient, Asie…", min: 0, max: 100, pass: 50, unit: " %", decimals: 0 },
+  { id: "30", label: "Sur 30 — Italie", min: 0, max: 30, pass: 18, decimals: 0 },
+  { id: "4", label: "GPA 0–4 — États-Unis, Canada", min: 0, max: 4, pass: 2, decimals: 2 },
+  { id: "letters", label: "Lettres A–F — États-Unis, Canada", min: 0, max: 100, pass: 60, letters: true },
+  { id: "uk", label: "Pourcentage britannique — Royaume-Uni (validé à 40 %)", min: 0, max: 100, pass: 40, unit: " %", decimals: 0 },
+  { id: "6", label: "1 à 6 (6 = meilleure) — Suisse", min: 1, max: 6, pass: 4, decimals: 1 },
+  { id: "de", label: "1,0 à 5,0 (1 = meilleure) — Allemagne, Autriche", min: 1, max: 5, pass: 4, inverted: true, decimals: 1 },
+];
+export const LETTER_GRADES: { l: string; pct: number }[] = [{ l: "A", pct: 95 }, { l: "B", pct: 85 }, { l: "C", pct: 75 }, { l: "D", pct: 65 }, { l: "F", pct: 30 }];
+export function gradeScaleOf(id?: string | null): GradeScale { return GRADE_SCALES.find((x) => x.id === id) ?? GRADE_SCALES[0]; }
+/** Note du système choisi → note sur 20 (stockage). */
+export function toInternal(sc: GradeScale, v: number): number { const r = (v - sc.min) / (sc.max - sc.min); return (sc.inverted ? 1 - r : r) * 20; }
+/** Note sur 20 → note du système choisi. */
+export function fromInternal(sc: GradeScale, n: number): number { const r = n / 20; return sc.min + (sc.inverted ? 1 - r : r) * (sc.max - sc.min); }
+/** Seuil de validation exprimé sur 20. */
+export function passInternal(sc: GradeScale): number { return toInternal(sc, sc.pass); }
+export function letterOf(n: number): string { const pct = n * 5; return pct >= 90 ? "A" : pct >= 80 ? "B" : pct >= 70 ? "C" : pct >= 60 ? "D" : "F"; }
+/** Affichage d'une note stockée sur 20 dans le système choisi (« 7,5/10 », « 75 % », « B », « 2,3 »). */
+export function fmtGrade(sc: GradeScale, n: number | null, withMax = true): string {
+  if (n === null) return "—";
+  if (sc.letters) return letterOf(n);
+  const v = fromInternal(sc, n).toFixed(sc.decimals ?? 1).replace(".", ",");
+  return sc.unit ? `${v}${sc.unit}` : withMax && !sc.inverted && sc.min === 0 ? `${v}/${sc.max}` : v;
+}
+/** Texte saisi → note sur 20 (ou null si invalide / hors plage). */
+export function parseGradeInput(sc: GradeScale, txt: string): number | null {
+  if (sc.letters) { const l = LETTER_GRADES.find((x) => x.l === txt.trim().toUpperCase()); return l ? l.pct / 5 : null; }
+  const v = parseFloat(txt.replace(",", ".")); if (!isFinite(v) || v < sc.min || v > sc.max) return null;
+  return toInternal(sc, v);
+}
 export interface OverallStats { avg: number | null; coefSum: number; included: Course[]; noGrades: Course[]; zeroCoef: Course[] }
 /** Moyenne générale = Σ(moyenne module × coef) / Σ coef, sur les modules notés de coefficient > 0. */
 export function overallStats(courses: Course[]): OverallStats {
