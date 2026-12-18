@@ -256,3 +256,6 @@ html:has(.landing-root) { scroll-behavior: smooth; }
   html:has(.landing-root) { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }
+
+/* Raccourcis clavier : visibles seulement avec une souris (pas sur téléphone ni tablette tactile). */
+@media not all and (hover: hover) and (pointer: fine) { .kbd-hint { display: none !important; } }
