@@ -1,4 +1,5 @@
 /* Kardo — pages de support : « Signaler un problème », « Besoin d'aide ? », « Mes demandes » (conversation). */
+import { errorReportText } from "./errors.tsx";
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cx } from "./core.ts";
@@ -136,7 +137,7 @@ const options = (rec: Record<string, string>, placeholder?: string) => (
 );
 
 // ------------------------------------------------------------- Signaler un problème
-const emptyBug = (): BugForm => ({ category: "", subject: "", description: "", steps: "", expected: "", observed: "", frequency: "", module: "", impact: "", includeTech: true });
+const emptyBug = (): BugForm => ({ category: "", subject: errorReportText() ? "L'application a rencontré une erreur" : "", description: errorReportText(), steps: "", expected: "", observed: "", frequency: "", module: "", impact: "", includeTech: true });
 
 export const ReportProblem: React.FC<{ sb: SupabaseClient; uid: string; nav: Nav }> = ({ sb, uid, nav }) => {
   const [f, setF] = useState<BugForm>(emptyBug);

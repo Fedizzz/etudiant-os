@@ -15,7 +15,7 @@ import type { Debt } from "./core.ts";
 import { DAY_WORDS, dayOf, pageGeometry, parseGrid } from "./timetable.ts";
 import { parseIcs, normalizeFeedUrl, isFeedUrl } from "./ical.ts";
 import { AnimatePresence, animate, motion, useDragControls, useReducedMotion } from "framer-motion";
-import { neededGrade, toInternal, GRADE_SCALES, LETTER_GRADES, courseResult, courseStats, fmtGrade, gradeScaleOf, parseGradeInput, passInternal, BACKUP_KEY, CORRUPT_KEY, DAYS, DAYS_LONG, OVERDUE_SPREAD, STORAGE_KEY, addDays, bedtimeOptions, blank, budgetStats, choreAssignee, choreHistory, choreScheduledOn, choreStepsDone, choreDoneLate, choreSlotEnd, freeStart, setOnTimeMode, todoDoneLate, taskDoneLate, habitDoneLate, habitTimePassed, nowMinutes, NO_DEADLINE, cx, daysBetween, fmtDate, fmtDur, focusStats, iso, isoWeek, lastNDays, loadState, money, monthKey, norm, onTimeGuess, onTimeStats, taskOnTimeStats, choreOnTimeStats, HABIT_CATS, habitOn, habitStats, habitStepsDone, habitStreak, todoOnTimeStats, TODO_KINDS, activeDays, withoutShared, xpOf, levelOf, globalStreak, LEVELS, applyReceiptToGroceries, pad, pantryItems, parseAmount, parseISO, parseReceipt, parseReceiptItems, receiptFingerprint, phaseSeconds, planFor, planRange, reducer, seed, sleepMinutes, sleepStats, timerLeft, toHHMM, toMin, todayISO, uid, validateState, weekday } from "./core.ts";
+import { reminderCandidates, neededGrade, toInternal, GRADE_SCALES, LETTER_GRADES, courseResult, courseStats, fmtGrade, gradeScaleOf, parseGradeInput, passInternal, BACKUP_KEY, CORRUPT_KEY, DAYS, DAYS_LONG, OVERDUE_SPREAD, STORAGE_KEY, addDays, bedtimeOptions, blank, budgetStats, choreAssignee, choreHistory, choreScheduledOn, choreStepsDone, choreDoneLate, choreSlotEnd, freeStart, setOnTimeMode, todoDoneLate, taskDoneLate, habitDoneLate, habitTimePassed, nowMinutes, NO_DEADLINE, cx, daysBetween, fmtDate, fmtDur, focusStats, iso, isoWeek, lastNDays, loadState, money, monthKey, norm, onTimeGuess, onTimeStats, taskOnTimeStats, choreOnTimeStats, HABIT_CATS, habitOn, habitStats, habitStepsDone, habitStreak, todoOnTimeStats, TODO_KINDS, activeDays, withoutShared, xpOf, levelOf, globalStreak, LEVELS, applyReceiptToGroceries, pad, pantryItems, parseAmount, parseISO, parseReceipt, parseReceiptItems, receiptFingerprint, phaseSeconds, planFor, planRange, reducer, seed, sleepMinutes, sleepStats, timerLeft, toHHMM, toMin, todayISO, uid, validateState, weekday } from "./core.ts";
 import type { Action, Aisle, PlanEvent, Chore, Habit, HabitCat, Todo, TodoKind, AppState, Block, Budget, Course, DayPlan, Expense, ExpenseCat, GroceryTemplate, ID, Phase, PomodoroCfg, Priority, ReceiptItem, ReceiptResult, Recurrence, EventRecurrence, CalFeed, FeedEvent, SettingsState, SleepLog, Step, Task, TaskKind, TaskStatus, TemplateItem, ViewKey } from "./core.ts";
 import type { AppEnv } from "./env.ts";
 import { LangSwitch } from "./i18n.tsx";
@@ -168,6 +168,13 @@ const CountText: React.FC<{ value: string }> = ({ value }) => {
   }, [value, reduce]);
   return <>{txt}</>;
 };
+/** Texte lisible sur une couleur de fond : encre ou blanc selon la luminance (WCAG). */
+export const readableOn = (hex: string): string => {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex); if (!m) return "#ffffff";
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return 1.05 / (L + 0.05) >= (L + 0.05) / 0.0587 ? "#ffffff" : "#18162e";
+};
 export const Stat: React.FC<{ label: string; value: string; sub?: string; tone?: "ok" | "warn" | "bad" }> = ({ label, value, sub, tone }) => (
   <div className={cx("inked lift h-full min-w-0 rounded-[20px] p-4", `tint-${(label.length % 6) + 1}`, label.length % 2 ? "tilt-l" : "tilt-r")}>
     <p className="font-mono text-[11px] font-semibold uppercase tracking-[.12em] text-muted">{label}</p>
@@ -196,7 +203,7 @@ export const BarChart: React.FC<{ data: { label: string; value: number; missing?
     const ticks = [0, top / 2, top];
     const fill = { ok: "rgb(var(--ok))", warn: "rgb(var(--warn))", bad: "rgb(var(--bad))", accent: "rgb(var(--accent))" };
     return (
-      <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto h-auto max-h-60 w-full" role="img">
+      <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto h-auto max-h-60 w-full" role="img" aria-label="Graphique">
         {ticks.map((t) => (
           <g key={t}><line x1={padL} x2={W} y1={y(t)} y2={y(t)} stroke="rgb(var(--line))" strokeWidth={1} />
             <text x={padL - 6} y={y(t) + 3} textAnchor="end" fontSize={9} fill="rgb(var(--muted))" className="font-mono">{unit(t)}</text></g>
@@ -1307,6 +1314,29 @@ async function renderPdf(blob: Blob, el: HTMLElement) {
     await page.render({ canvasContext: c.getContext("2d")!, viewport: vp }).promise;
   }
 }
+/** Texte lu sur une photo (OCR) → créneaux probables : « Lundi », puis des lignes « 08h30 - 10h00 Algèbre Amphi A ». */
+function detectFromText(text: string): Detected[] {
+  const out: Detected[] = [];
+  const lines = text.split(/\r?\n/).map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+  let day = -1;
+  lines.forEach((line, li) => {
+    const d = dayOf(line); if (d >= 0 && line.length < 16) { day = d; return; }
+    if (d >= 0) day = d;
+    if (day < 0) return;
+    for (const m of line.matchAll(TIME_RE)) {
+      const start = `${pad(Number(m[1]))}:${m[2] ?? "00"}`, end = `${pad(Number(m[3]))}:${m[4] ?? "00"}`;
+      if (toMin(end) <= toMin(start) || Number(m[1]) > 23 || Number(m[3]) > 23) continue;
+      const next = [1, 2].map((k) => lines[li + k] ?? "").filter((t) => t && !t.match(TIME_RE) && dayOf(t) < 0);
+      let title = line.replace(TIME_RE, " ").replace(DAY_WORDS[day], " ").replace(/\s+/g, " ").trim();
+      if (title.length < 3) title = next[0] ?? "";
+      const room = (title.match(ROOM_RE) ?? next.join(" ").match(ROOM_RE))?.[0] ?? "";
+      title = title.replace(room, "").replace(/^[\s|•·,;:—–-]+|[\s|•·,;:—–-]+$/g, "").trim().slice(0, 60) || "Cours";
+      const key = `${day}-${start}-${end}-${norm(title)}`;
+      if (!out.some((o) => o.key === key)) out.push({ key, day, start, end, title, room, on: true });
+    }
+  });
+  return out;
+}
 const TimetableImport: React.FC = () => {
   const { state, dispatch, toast, undoable, env } = useStore();
   const { files } = env;
@@ -1330,6 +1360,17 @@ const TimetableImport: React.FC = () => {
       setRows(found);
       toast(found.length ? `${found.length} créneaux détectés : vérifiez-les avant d'importer.` : "Aucun horaire reconnu. Le PDF est gardé pour consultation ; ajoutez les cours à la main.", found.length ? "ok" : "info");
     } catch { toast("Lecture du PDF impossible ici. Elle fonctionne sur le site en ligne.", "bad"); }
+    finally { setBusy(false); }
+  };
+  const photoRef = useRef<HTMLInputElement>(null);
+  const onPhoto = async (f: File) => {
+    setBusy(true); toast("Lecture de la photo… (la première fois, le moteur se télécharge)", "info");
+    try {
+      const out = await scanReceipt(f);
+      const found = detectFromText(out.text);
+      setRows(found);
+      toast(found.length ? `${found.length} créneaux détectés : vérifie-les avant d'importer.` : "Aucun horaire reconnu. Essaie avec une photo plus nette et bien cadrée, ou le PDF.", found.length ? "ok" : "info");
+    } catch (e) { toast(e instanceof OcrError ? e.message : "Lecture de la photo impossible.", "bad"); }
     finally { setBusy(false); }
   };
   const upd = (k: string, patch: Partial<Detected>) => setRows((r) => r && r.map((x) => (x.key === k ? { ...x, ...patch } : x)));
@@ -1364,9 +1405,11 @@ const TimetableImport: React.FC = () => {
   };
   return (
     <Card title={<span className="flex items-center gap-2"><FileText size={15} />Emploi du temps PDF</span>}>
-      <p className="text-xs text-muted">Importez le PDF de votre école : les horaires sont détectés et ajoutés au planning après vérification. Le PDF reste consultable ici.</p>
+      <p className="text-xs text-muted">Importez le PDF de votre école, ou une photo de votre emploi du temps : les horaires sont détectés et ajoutés au planning après vérification.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <Btn variant="primary" disabled={busy} onClick={() => ref.current?.click()}><Upload size={14} />{busy ? "Lecture…" : "Importer un PDF"}</Btn>
+        <Btn disabled={busy} onClick={() => photoRef.current?.click()}><Camera size={14} />Importer une photo</Btn>
+        <input ref={photoRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void onPhoto(f); e.target.value = ""; }} />
         {hasPdf && <Btn onClick={() => setViewing(true)}><FileText size={14} />Voir mon PDF</Btn>}
         {hasPdf && <Btn variant="danger" onClick={() => files.remove("timetable.pdf").then(() => { setHasPdf(false); toast("PDF retiré", "info"); })} aria-label="Retirer le PDF"><Trash2 size={13} /></Btn>}
         <input ref={ref} type="file" accept="application/pdf,.pdf" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ""; }} />
@@ -2343,7 +2386,7 @@ const Academic: React.FC<{ openNewTask: () => void }> = ({ openNewTask }) => {
                 <article key={t.id} draggable onDragStart={() => setDragId(t.id)} onDragEnd={() => setDragId(null)}
                   className={cx("group cursor-grab rounded-xl border-2 border-fg/80 bg-panel p-3 shadow-[3px_3px_0_0_rgb(var(--ink))] transition-all duration-300 [transition-timing-function:var(--spring)] hover:-translate-y-0.5 hover:rotate-[-.6deg] active:cursor-grabbing", dragId === t.id && "rotate-2 opacity-60")}>
                   <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: c?.color }}>{c?.code ?? "Libre"}</span>
+                    <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: c?.color ? `color-mix(in srgb, ${c.color} 62%, rgb(24 22 46))` : undefined }}>{c?.code ?? "Libre"}</span>
                     <Pill>{KIND_LABEL[t.kind]}</Pill>{t.priority === 3 && <Flame size={12} className="text-bad" aria-label="Priorité haute" />}
                     <span className="ml-auto flex shrink-0 items-center gap-1"><button className="text-muted opacity-60 transition hover:text-accent group-hover:opacity-100" aria-label="Modifier la tâche" onClick={() => openTask(t.id)}><Pencil size={12} /></button>
                     <button className="text-muted opacity-60 transition hover:text-bad group-hover:opacity-100" aria-label="Supprimer la tâche" onClick={() => undoable({ type: "task/remove", id: t.id }, `Tâche « ${t.title} » supprimée`)}><Trash2 size={12} /></button></span>
@@ -3356,7 +3399,7 @@ const PersonalBudget: React.FC = () => {
               <ul className="flex flex-col divide-y divide-line">
                 {exp.map((e) => (
                   <li key={e.id} className="group flex items-center gap-3 py-2 text-[13px]">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl text-[11px] font-semibold text-white" style={{ background: CAT_COLOR[e.category] }}>{e.category.slice(0, 2)}</span>
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl text-[11px] font-bold" style={{ background: CAT_COLOR[e.category], color: readableOn(CAT_COLOR[e.category]) }}>{e.category.slice(0, 2)}</span>
                     <div className="min-w-0 flex-1"><p className="truncate font-medium">{e.label}</p><p className="text-[11px] text-muted">{fmtDate(e.date)} · {e.category}{e.source === "courses" ? ` · liste de courses${e.items?.length ? ` (${e.items.length})` : ""}` : e.source === "recurrente" ? " · récurrente" : e.source === "ticket" ? " · ticket scanné" : e.source === "colocation" ? " · colocation (ma part)" : ""}</p></div>
                     <span className="font-mono tabular-nums">−{money(e.amount, cur)}</span>
                     {e.items?.length ? <button className="text-muted opacity-60 hover:text-accent group-hover:opacity-100" aria-label="Remettre ces articles dans la liste de courses" title="Racheter ces articles" onClick={() => rebuy(e)}><Repeat size={13} /></button> : null}
@@ -4304,7 +4347,7 @@ const Personalize: React.FC = () => {
             <Input aria-label="Nom" placeholder="Ex. Kebab" className="h-8 text-xs" value={q.label} onChange={(e) => setQ({ ...q, label: e.target.value })} />
             <Input aria-label="Montant" inputMode="decimal" placeholder="0,00" className="h-8 text-xs" value={q.amount} onChange={(e) => setQ({ ...q, amount: e.target.value })} />
             <CatSelect aria-label="Catégorie" className="h-8 text-xs" value={q.category} onPick={(c) => setQ({ ...q, category: c })} />
-            <Btn type="submit" size="sm" className="h-8"><Plus size={12} /></Btn>
+            <Btn type="submit" size="sm" className="h-8" aria-label="Ajouter"><Plus size={12} /></Btn>
           </form>
         </div>
       </div>
@@ -4403,6 +4446,55 @@ const SupportCard: React.FC = () => {
   );
 };
 
+/** Envoie les rappels (échéances, examens, coucher) quand l'appli est ouverte ou récemment en arrière-plan. Un rappel n'est envoyé qu'une fois. */
+function useDeadlineReminders(state: AppState) {
+  const ref = useRef(state); ref.current = state;
+  const on = !!state.settings.reminders?.on;
+  useEffect(() => {
+    if (!on) return;
+    const KEY = "kardo/reminded-deadlines";
+    const tick = async () => {
+      if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+      let done: Record<string, number> = {}; try { done = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { /* ignoré */ }
+      const now = Date.now(); for (const k of Object.keys(done)) if (now - done[k] > 3 * 86400_000) delete done[k];
+      for (const r of reminderCandidates(ref.current, new Date())) {
+        if (r.at > now || now - r.at > 6 * 3600_000 || done[r.id]) continue;
+        done[r.id] = now;
+        try {
+          const opts = { body: r.body, icon: new URL("icon-192.png", document.baseURI).href, tag: r.id };
+          const reg = await navigator.serviceWorker?.getRegistration?.();
+          if (reg?.showNotification) await reg.showNotification(r.title, opts); else new Notification(r.title, opts);
+        } catch { /* notification refusée par le système */ }
+      }
+      try { localStorage.setItem(KEY, JSON.stringify(done)); } catch { /* stockage plein */ }
+    };
+    void tick(); const iv = window.setInterval(() => void tick(), 30_000); document.addEventListener("visibilitychange", tick);
+    return () => { window.clearInterval(iv); document.removeEventListener("visibilitychange", tick); };
+  }, [on]);
+}
+const RemindersCard: React.FC = () => {
+  const { state, dispatch, toast } = useStore();
+  const r = state.settings.reminders ?? { on: false, time: "18:00", bed: false };
+  const supported = typeof Notification !== "undefined";
+  const set = (patch: Partial<typeof r>) => dispatch({ type: "settings", patch: { reminders: { ...r, ...patch } } });
+  const enable = async () => {
+    if (!supported) { toast("Ce navigateur ne gère pas les notifications. Sur iPhone, ajoute d'abord Kardo à l'écran d'accueil.", "info"); return; }
+    const perm = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+    if (perm !== "granted") { toast("Notifications refusées : autorise-les dans les réglages du navigateur.", "bad"); return; }
+    set({ on: true }); toast("Rappels activés");
+  };
+  const test = async () => { try { const reg = await navigator.serviceWorker?.getRegistration?.(); const o = { body: "Les rappels fonctionnent sur cet appareil.", icon: new URL("icon-192.png", document.baseURI).href }; if (reg?.showNotification) await reg.showNotification("Kardo", o); else new Notification("Kardo", o); } catch { toast("Impossible d'afficher la notification.", "bad"); } };
+  return (
+    <Card title={<span className="flex items-center gap-2"><Zap size={15} />Rappels</span>} className="lg:col-span-2" action={<Btn size="sm" variant={r.on ? "ghost" : "primary"} onClick={() => (r.on ? set({ on: false }) : void enable())} aria-pressed={r.on}>{r.on ? "Désactiver" : "Activer"}</Btn>}>
+      <p className="text-xs text-muted">Kardo te prévient la veille d'une échéance, 3 jours et 1 jour avant un examen, et avant l'heure de dormir. Les rappels arrivent quand l'appli est ouverte ou récemment utilisée ; sur iPhone, installe-la d'abord sur l'écran d'accueil.</p>
+      {r.on && <div className="mt-3 flex flex-wrap items-end gap-4">
+        <Field label="Heure du rappel du soir" htmlFor="rm-time"><Input id="rm-time" type="time" value={r.time} onChange={(e) => e.target.value && set({ time: e.target.value })} /></Field>
+        <label className="flex items-center gap-2 pb-2 text-[13px]"><input type="checkbox" checked={r.bed} onChange={(e) => set({ bed: e.target.checked })} className="h-4 w-4 accent-[rgb(var(--accent))]" />Rappel avant le coucher</label>
+        <Btn size="sm" onClick={() => void test()}>Tester</Btn>
+      </div>}
+    </Card>
+  );
+};
 const SettingsView: React.FC = () => {
   const { state, dispatch, toast, undoable, env, go } = useStore();
   const BKEY = `${env.ns}:backup`, CKEY = `${env.ns}:corrupt`;
@@ -4480,7 +4572,7 @@ const SettingsView: React.FC = () => {
           <div className="col-span-1 flex items-end sm:col-span-2"><Btn onClick={() => { set({ tutorialDone: false }); go("dashboard"); }} data-testid="restart-tour"><Sparkles size={14} />Revoir le tutoriel</Btn></div>
         </div>
       </Card>
-      <Personalize />
+      <RemindersCard /><Personalize />
       <Card title="Sauvegarde">
         <div className="flex flex-wrap gap-2">
           <Btn onClick={exportJson}><Download size={14} />Exporter en JSON</Btn>
@@ -4779,6 +4871,7 @@ export default function StudentOS({ state: ownState, dispatch: ownDispatch, env,
   const stateRef = useRef(state); stateRef.current = state;
   setOnTimeMode(state.settings.onTimeMode); // avant tout affichage des compteurs « à l'heure »
   useFeedAutoSync(state, dispatch, env.fetchCalendar);
+  useDeadlineReminders(state);
   // Corvées sans heure placées aujourd'hui : on fige leur créneau (placé après l'heure actuelle) pour qu'il ne bouge plus.
   useEffect(() => {
     const today = todayISO(); const plan = planFor(state, today);

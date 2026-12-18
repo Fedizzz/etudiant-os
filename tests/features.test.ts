@@ -389,3 +389,16 @@ test("systèmes de notation : conversion, seuil, lettres et sauvegarde du régla
   const st = C.blank({ gradeScale: "100" }, 600); const r = C.validateState(JSON.parse(JSON.stringify(st)));
   assert.ok(r.ok && r.state.settings.gradeScale === "100");
 });
+
+test("rappels : veille d'échéance, J-3 / J-1 d'examen, coucher, et rien si désactivé", () => {
+  const s = base(); const now = new Date(2026, 9, 15, 12, 0); // jeudi 15 oct. 2026
+  assert.equal(C.reminderCandidates(s, now).length, 0);
+  s.settings.reminders = { on: true, time: "18:00", bed: true };
+  s.tasks = [task({ id: "a", title: "Rapport", deadline: "2026-10-16" }), task({ id: "b", title: "Partiel", kind: "examen", deadline: "2026-10-18" }), task({ id: "c", title: "Loin", deadline: "2026-10-30" }), task({ id: "d", title: "Fait", status: "done", deadline: "2026-10-16" })];
+  const r = C.reminderCandidates(s, now);
+  assert.deepEqual(r.map((x) => x.id).filter((i) => !i.startsWith("bed")), ["dl-a-1", "ex-b-3"]);
+  assert.equal(new Date(r.find((x) => x.id === "dl-a-1")!.at).getHours(), 18);
+  assert.ok(r.some((x) => x.id === "bed-2026-10-15"));
+  const bed = r.find((x) => x.id.startsWith("bed"))!; assert.equal(new Date(bed.at).getHours() * 60 + new Date(bed.at).getMinutes(), C.toMin(s.settings.bedDefault) - 30 + (C.toMin(s.settings.bedDefault) - 30 < 0 ? 1440 : 0));
+  const v = C.validateState(JSON.parse(JSON.stringify(s))); assert.ok(v.ok && v.state.settings.reminders?.on === true);
+});
