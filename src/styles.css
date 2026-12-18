@@ -298,3 +298,8 @@ html:has(.landing-root) { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { .btn-ink:hover, .nav-item:hover svg, .burst-wobble, .boot-kardo img, .boot-kardo i { animation: none !important; } .press:active { transform: translate(3px, 3px); } }
 /* Fredoka est déjà serrée : on desserre le tracking négatif hérité de l'ancienne police. */
 .font-display.font-display, h1.font-display, h2.font-display, h3.font-display { letter-spacing: -.008em; }
+
+/* Éléments fixes (barre d'onglets, messages) : sortis de la transition de page, ils restent nets et au-dessus pendant le changement d'écran. */
+::view-transition-group(tabbar), ::view-transition-group(toasts) { animation: none; z-index: 10; }
+::view-transition-old(tabbar), ::view-transition-old(toasts) { display: none; }
+::view-transition-new(tabbar), ::view-transition-new(toasts) { animation: none; }

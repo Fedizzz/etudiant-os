@@ -93,3 +93,48 @@ const ART: Record<IllusName, React.ReactNode> = {
 };
 
 export const Illus: React.FC<{ name: IllusName; className?: string }> = ({ name, className }) => <Svg className={className}>{ART[name]}</Svg>;
+
+/* ---------------------------------------------------------------- Kardo en poses (vectoriel, même trait que les illustrations) */
+export type PoseName = "wave" | "cheer" | "sleep" | "think" | "search" | "oops";
+const K_INK = "#18162e", K_BOX = "#d9a566", K_FLAP = "#ecc588", K_PINK = "#ec4f8e", K_SHOE = "#7a4a22";
+type Arm = "down" | "up" | "out" | "chin" | "hold";
+const armPath = (side: "l" | "r", a: Arm): { d: string; hx: number; hy: number } => {
+  const m = (x: number) => (side === "l" ? x : 140 - x);
+  const P: Record<Arm, [number, number, number, number, number, number, number, number]> = {
+    down: [35, 72, 22, 78, 19, 92, 19, 94], up: [35, 70, 20, 58, 17, 42, 17, 40], out: [35, 74, 22, 76, 11, 70, 10, 69],
+    chin: [35, 74, 14, 74, 22, 54, 24, 52], hold: [35, 74, 22, 82, 26, 90, 27, 91],
+  };
+  const [x0, y0, cx, cy, x1, y1, hx, hy] = P[a];
+  return { d: `M${m(x0)} ${y0} Q${m(cx)} ${cy} ${m(x1)} ${y1}`, hx: m(hx), hy };
+};
+const POSES: Record<PoseName, { l: Arm; r: Arm; eyes: "open" | "happy" | "closed" | "up" | "down"; hop?: boolean }> = {
+  wave: { l: "down", r: "up", eyes: "open" }, cheer: { l: "up", r: "up", eyes: "happy", hop: true }, sleep: { l: "down", r: "down", eyes: "closed" },
+  think: { l: "down", r: "chin", eyes: "up" }, search: { l: "down", r: "hold", eyes: "open" }, oops: { l: "out", r: "out", eyes: "down" },
+};
+export const KardoPose: React.FC<{ pose: PoseName; className?: string }> = ({ pose, className }) => {
+  const p = POSES[pose], L = armPath("l", p.l), R = armPath("r", p.r), dy = p.hop ? -8 : 0;
+  const pupil = p.eyes === "up" ? [2.5, -3] : p.eyes === "down" ? [0, 3.5] : [0, 0];
+  return (
+    <svg viewBox="0 0 140 130" aria-hidden focusable="false" className={className} fill="none" stroke={K_INK} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round">
+      <ellipse cx="70" cy="123" rx={p.hop ? 22 : 32} ry="4.5" fill={K_INK} fillOpacity={0.16} stroke="none" />
+      <g transform={`translate(0 ${dy})`}>
+        <path d="M56 104v13M84 104v13" strokeWidth={4} /><ellipse cx="52" cy="118" rx="10" ry="5" fill={K_SHOE} /><ellipse cx="88" cy="118" rx="10" ry="5" fill={K_SHOE} />
+        <path d="M35 40L25 25 66 20v20z" fill={K_FLAP} /><path d="M105 40l10-15-41-5v20z" fill={K_FLAP} />
+        <rect x="35" y="38" width="70" height="66" rx="7" fill={K_BOX} /><rect x="62" y="38" width="16" height="13" rx="2" fill={K_FLAP} strokeWidth={2.4} />
+        <path d="M43 96h54" strokeOpacity={0.22} strokeWidth={2.4} />
+        <path d="M62 72v22M62 84l17-12M66 82l15 13" stroke={K_INK} strokeWidth={10} /><path d="M62 72v22M62 84l17-12M66 82l15 13" stroke={K_PINK} strokeWidth={5.4} />
+        {p.eyes === "closed" ? <><path d="M47 58q8 6 16 0M77 58q8 6 16 0" strokeWidth={3} /></>
+          : p.eyes === "happy" ? <><path d="M47 62q8-12 16 0M77 62q8-12 16 0" strokeWidth={3.4} /></>
+          : <><circle cx="55" cy="56" r="9.5" fill="#fff" /><circle cx="85" cy="56" r="9.5" fill="#fff" /><circle cx={55 + pupil[0]} cy={56 + pupil[1]} r="4.4" fill={K_INK} stroke="none" /><circle cx={85 + pupil[0]} cy={56 + pupil[1]} r="4.4" fill={K_INK} stroke="none" /></>}
+        <path d={L.d} strokeWidth={4} /><circle cx={L.hx} cy={L.hy} r="5" fill={K_FLAP} />
+        <path d={R.d} strokeWidth={4} /><circle cx={R.hx} cy={R.hy} r="5" fill={K_FLAP} />
+      </g>
+      {pose === "wave" && <path d="M126 22l6-4M130 34h8M124 12l2-7" strokeWidth={2.6} />}
+      {pose === "cheer" && <><path d="M14 18l4 8M30 8l-2 9M112 10l3 8M128 26l-6 3" strokeWidth={2.8} stroke={K_PINK} /><rect x="104" y="30" width="6" height="6" rx="1.5" fill="rgb(var(--hi))" transform="rotate(20 107 33)" strokeWidth={2} /><rect x="22" y="34" width="6" height="6" rx="1.5" fill="rgb(var(--accent))" transform="rotate(-15 25 37)" strokeWidth={2} /></>}
+      {pose === "sleep" && <g strokeWidth={3}><path d="M104 28h12l-12 14h12" /><path d="M120 12h8l-8 9h8" strokeWidth={2.6} /></g>}
+      {pose === "think" && <g><circle cx="112" cy="40" r="2.6" fill={K_INK} /><circle cx="118" cy="28" r="4" fill="rgb(var(--panel))" /><ellipse cx="124" cy="10" rx="13" ry="9" fill="rgb(var(--panel))" /><text x="124" y="15" textAnchor="middle" fontSize="14" fontWeight="700" fill="rgb(var(--fg))" stroke="none" fontFamily="Fredoka, sans-serif">?</text></g>}
+      {pose === "search" && <g><circle cx="106" cy="86" r="12" fill="#ffffff" fillOpacity={0.55} /><path d="M97 94L88 103" strokeWidth={5} /><path d="M100 80q4-3 8 0" strokeWidth={2} /></g>}
+      {pose === "oops" && <g><path d="M104 36q4 7 0 11q-4-4 0-11z" fill="rgb(var(--accent))" fillOpacity={0.7} strokeWidth={2.4} /><path d="M118 20l6 6M124 20l-6 6" strokeWidth={2.6} /></g>}
+    </svg>
+  );
+};

@@ -1,5 +1,5 @@
 import { LogoMark, Mascot } from "./decor.tsx";
-import { Illus, type IllusName } from "./illus.tsx";
+import { Illus, KardoPose, type IllusName, type PoseName } from "./illus.tsx";
 import { createPortal } from "react-dom";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -355,16 +355,26 @@ export const Pill: React.FC<{ tone?: "ok" | "warn" | "bad" | "info" | "muted"; c
     tone === "ok" && "bg-ok/12 text-ok", tone === "warn" && "bg-warn/15 text-warn", tone === "bad" && "bg-bad/12 text-bad",
     tone === "info" && "bg-accent/12 text-accent", tone === "muted" && "bg-sunken text-muted")}>{children}</span>
 );
-export const Empty: React.FC<{ icon: React.ReactNode; title: string; hint: string; action?: React.ReactNode }> = ({ icon, title, hint, action }) => (
-  <div className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-line px-6 py-10 text-center">
-    <div className="relative">
-      <Mascot className="fl3d-c w-[72px] drop-shadow-[0_6px_6px_rgba(24,22,46,.22)]" alt="" />
-      <div className="sticker absolute -bottom-1 -right-3 grid h-8 w-8 place-items-center rounded-xl border-2 border-fg bg-hi text-[rgb(24_22_46)] shadow-[2px_2px_0_0_rgb(var(--ink))]">{icon}</div>
+// Chaque état vide a sa petite scène : Kardo dans une pose + l'objet du module, choisis d'après l'icône passée.
+const EMPTY_SCENES: Record<string, { pose: PoseName; art: IllusName }> = {
+  Check: { pose: "cheer", art: "checklist" }, ListChecks: { pose: "think", art: "checklist" }, Timer: { pose: "think", art: "stopwatch" }, Moon: { pose: "sleep", art: "moon" },
+  Home: { pose: "wave", art: "broom" }, GraduationCap: { pose: "think", art: "books" }, ShoppingCart: { pose: "search", art: "cart" }, Receipt: { pose: "search", art: "wallet" },
+  Sparkles: { pose: "wave", art: "gear" }, Users: { pose: "wave", art: "house" }, FileText: { pose: "think", art: "checklist" }, Database: { pose: "search", art: "gear" },
+};
+export const Empty: React.FC<{ icon: React.ReactNode; title: string; hint: string; action?: React.ReactNode }> = ({ icon, title, hint, action }) => {
+  const name = (React.isValidElement(icon) && ((icon.type as { displayName?: string }).displayName ?? (icon.type as { name?: string }).name)) || "";
+  const sc = EMPTY_SCENES[name] ?? { pose: "think" as PoseName, art: "checklist" as IllusName };
+  return (
+    <div className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-line px-6 py-8 text-center">
+      <div className="relative flex items-end justify-center">
+        <KardoPose pose={sc.pose} className="fl3d-c relative z-10 h-[104px] w-[112px]" />
+        <Illus name={sc.art} className="-ml-4 h-[72px] w-[86px] rotate-6 opacity-95" />
+      </div>
+      <p className="font-display text-base font-bold text-fg">{title}</p>
+      <p className="max-w-xs text-xs text-muted">{hint}</p>{action}
     </div>
-    <p className="font-display text-base font-bold text-fg">{title}</p>
-    <p className="max-w-xs text-xs text-muted">{hint}</p>{action}
-  </div>
-);
+  );
+};
 /** Vrai sur ordinateur (souris + clavier) ; faux sur téléphone et tablette tactile : on n'y montre aucun raccourci clavier. */
 export const finePointer = (): boolean => { try { return window.matchMedia("(hover: hover) and (pointer: fine)").matches; } catch { return true; } };
 export const Kbd: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -1190,7 +1200,7 @@ const KardoSays: React.FC<{ level: DayPlan["level"]; name: string }> = ({ level,
     : `Journée tranquille${n} : le bon moment pour avancer sur une révision.`;
   return (
     <div className="flex items-end gap-3" data-testid="kardo-says">
-      <Mascot alt="" className="fl3d-c w-[64px] shrink-0 drop-shadow-[0_6px_6px_rgba(24,22,46,.22)] sm:w-[76px]" />
+      <KardoPose pose={level === "surcharge" ? "think" : level === "chargé" ? "cheer" : "wave"} className="fl3d-c h-[66px] w-[72px] shrink-0 sm:h-[84px] sm:w-[92px]" />
       <p className="inked relative mb-3 min-w-0 flex-1 rounded-2xl rounded-bl-md bg-panel px-4 py-2.5 text-[13px] font-semibold leading-snug sm:text-sm">
         <span aria-hidden className="absolute -left-[10px] bottom-3 h-3.5 w-3.5 rotate-45 border-b-[3px] border-l-[3px] border-fg bg-panel" />{msg}</p>
     </div>
@@ -4888,7 +4898,7 @@ const TAB_ITEMS: { key: ViewKey; label: string }[] = [{ key: "dashboard", label:
 const TabBar: React.FC<{ view: ViewKey | ""; hidden: ViewKey[]; onPick: (k: ViewKey) => void }> = ({ view, hidden, onPick }) => {
   const items = TAB_ITEMS.filter((t) => !hidden.includes(t.key));
   return (
-    <nav aria-label="Navigation principale" className="tabbar fixed inset-x-0 bottom-0 z-40 border-t-2 border-fg bg-panel px-2 pt-1.5 md:hidden" style={{ paddingBottom: "calc(6px + env(safe-area-inset-bottom, 0px))" }}>
+    <nav aria-label="Navigation principale" className="tabbar fixed inset-x-0 bottom-0 z-40 border-t-2 border-fg bg-panel px-2 pt-1.5 md:hidden" style={{ paddingBottom: "calc(6px + env(safe-area-inset-bottom, 0px))", viewTransitionName: "tabbar" } as React.CSSProperties}>
       <ul className="mx-auto flex max-w-md items-stretch justify-around gap-1">
         {items.map((t) => { const on = view === t.key, Icon = NAV.find((n) => n.key === t.key)!.icon; return (
           <li key={t.key} className="min-w-0 flex-1">
@@ -4904,7 +4914,7 @@ const TabBar: React.FC<{ view: ViewKey | ""; hidden: ViewKey[]; onPick: (k: View
 };
 
 export const ToastStack: React.FC<{ toasts: Toast[] }> = ({ toasts }) => (
-  <div className="pointer-events-none fixed z-[60] flex flex-col items-end gap-2" style={{ bottom: "calc(16px + var(--tabbar-h, 0px) + env(safe-area-inset-bottom, 0px))", right: "calc(16px + env(safe-area-inset-right, 0px))", left: "calc(16px + env(safe-area-inset-left, 0px))" }}>
+  <div className="pointer-events-none fixed z-[60] flex flex-col items-end gap-2" style={{ viewTransitionName: "toasts", bottom: "calc(16px + var(--tabbar-h, 0px) + env(safe-area-inset-bottom, 0px))", right: "calc(16px + env(safe-area-inset-right, 0px))", left: "calc(16px + env(safe-area-inset-left, 0px))" }}>
     <AnimatePresence initial={false}>
       {toasts.map((t) => (
         <motion.div key={t.id} layout role="status" initial={{ opacity: 0, y: 24, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: 0.95, transition: { duration: 0.18 } }} transition={{ type: "spring", stiffness: 480, damping: 32 }}
