@@ -113,7 +113,7 @@ function NotConfigured({ go }: { go: Go }) {
 // Filtre « crayon » des icônes monté une fois pour toutes les pages (landing, connexion, app, admin).
 // La langue est appliquée avant le premier rendu (pas de flash en français).
 installErrorCapture();
-initI18n(BASE).finally(() => createRoot(document.getElementById("root")!).render(<><PencilDefs /><div className="status-cover" aria-hidden /><ErrorBoundary><Suspense fallback={<Splash text="Chargement…" />}><App /></Suspense></ErrorBoundary><InstallBanner /></>));
+initI18n(BASE).finally(() => createRoot(document.getElementById("root")!).render(<><PencilDefs /><div className="status-cover" aria-hidden /><div className="screen-frame" aria-hidden /><ErrorBoundary><Suspense fallback={<Splash text="Chargement…" />}><App /></Suspense></ErrorBoundary><InstallBanner /></>));
 // Mode hors ligne + mises à jour : on vérifie s'il existe une nouvelle version au démarrage et au retour sur l'app ;
 // quand elle est prête, un bandeau propose de recharger (rien n'est rechargé sans l'accord de l'utilisateur).
 // Utilisateur déjà venu : on précharge l'application en arrière-plan (elle s'ouvre alors instantanément, même sans réseau).
