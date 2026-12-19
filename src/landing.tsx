@@ -148,10 +148,11 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
   const tabs: [string, string, string][] = [["Tableau de bord", "dashboard-desktop.jpg", "Le tableau de bord avec les tâches du jour, le focus, le sommeil, la charge de la semaine et le ménage du jour"], ["Planning", "planning-desktop.jpg", "Le planning de la journée avec les cours et les blocs de travail placés automatiquement"], ["Focus", "focus-desktop.jpg", "Le minuteur de focus et le temps par matière"], ["Budget", "budget-desktop.jpg", "Le budget du mois avec dépenses par jour, récurrentes et plafonds"]];
   useEffect(() => { document.title = "Kardo — Tes études, ton organisation, un seul espace"; }, []);
   const bar = useRef<HTMLDivElement>(null);
+  const ring = useRef<SVGRectElement>(null);
   // Barre de progression du défilement (sans re-rendu : on écrit directement dans le style).
   useEffect(() => {
     let raf = 0;
-    const upd = () => { raf = 0; const el = bar.current; if (!el) return; const h = document.documentElement.scrollHeight - window.innerHeight; el.style.transform = `scaleX(${h > 0 ? Math.min(1, window.scrollY / h) : 0})`; };
+    const upd = () => { raf = 0; const el = bar.current; if (!el) return; const h = document.documentElement.scrollHeight - window.innerHeight; const pr = h > 0 ? Math.min(1, window.scrollY / h) : 0; el.style.transform = `scaleX(${pr})`; if (ring.current) ring.current.style.strokeDashoffset = String(100 - pr * 100); };
     const on = () => { if (!raf) raf = requestAnimationFrame(upd); };
     window.addEventListener("scroll", on, { passive: true }); window.addEventListener("resize", on); upd();
     return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); if (raf) cancelAnimationFrame(raf); };
@@ -168,6 +169,7 @@ export function Landing({ go, signedIn }: { go: Go; signedIn: boolean }) {
   return (
     <div className="landing-root min-h-full overflow-x-clip bg-bg text-fg">
       <div ref={bar} className="scroll-progress" aria-hidden />
+      <svg className="scroll-ring" aria-hidden focusable="false"><rect ref={ring} x="2.5" y="2.5" rx="42" pathLength={100} style={{ width: "calc(100% - 5px)", height: "calc(100% - 5px)" }} /></svg>
       <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-hi focus:px-3 focus:py-2 focus:text-[rgb(24_22_46)]">Aller au contenu</a>
       <Nav go={go} signedIn={signedIn} />
       <main id="contenu">
