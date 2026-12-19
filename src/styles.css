@@ -304,12 +304,11 @@ html:has(.landing-root) { scroll-behavior: smooth; }
 ::view-transition-old(tabbar), ::view-transition-old(toasts) { display: none; }
 ::view-transition-new(tabbar), ::view-transition-new(toasts) { animation: none; }
 
-/* Cadre rose tout autour de l'écran sur téléphone (même trait que la barre de progression de la landing). */
-.screen-frame { display: none; }
+/* Landing sur téléphone : la barre de progression du défilement fait le tour de l'écran (départ en haut à gauche, sens horaire). */
+.scroll-ring { display: none; }
 @media (max-width: 767.98px) {
-  .screen-frame { display: block; position: fixed; inset: 0; z-index: 100; pointer-events: none; border-radius: 42px; box-shadow: inset 0 0 0 5px rgb(var(--pink)); view-transition-name: frame; }
+  .scroll-progress { display: none; }
+  .scroll-ring { display: block; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 100; pointer-events: none; }
+  .scroll-ring rect { fill: none; stroke: rgb(var(--pink)); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
 }
-@media print { .screen-frame { display: none !important; } }
-::view-transition-group(frame) { animation: none; z-index: 20; }
-::view-transition-old(frame) { display: none; }
-::view-transition-new(frame) { animation: none; }
+@media print { .scroll-ring { display: none !important; } }
