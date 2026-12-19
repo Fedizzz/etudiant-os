@@ -1,6 +1,7 @@
 import { LogoMark, Mascot } from "./decor.tsx";
 import { planFromState, shareUrl } from "./share.tsx";
 import { ReviewCard } from "./reviewForm.tsx";
+import { autoRadius, savedRadius, saveRadius } from "./screenCorner.ts";
 import { Illus, KardoPose, type IllusName, type PoseName } from "./illus.tsx";
 import { createPortal } from "react-dom";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
@@ -4511,6 +4512,19 @@ const RemindersCard: React.FC = () => {
     </Card>
   );
 };
+/** Réglage du rayon des coins du cadre de progression de la page d'accueil (téléphone) : automatique par modèle, ajustable à la main. */
+const RingCard: React.FC = () => {
+  const [v, setV] = useState<number | null>(() => savedRadius());
+  const auto = useMemo(() => autoRadius(), []);
+  if (typeof matchMedia === "function" && !matchMedia("(max-width: 767.98px)").matches) return null;
+  const set = (n: number | null) => { saveRadius(n); setV(n); window.dispatchEvent(new Event("resize")); };
+  return (
+    <Card title="Cadre de l'écran" className="lg:col-span-2">
+      <p className="text-xs text-muted">Sur la page d'accueil, une ligne rose fait le tour de l'écran en défilant. Les coins sont réglés automatiquement pour ton téléphone ({Math.round(auto)} px) ; si le trait ne suit pas bien les coins de ton écran, ajuste-le ici.</p>
+      <div className="mt-3 flex items-center gap-3"><input type="range" min={0} max={70} value={v ?? auto} onChange={(e) => set(Number(e.target.value))} aria-label="Rayon des coins du cadre" className="w-full" style={{ accentColor: "rgb(var(--accent))" }} /><span className="w-12 shrink-0 text-right font-mono text-xs tabular-nums">{Math.round(v ?? auto)} px</span><Btn size="sm" variant="ghost" onClick={() => set(null)} disabled={v === null}>Auto</Btn></div>
+    </Card>
+  );
+};
 const SettingsView: React.FC = () => {
   const { state, dispatch, toast, undoable, env, go } = useStore();
   const BKEY = `${env.ns}:backup`, CKEY = `${env.ns}:corrupt`;
@@ -4588,7 +4602,7 @@ const SettingsView: React.FC = () => {
           <div className="col-span-1 flex items-end sm:col-span-2"><Btn onClick={() => { set({ tutorialDone: false }); go("dashboard"); }} data-testid="restart-tour"><Sparkles size={14} />Revoir le tutoriel</Btn></div>
         </div>
       </Card>
-      <RemindersCard /><ReviewCard name={state.settings.name} /><Personalize />
+      <RemindersCard /><RingCard /><ReviewCard name={state.settings.name} /><Personalize />
       <Card title="Sauvegarde">
         <div className="flex flex-wrap gap-2">
           <Btn onClick={exportJson}><Download size={14} />Exporter en JSON</Btn>
